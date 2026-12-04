@@ -5,8 +5,15 @@ const ALLOWED_ORIGINS = new Set([
   'https://voidstar99.netlify.app',
 ]);
 function jsonReply(body, status = 200, corsHeaders = {}) {
+  const cacheHeaders = status === 200
+    ? {
+        'Cache-Control': 'public, max-age=300, s-maxage=3600',
+        'Netlify-CDN-Cache-Control': 'public, max-age=3600',
+        'Netlify-Vary': 'header=origin',
+      }
+    : { 'Cache-Control': 'no-store' };
   return Response.json(body, { status, headers: {
-    'Cache-Control': status === 200 ? 'public, max-age=300, s-maxage=3600' : 'no-store',
+    ...cacheHeaders,
     'X-Content-Type-Options': 'nosniff',
     Vary: 'Origin',
     ...corsHeaders,

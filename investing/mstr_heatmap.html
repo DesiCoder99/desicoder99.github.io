@@ -233,10 +233,11 @@
             border-radius: 6px;
             background: linear-gradient(90deg, 
                 #c51b1a 0%, 
-                #e67c30 20%, 
-                #f5d033 40%, 
-                #7fb03d 60%, 
-                #4d9645 80%, 
+                #e67c30 17%, 
+                #f5d033 33%, 
+                #b8d645 50%, 
+                #7fb03d 67%, 
+                #4d9645 83%, 
                 #2a7e3e 100%);
             box-shadow: 0 2px 8px rgba(0,0,0,0.3);
         }
@@ -359,7 +360,7 @@
             <div class="heatmap-header">
                 <h2>MSTR/BTC Advantage Ratio</h2>
                 <div class="current-values">
-                    Premium: <span id="currentPremium">1.50x</span> | 
+                    Premium: <span id="currentPremium">1.00x</span> | 
                     STRC Growth: <span id="currentGrowth">10%</span>
                 </div>
             </div>
@@ -371,11 +372,12 @@
                     <div>
                         <div class="legend-gradient"></div>
                         <div class="legend-labels">
-                            <span>0.5x</span>
+                            <span>&lt;0.8x</span>
                             <span>1.0x</span>
+                            <span>1.2x</span>
                             <span>1.5x</span>
-                            <span>2.0x</span>
-                            <span>2.5x</span>
+                            <span>1.8x</span>
+                            <span>2.2x+</span>
                         </div>
                     </div>
                 </div>
@@ -469,8 +471,10 @@
         }
         
         let selectedCell = null;
+        let selectedCoords = { cagr: 0.15, strc: 10e9 };
         
         function updateHeatmap() {
+            selectedCell = null;
             const premium = parseFloat(document.getElementById('premium').value);
             const currentBtcPrice = parseFloat(document.getElementById('btcPrice').value);
             const currentMstrPrice = parseFloat(document.getElementById('mstrPrice').value);
@@ -531,11 +535,16 @@
                     // Highlight base case: 15% CAGR, $10B STRC
                     if (Math.abs(cagr - 0.15) < 0.01 && Math.abs(strcBase - 10e9) < 1e8) {
                         cell.classList.add('highlight');
-                        
-                        // Set as initial selected cell
-                        if (!selectedCell) {
-                            updateSelectedStats(cell);
+                    }
+
+                    // Restore active selection and refresh stat cards on slider changes
+                    if (Math.abs(cagr - selectedCoords.cagr) < 0.001 && Math.abs(strcBase - selectedCoords.strc) < 1e6) {
+                        selectedCell = cell;
+                        if (!cell.classList.contains('highlight')) {
+                            cell.style.outline = '3px solid #4a9eff';
+                            cell.style.outlineOffset = '-3px';
                         }
+                        updateSelectedStats(cell);
                     }
                     
                     // Click handler
@@ -552,6 +561,7 @@
                         }
                         
                         selectedCell = this;
+                        selectedCoords = { cagr, strc: strcBase };
                         updateSelectedStats(this);
                     });
                 });

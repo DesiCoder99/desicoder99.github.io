@@ -37,6 +37,8 @@
             letter-spacing: 0.5px;
         }
         .input-group { margin-bottom: 10px; }
+        .input-group.inactive { opacity: 0.4; }
+        .input-group.inactive input { cursor: not-allowed; }
         .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         label {
             display: block;
@@ -145,9 +147,9 @@
         <div class="panel">
             <h1>Bucket Guardrails</h1>
             <div class="note">
-                Three time-segmented buckets + spending guardrails, stress-tested against
-                every rolling start year of real S&amp;P 500 history (1928-2023).
-                All amounts in today's dollars.
+                Three time-segmented buckets + spending guardrails, stress-tested with
+                Monte Carlo (block bootstrap or normal AR(1)) or rolling real S&amp;P 500
+                history (1928-2023). All amounts in today's dollars.
             </div>
 
             <h2>Plan</h2>
@@ -244,7 +246,7 @@
                 <div class="stat" id="stFail"><div class="stat-label">Failure rate</div><div class="stat-value" id="failRate">-</div><div class="stat-sub" id="failSub"></div></div>
                 <div class="stat" id="stReq"><div class="stat-label">Corpus needed for target</div><div class="stat-value" id="reqCorpus">-</div><div class="stat-sub" id="reqSub"></div></div>
                 <div class="stat"><div class="stat-label">Initial withdrawal rate</div><div class="stat-value" id="initWr">-</div><div class="stat-sub">year-1 outflow / corpus</div></div>
-                <div class="stat"><div class="stat-label">Bucket split</div><div class="stat-value" id="bSplit">-</div><div class="stat-sub">cash / 60-40 / equity</div></div>
+                <div class="stat"><div class="stat-label">Bucket split</div><div class="stat-value" id="bSplit">-</div><div class="stat-sub" id="bSplitSub">cash / 60-40 / equity</div></div>
                 <div class="stat"><div class="stat-label">Median estate</div><div class="stat-value" id="medEstate">-</div><div class="stat-sub" id="estateSub"></div></div>
                 <div class="stat"><div class="stat-label">Median lifetime cuts</div><div class="stat-value" id="medCut">-</div><div class="stat-sub">total real $ given up to guardrails</div></div>
             </div>
@@ -289,7 +291,14 @@
             FIELDS.forEach(f => v[f] = parseFloat($(f).value) || 0);
             v.mortNominal = $('mortNominal').checked;
             v.retModel = $('retModel').value;
-            v.seed = $('seed').value.trim() === '' ? null : parseInt($('seed').value, 10);
+            const rawSeed = $('seed').value.trim();
+            const parsedSeed = rawSeed === '' ? null : parseInt(rawSeed, 10);
+            v.seed = Number.isFinite(parsedSeed) ? parsedSeed : null;
+            v.corpus = Math.max(0, v.corpus);
+            v.b1Ret = Math.max(-95, v.b1Ret);
+            v.b2Disc = Math.max(-95, v.b2Disc);
+            v.b2Eq = Math.max(0, Math.min(100, v.b2Eq));
+            v.targetFail = Math.max(0, Math.min(100, v.targetFail));
             v.mcPaths = Math.max(100, Math.min(5000, Math.round(v.mcPaths) || 1000));
             v.blockSize = Math.max(1, Math.min(HISTORICAL_RETURNS.length, Math.round(v.blockSize) || 10));
             v.horizon = Math.max(5, Math.min(HISTORICAL_RETURNS.length, Math.round(v.endAge - v.curAge)));
@@ -335,7 +344,9 @@
                     let prev = mu;
                     for (let t = 0; t < H; t++) {
                         const z = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
-                        const r = mu + rho * (prev - mu) + innov * z;
+                        const r = t === 0
+                            ? mu + sigma * z
+                            : mu + rho * (prev - mu) + innov * z;
                         path.push(Math.max(-0.95, r));
                         prev = r;
                     }
@@ -407,7 +418,7 @@
                 nWin: paths.length,
                 fails: res.filter(r => r.failYear !== null).length,
                 failList: v.retModel === 'hist'
-                    ? res.map((r, i) => r.failYear ? { start: DATA_START + i, age: r.failYear } : null).filter(Boolean)
+                    ? res.map((r, i) => r.failYear !== null ? { start: DATA_START + i, age: r.failYear } : null).filter(Boolean)
                     : [],
                 medEstate: med(res.map(r => r.final)),
                 medCut: med(res.map(r => r.cumCut)),
@@ -416,16 +427,19 @@
 
         // Smallest corpus whose failure rate <= target, on the same set of paths
         function solveCorpus(v, targetPct, paths) {
-            let hi = 0;
+            const ok = c => { const e = evaluate(v, c, paths); return 100 * e.fails / e.nWin <= targetPct; };
+            if (ok(0)) return 0;
+            let pv = 0;
             for (let t = 0; t < v.horizon; t++) {
                 const n = needAt(v, t);
-                hi += Math.max(0, n.base + n.mort - n.inc) / Math.pow(1 + v.b1Ret / 100, t);
+                pv += Math.max(0, n.base + n.mort - n.inc) / Math.pow(1 + v.b1Ret / 100, t);
             }
-            hi *= 1.5;
-            const ok = c => { const e = evaluate(v, c, paths); return 100 * e.fails / e.nWin <= targetPct; };
+            const MAX_CORPUS = Math.max(1e10, pv * 100);
+            let hi = Math.max(100000, pv * 1.5);
+            while (!ok(hi) && hi < MAX_CORPUS) hi *= 2;
             if (!ok(hi)) return null;
             let lo = 0;
-            for (let i = 0; i < 24; i++) {
+            for (let i = 0; i < 28; i++) {
                 const mid = (lo + hi) / 2;
                 if (ok(mid)) hi = mid; else lo = mid;
             }
@@ -435,23 +449,41 @@
         const fmt$ = x => '$' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + 'M'
                        : Math.round(x / 1000) + 'k');
 
-        function drawChart(v, corpus, required, targetPct, paths) {
-            const canvas = $('chart');
-            const dpr = window.devicePixelRatio || 1;
-            const W = canvas.clientWidth, H = 320;
-            canvas.width = W * dpr; canvas.height = H * dpr;
-            const ctx = canvas.getContext('2d');
-            ctx.scale(dpr, dpr);
-            ctx.clearRect(0, 0, W, H);
+        function fmtPct(p) {
+            if (p === 0) return '0%';
+            if (p > 0 && p < 0.1) return '<0.1%';
+            return Number.isInteger(p) ? p + '%' : p.toFixed(1) + '%';
+        }
 
-            const cMax = Math.max(corpus * 1.6, (required || corpus) * 1.25);
-            const cMin = Math.min(corpus * 0.5, (required || corpus) * 0.6);
+        let lastRender = null;
+
+        function computeChartData(v, corpus, failPct, required, targetPct, paths) {
+            let cMax = Math.max(corpus * 1.6, (required || corpus) * 1.25);
+            let cMin = Math.min(corpus * 0.5, (required || corpus) * 0.6);
+            if (!(cMax > cMin)) {
+                cMin = 0;
+                cMax = Math.max(1000000, corpus * 2);
+            }
             const N = 36, pts = [];
             for (let i = 0; i <= N; i++) {
                 const c = cMin + (cMax - cMin) * i / N;
                 const e = evaluate(v, c, paths);
                 pts.push({ c, f: 100 * e.fails / e.nWin });
             }
+            return { corpus, failPct, required, targetPct, cMin, cMax, pts };
+        }
+
+        function renderChart(state) {
+            const { corpus, failPct, required, targetPct, cMin, cMax, pts } = state;
+            const canvas = $('chart');
+            const dpr = window.devicePixelRatio || 1;
+            const W = canvas.clientWidth, H = 320;
+            if (!W) return;
+            canvas.width = W * dpr; canvas.height = H * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, W, H);
+
             const padL = 46, padR = 14, padT = 12, padB = 34;
             const x = c => padL + (c - cMin) / (cMax - cMin) * (W - padL - padR);
             const y = f => padT + (1 - f / 100) * (H - padT - padB);
@@ -481,13 +513,11 @@
             ctx.lineWidth = 1;
 
             if (corpus >= cMin && corpus <= cMax) {
-                const e = evaluate(v, corpus, paths);
-                const fy = 100 * e.fails / e.nWin;
                 ctx.fillStyle = '#ff6b6b';
-                ctx.beginPath(); ctx.arc(x(corpus), y(fy), 5, 0, 7); ctx.fill();
-                ctx.fillText('you', x(corpus) + 8, y(fy) - 6);
+                ctx.beginPath(); ctx.arc(x(corpus), y(failPct), 5, 0, 7); ctx.fill();
+                ctx.fillText('you', x(corpus) + 8, y(failPct) - 6);
             }
-            if (required && required >= cMin && required <= cMax) {
+            if (required !== null && required >= cMin && required <= cMax) {
                 ctx.strokeStyle = '#51cf66'; ctx.setLineDash([4, 4]);
                 ctx.beginPath(); ctx.moveTo(x(required), padT); ctx.lineTo(x(required), H - padB); ctx.stroke();
                 ctx.setLineDash([]);
@@ -496,18 +526,34 @@
             }
         }
 
+        function syncReturnModelControls(model) {
+            const active = {
+                hist: new Set(),
+                bootstrap: new Set(['mcPaths', 'seed', 'blockSize']),
+                normal: new Set(['mcPaths', 'seed', 'expRet', 'vol', 'autocorr']),
+            }[model] || new Set();
+            for (const id of ['mcPaths', 'seed', 'expRet', 'vol', 'autocorr', 'blockSize']) {
+                const input = $(id);
+                const enabled = active.has(id);
+                input.disabled = !enabled;
+                input.closest('.input-group')?.classList.toggle('inactive', !enabled);
+            }
+        }
+
         function update() {
             const v = getInputs();
+            syncReturnModelControls(v.retModel);
             const corpus = v.corpus;
             const paths = buildPaths(v);
             const e = evaluate(v, corpus, paths);
             const failPct = 100 * e.fails / e.nWin;
+            const failLabel = fmtPct(failPct);
             const required = solveCorpus(v, v.targetFail, paths);
             const [b1, b2, b3] = sizeBuckets(v, corpus);
             const n0 = needAt(v, 0);
             const outflow0 = n0.base + n0.mort - n0.inc;
 
-            $('failRate').textContent = failPct.toFixed(failPct && failPct < 10 ? 1 : 0) + '%';
+            $('failRate').textContent = failLabel;
             $('failSub').textContent = v.retModel === 'hist'
                 ? e.fails + ' of ' + e.nWin + ' start years (' + DATA_START + '-' + (DATA_START + e.nWin - 1) + ')'
                 : e.fails + ' of ' + e.nWin + ' simulated paths (' +
@@ -520,6 +566,8 @@
             $('stReq').className = 'stat ' + (required !== null && corpus >= required ? 'success' : 'warn');
             $('initWr').textContent = corpus > 0 ? (100 * outflow0 / corpus).toFixed(1) + '%' : '-';
             $('bSplit').textContent = fmt$(b1) + ' / ' + fmt$(b2) + ' / ' + fmt$(b3);
+            const eqPct = Math.round(v.b2Eq);
+            $('bSplitSub').textContent = 'cash / ' + eqPct + '-' + (100 - eqPct) + ' / equity';
             $('medEstate').textContent = fmt$(e.medEstate);
             $('estateSub').textContent = 'real $, at age ' + (v.curAge + v.horizon);
             $('medCut').textContent = fmt$(e.medCut);
@@ -529,13 +577,13 @@
                 verdict.className = 'verdict pass';
                 verdict.innerHTML = '<strong>PASS.</strong> ' + fmt$(corpus) + ' survived ' + (e.nWin - e.fails) + ' of ' + e.nWin +
                     (v.retModel === 'hist' ? ' historical start years (' : ' simulated paths (') +
-                    failPct.toFixed(0) + '% failure vs ' + v.targetFail + '% target). ' +
+                    failLabel + ' failure vs ' + v.targetFail + '% target). ' +
                     'Minimum corpus for target: ' + (required === null ? 'n/a' : fmt$(required)) + '.';
             } else {
                 verdict.className = 'verdict fail';
                 verdict.innerHTML = '<strong>SHORT.</strong> ' + fmt$(corpus) + ' failed in ' + e.fails + ' of ' + e.nWin +
                     (v.retModel === 'hist' ? ' historical start years (' : ' simulated paths (') +
-                    failPct.toFixed(0) + '% vs ' + v.targetFail + '% target). ' +
+                    failLabel + ' vs ' + v.targetFail + '% target). ' +
                     (required === null ? 'Target unreachable with these rules.' : 'You need about ' + fmt$(required) + '.');
             }
 
@@ -549,7 +597,14 @@
                 $('failChips').innerHTML = '';
             }
 
-            drawChart(v, corpus, required, v.targetFail, paths);
+            lastRender = computeChartData(v, corpus, failPct, required, v.targetFail, paths);
+            renderChart(lastRender);
+        }
+
+        let updateTimer = null;
+        function scheduleUpdate() {
+            clearTimeout(updateTimer);
+            updateTimer = setTimeout(update, 90);
         }
 
         function saveToURL() {
@@ -557,28 +612,31 @@
             FIELDS.forEach(f => params.set(f, $(f).value));
             params.set('mortNominal', $('mortNominal').checked ? '1' : '0');
             params.set('retModel', $('retModel').value);
-            if ($('seed').value.trim() !== '') params.set('seed', $('seed').value);
+            params.set('seed', $('seed').value.trim());
             const url = window.location.origin + window.location.pathname + '?' + params.toString();
-            navigator.clipboard.writeText(url).then(
+            navigator.clipboard?.writeText(url).then(
                 () => alert('Configuration URL copied to clipboard!'),
                 () => prompt('Copy this URL:', url)
-            );
+            ) || prompt('Copy this URL:', url);
         }
 
         function loadFromURL() {
             const params = new URLSearchParams(window.location.search);
             FIELDS.forEach(f => { if (params.has(f)) $(f).value = params.get(f); });
             if (params.has('mortNominal')) $('mortNominal').checked = params.get('mortNominal') === '1';
-            if (params.has('retModel')) $('retModel').value = params.get('retModel');
+            if (params.has('retModel')) {
+                const m = params.get('retModel');
+                if (m === 'bootstrap' || m === 'hist' || m === 'normal') $('retModel').value = m;
+            }
             if (params.has('seed')) $('seed').value = params.get('seed');
         }
 
-        FIELDS.forEach(f => $(f).addEventListener('input', update));
+        FIELDS.forEach(f => $(f).addEventListener('input', scheduleUpdate));
         $('mortNominal').addEventListener('change', update);
         $('retModel').addEventListener('change', update);
-        $('seed').addEventListener('input', update);
+        $('seed').addEventListener('input', scheduleUpdate);
         $('saveUrl').addEventListener('click', saveToURL);
-        window.addEventListener('resize', update);
+        window.addEventListener('resize', () => { if (lastRender) renderChart(lastRender); });
 
         loadFromURL();
         update();

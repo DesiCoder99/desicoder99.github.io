@@ -12,6 +12,8 @@ test('requests only Yahoo; returns adjusted prices and drops missing/nonpositive
   assert.equal(called.searchParams.get('interval'), '1wk');
   assert.deepEqual((await result.json()).prices, [{ date: '2000-01-01', close: 100 }]);
   assert.match(result.headers.get('cache-control'), /max-age=300/);
+  assert.match(result.headers.get('netlify-cdn-cache-control'), /max-age=3600/);
+  assert.equal(result.headers.get('netlify-vary'), 'header=origin');
 });
 test('invalid symbols, invalid calendar dates, reversed dates and wrong methods never reach upstream', async () => {
   const handler = createHandler(() => { throw Error('Should not fetch'); });

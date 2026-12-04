@@ -179,6 +179,12 @@
         }
 
         #errorMessage:not(:empty) {
+            background: rgba(30, 41, 70, 0.5);
+            border: 1px solid rgba(156, 220, 254, 0.35);
+            color: var(--accent-cyan);
+        }
+
+        #errorMessage.is-error:not(:empty) {
             background: rgba(200, 50, 50, 0.2);
             border: 1px solid rgba(255, 100, 100, 0.5);
             color: #ff6b6b;
@@ -295,28 +301,51 @@
         let isLoading = false;
 
         function calculateCAGR(data, durationYears) {
-            // Calculate CAGR for all N-year windows starting at each week
+            // Calculate CAGR for all N-year windows starting at each observation,
+            // matching the first observation on or after the N-year UTC anniversary.
             const results = [];
-            const weeksPerYear = 52;
-            const weeksInWindow = durationYears * weeksPerYear;
+            const MS_PER_YEAR = 365.25 * 86400000;
+            const MAX_MATCH_DRIFT_MS = 31 * 86400000;
+            const parsed = data.map(d => ({
+                time: Date.parse(`${d.date}T00:00:00Z`),
+                close: parseFloat(d.close),
+            }));
 
-            for (let i = 0; i < data.length - weeksInWindow; i++) {
-                const startDate = new Date(data[i].date);
-                const endDate = new Date(data[i + weeksInWindow].date);
-                const startYear = startDate.getFullYear();
-                const startPrice = parseFloat(data[i].close);
-                const endPrice = parseFloat(data[i + weeksInWindow].close);
+            let endIdx = 0;
+            for (let i = 0; i < parsed.length; i++) {
+                const startTime = parsed[i].time;
+                const startPrice = parsed[i].close;
+                if (!Number.isFinite(startTime) || !Number.isFinite(startPrice) || startPrice <= 0) continue;
 
-                // CAGR = (Ending Value / Beginning Value) ^ (1 / Number of Years) - 1
-                const cagr = Math.pow(endPrice / startPrice, 1 / durationYears) - 1;
+                const startDate = new Date(startTime);
+                const targetTime = Date.UTC(
+                    startDate.getUTCFullYear() + durationYears,
+                    startDate.getUTCMonth(),
+                    startDate.getUTCDate()
+                );
+
+                if (endIdx <= i) endIdx = i + 1;
+                while (endIdx < parsed.length && parsed[endIdx].time < targetTime) {
+                    endIdx++;
+                }
+                if (endIdx >= parsed.length) break;
+
+                const endTime = parsed[endIdx].time;
+                if (endTime - targetTime > MAX_MATCH_DRIFT_MS) continue;
+
+                const endPrice = parsed[endIdx].close;
+                if (!Number.isFinite(endPrice) || endPrice <= 0) continue;
+
+                const elapsedYears = (endTime - startTime) / MS_PER_YEAR;
+                const cagr = Math.pow(endPrice / startPrice, 1 / elapsedYears) - 1;
 
                 results.push({
-                    startYear: startYear,
+                    startYear: startDate.getUTCFullYear(),
                     cagr: cagr,
                     startPrice: startPrice,
                     endPrice: endPrice,
                     startDate: startDate,
-                    endDate: endDate
+                    endDate: new Date(endTime)
                 });
             }
             return results;
@@ -458,17 +487,30 @@
                     signal: AbortSignal.timeout(20000)
                 });
             } catch (error) {
-                throw new Error(error.name === 'TimeoutError'
+                throw new Error(error.name === 'TimeoutError' || error.name === 'AbortError'
                     ? 'The price request timed out. Please try again.'
                     : 'Could not reach the price service. Check your connection and try again.');
             }
             if (!response.headers.get('content-type')?.includes('application/json')) {
                 throw new Error('The price service is temporarily unavailable. Please try again later.');
             }
-            const data = await response.json();
+            let data;
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error(error.name === 'TimeoutError' || error.name === 'AbortError'
+                    ? 'The price request timed out. Please try again.'
+                    : 'The price service returned an invalid response.');
+            }
             if (!response.ok) throw new Error(data.error || 'Unable to load price history. Please try again.');
             if (!Array.isArray(data.prices)) throw new Error('The price service returned an invalid response.');
             return data.prices;
+        }
+
+        function setStatus(message, isError = false) {
+            const el = document.getElementById('errorMessage');
+            el.classList.toggle('is-error', isError);
+            el.textContent = message;
         }
 
         async function updateChart() {
@@ -476,14 +518,13 @@
             const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
             const startYear = Number(document.getElementById('startYearInput').value);
             const durationYears = Number(document.getElementById('durationInput').value);
-            const errorMessageElement = document.getElementById('errorMessage');
 
             const button = document.getElementById('updateButton');
             isLoading = true;
             button.disabled = true;
             button.textContent = 'Loading…';
             document.getElementById('chartContainer').hidden = true;
-            errorMessageElement.textContent = 'Fetching data…';
+            setStatus('Fetching data…', false);
 
             try {
                 if (!/^[A-Z0-9^][A-Z0-9.^=\-]{0,24}$/.test(ticker)) {
@@ -500,14 +541,19 @@
 
                 // Yahoo Finance can fetch all data in one call
                 const endDate = new Date();
-                const startDate = new Date(`${startYear}-01-01`);
+                const startDateStr = `${startYear}-01-01`;
+                const endDateStr = endDate.toISOString().split('T')[0];
 
-                errorMessageElement.textContent = `Fetching data from ${startYear} to ${endDate.getFullYear()}...`;
+                if (startDateStr >= endDateStr) {
+                    throw new Error(`Not enough data for ${durationYears}-year rolling CAGR starting in ${startYear}. Try an earlier start year.`);
+                }
+
+                setStatus(`Fetching data from ${startYear} to ${endDate.getUTCFullYear()}...`, false);
 
                 const stockData = await fetchYahooFinanceData(
                     ticker,
-                    startDate.toISOString().split('T')[0],
-                    endDate.toISOString().split('T')[0]
+                    startDateStr,
+                    endDateStr
                 );
 
                 if (stockData.length === 0) {
@@ -516,7 +562,7 @@
 
                 const firstDate = stockData[0].date;
                 const lastDate = stockData[stockData.length - 1].date;
-                const yearsOfData = stockData.length / 52;
+                const yearsOfData = (Date.parse(`${lastDate}T00:00:00Z`) - Date.parse(`${firstDate}T00:00:00Z`)) / (365.25 * 86400000);
 
                 console.log(`✓ Fetched ${stockData.length} weekly records for ${ticker}`);
                 console.log(`  Date range: ${firstDate} to ${lastDate} (${yearsOfData.toFixed(1)} years)`);
@@ -535,11 +581,11 @@
 
                 document.getElementById('chartContainer').hidden = false;
                 createChart(cagrData, durationYears, ticker);
-                errorMessageElement.textContent = '';
+                setStatus('', false);
             } catch (error) {
                 console.error('Error:', error);
                 document.getElementById('chartContainer').hidden = true;
-                errorMessageElement.textContent = `Error: ${error.message}`;
+                setStatus(`Error: ${error.message}`, true);
             } finally {
                 isLoading = false;
                 button.disabled = false;
@@ -554,7 +600,7 @@
 
             // Allow Enter key to trigger update
             document.querySelectorAll('input').forEach(input => {
-                input.addEventListener('keypress', function(e) {
+                input.addEventListener('keydown', function(e) {
                     if (e.key === 'Enter') {
                         updateChart();
                     }
