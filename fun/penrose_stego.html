@@ -3,200 +3,537 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Penrose Stego - Tile Steganography</title>
+    <title>Penrose Stego - Quasicrystal Steganography</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --bg-dark: #1e1e1e;
-            --bg-darker: #1a1a1a;
-            --accent-cyan: #9cdcfe;
-            --accent-green: #ce9178;
-            --accent-purple: #c586c0;
-            --text-primary: #d4d4d4;
-            --text-secondary: #858585;
-            --border-color: #3e3e42;
-            --hover-shadow: 0 0 20px rgba(156, 220, 254, 0.2);
+            --bg-void: #060911;
+            --bg-surface: rgba(13, 18, 30, 0.8);
+            --accent-cyan: #7dd3fc;
+            --accent-gold: #f6c453;
+            --accent-emerald: #34d399;
+            --accent-rose: #fb7185;
+            --text-primary: #e6edf6;
+            --text-secondary: #8b99b0;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --border-hover: rgba(125, 211, 252, 0.45);
         }
 
         body {
-            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+            background:
+                radial-gradient(ellipse 80% 60% at 75% 10%, rgba(246, 196, 83, 0.06), transparent 60%),
+                radial-gradient(ellipse 70% 50% at 15% 85%, rgba(56, 189, 248, 0.07), transparent 60%),
+                var(--bg-void);
             color: var(--text-primary);
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            line-height: 1.6;
+            font-family: ui-monospace, 'SFMono-Regular', 'Menlo', 'Monaco', monospace;
+            line-height: 1.5;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            color-scheme: dark;
         }
 
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-image:
-                linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        body.screensaver-mode { background: #050508; }
-        body.screensaver-mode::before { display: none; }
+        body.screensaver-mode { background: #04060b; }
 
         nav {
-            background: rgba(10, 14, 39, 0.95);
-            border-bottom: 1px solid var(--border-color);
-            padding: 1.2rem 2rem;
-            backdrop-filter: blur(10px);
+            background: rgba(6, 9, 17, 0.82);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.9rem 2rem;
+            backdrop-filter: blur(14px);
             position: sticky;
-            top: 0; z-index: 100;
-            box-shadow: 0 4px 30px rgba(0, 217, 255, 0.05);
+            top: 0;
+            z-index: 100;
         }
 
         nav ul {
-            list-style: none; display: flex; gap: 2rem;
-            max-width: 1200px; margin: 0 auto;
+            list-style: none;
+            display: flex;
+            gap: 1.75rem;
+            max-width: 1460px;
+            margin: 0 auto;
         }
 
         nav a {
-            color: var(--text-primary); text-decoration: none;
-            font-weight: 600; font-size: 0.95rem;
-            transition: all 0.3s ease;
-            padding: 0.5rem 1rem;
-            border-left: 2px solid transparent; display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.03em;
+            transition: color 0.2s ease;
+            padding: 0.35rem 0.2rem;
+            display: block;
         }
 
-        nav a:hover {
-            color: var(--accent-cyan);
-            border-left-color: var(--accent-cyan);
-            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
-        }
+        nav a:hover { color: var(--text-primary); }
 
         .container {
-            flex: 1; max-width: 1400px; width: 100%;
-            margin: 0 auto; padding: 2rem;
+            flex: 1;
+            max-width: 1460px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.35rem 2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
         }
 
         .header {
-            display: flex; justify-content: space-between;
-            align-items: center; margin-bottom: 1.5rem;
-            flex-wrap: wrap; gap: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
-        .header h1 {
-            font-size: 2rem;
-            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-purple) 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        .title-block h1 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #fef3c7 0%, #f6c453 45%, #7dd3fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             background-clip: text;
+            line-height: 1.15;
         }
 
-        .status { display: flex; gap: 2rem; font-size: 1rem; }
-        .status span { color: var(--accent-green); }
+        .title-block p {
+            font-size: 0.77rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
 
-        /* Studio layout */
+        .status {
+            display: flex;
+            gap: 0.65rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 0.36rem 0.85rem;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .stat-pill strong { color: var(--text-primary); font-weight: 700; }
+        .stat-pill .gold { color: var(--accent-gold); }
+        .stat-pill .cyan { color: var(--accent-cyan); }
+        .stat-pill .emerald { color: var(--accent-emerald); }
+
         .studio-area {
             display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 2rem; min-height: 600px;
+            grid-template-columns: 344px 1fr;
+            gap: 1.25rem;
+            align-items: stretch;
         }
 
         .side-panel {
-            display: flex; flex-direction: column; gap: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
         }
 
         .panel-section {
-            background: rgba(30, 41, 70, 0.5);
-            border: 1px solid var(--border-color);
-            border-radius: 8px; padding: 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            padding: 0.92rem 1.05rem;
+            backdrop-filter: blur(12px);
         }
 
         .panel-section h3 {
-            color: var(--accent-cyan); font-size: 0.9rem;
-            margin-bottom: 0.8rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 0.4rem;
+            color: var(--text-primary);
+            font-size: 0.73rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.68rem;
+            padding-bottom: 0.42rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-section h3 .sub {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.67rem;
+            letter-spacing: 0.03em;
+            text-transform: none;
         }
 
         .panel-section label {
-            display: block; color: var(--text-secondary);
-            font-size: 0.8rem; margin-bottom: 0.3rem;
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.71rem;
+            margin-bottom: 0.3rem;
+            margin-top: 0.48rem;
         }
+
+        .panel-section label:first-of-type { margin-top: 0; }
 
         .panel-section select,
         .panel-section textarea,
-        .panel-section input[type="text"] {
-            width: 100%; background: rgba(10, 14, 39, 0.8);
-            border: 1px solid var(--border-color); color: var(--text-primary);
-            font-family: inherit; font-size: 0.85rem;
-            padding: 0.5rem; border-radius: 4px; resize: vertical;
+        .panel-section input[type="text"],
+        .panel-section input[type="password"] {
+            width: 100%;
+            background: rgba(6, 10, 20, 0.85);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.79rem;
+            padding: 0.48rem 0.6rem;
+            border-radius: 8px;
+            resize: vertical;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
-        .panel-section textarea { min-height: 80px; }
+        .panel-section textarea { min-height: 70px; line-height: 1.45; }
 
         .panel-section select:focus,
         .panel-section textarea:focus,
         .panel-section input:focus {
-            outline: none; border-color: var(--accent-cyan);
-            box-shadow: 0 0 5px rgba(156, 220, 254, 0.2);
+            outline: none;
+            border-color: var(--border-hover);
+            box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.14);
+        }
+
+        .panel-section input[type="file"] {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
         }
 
         .btn {
-            background: rgba(156, 220, 254, 0.1);
-            border: 1px solid var(--accent-cyan);
-            color: var(--accent-cyan);
-            padding: 0.5rem 1rem; border-radius: 6px;
-            cursor: pointer; font-family: inherit; font-size: 0.85rem;
-            transition: all 0.2s ease; display: inline-block;
+            background: rgba(148, 163, 184, 0.09);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.46rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
         }
 
         .btn:hover {
-            background: rgba(156, 220, 254, 0.2);
-            box-shadow: 0 0 10px rgba(156, 220, 254, 0.3);
+            background: rgba(125, 211, 252, 0.14);
+            border-color: var(--border-hover);
+            color: #ffffff;
         }
 
-        .btn-warn {
-            border-color: #ff6b6b; color: #ff6b6b;
-            background: rgba(255, 107, 107, 0.1);
+        .btn-gold {
+            background: rgba(246, 196, 83, 0.14);
+            border-color: rgba(246, 196, 83, 0.45);
+            color: #fde68a;
         }
 
-        .btn-warn:hover {
-            background: rgba(255, 107, 107, 0.2);
-            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+        .btn-gold:hover {
+            background: rgba(246, 196, 83, 0.24);
+            border-color: rgba(246, 196, 83, 0.75);
         }
 
         .btn-green {
-            border-color: #4ecdc4; color: #4ecdc4;
-            background: rgba(78, 205, 196, 0.1);
+            background: rgba(52, 211, 153, 0.13);
+            border-color: rgba(52, 211, 153, 0.42);
+            color: #6ee7b7;
         }
 
-        .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+        .btn-green:hover {
+            background: rgba(52, 211, 153, 0.24);
+            border-color: rgba(52, 211, 153, 0.72);
+        }
+
+        .btn-warn {
+            border-color: rgba(251, 113, 133, 0.38);
+            color: #fda4af;
+            background: rgba(251, 113, 133, 0.09);
+        }
+
+        .btn-warn:hover {
+            background: rgba(251, 113, 133, 0.2);
+            border-color: rgba(251, 113, 133, 0.7);
+        }
+
+        .btn-row { display: flex; gap: 0.42rem; flex-wrap: wrap; margin-top: 0.55rem; }
+
+        .tab-bar {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 0.65rem;
+            background: rgba(6, 10, 20, 0.65);
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 0.34rem 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(125, 211, 252, 0.16);
+            color: #e0f2fe;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .result-box {
+            background: rgba(6, 10, 20, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 0.55rem 0.65rem;
+            font-size: 0.74rem;
+            margin-top: 0.55rem;
+            max-height: 130px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.45;
+        }
+
+        .result-box.success { border-color: rgba(52, 211, 153, 0.48); color: #a7f3d0; }
+        .result-box.error { border-color: rgba(251, 113, 133, 0.55); color: #fda4af; }
+
+        .word-tag {
+            display: inline-block;
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 0.08rem 0.36rem;
+            margin: 0.12rem;
+            font-size: 0.7rem;
+        }
+
+        .word-tag.invalid { border-color: rgba(251, 113, 133, 0.6); color: #fda4af; }
+        .word-tag.valid { border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            padding: 0.17rem 0;
+        }
+
+        .stat-row .label { color: var(--text-secondary); }
+        .stat-row .value { color: var(--text-primary); font-weight: 600; }
+
+        .privacy-note {
+            font-size: 0.68rem;
+            color: rgba(110, 231, 183, 0.82);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+            padding-top: 0.48rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .privacy-note::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+            flex-shrink: 0;
+        }
 
         .viz-panel {
-            background: rgba(30, 41, 70, 0.3);
-            border: 1px solid var(--border-color);
-            border-radius: 8px; position: relative;
-            min-height: 600px;
+            background: #050810;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            position: relative;
+            min-height: 620px;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
         }
 
         #mainCanvas {
-            width: 100%; flex: 1; min-height: 600px;
-            border-radius: 8px; display: block;
+            width: 100%;
+            flex: 1;
+            min-height: 620px;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #mainCanvas:active { cursor: grabbing; }
+
+        .viz-hud-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            pointer-events: none;
+            flex-wrap: wrap;
+        }
+
+        .viz-badge {
+            background: rgba(6, 9, 17, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 999px;
+            padding: 0.28rem 0.75rem;
+            font-size: 0.69rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .viz-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            box-shadow: 0 0 8px var(--accent-gold);
+        }
+
+        .viz-badge strong { color: var(--text-primary); font-weight: 600; }
+
+        .viz-toolbar {
+            display: flex;
+            gap: 0.28rem;
+            align-items: center;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+
+        .pill-group {
+            display: inline-flex;
+            background: rgba(6, 9, 17, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 999px;
+            padding: 2px;
+            gap: 1.5px;
+        }
+
+        .hud-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            padding: 0.22rem 0.52rem;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.67rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .hud-btn:hover { color: var(--text-primary); }
+
+        .hud-btn.active {
+            background: rgba(246, 196, 83, 0.2);
+            border-color: rgba(246, 196, 83, 0.45);
+            color: #fef3c7;
+        }
+
+        .hud-btn.standalone {
+            background: rgba(6, 9, 17, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            backdrop-filter: blur(12px);
+            padding: 0.25rem 0.56rem;
+        }
+
+        .hud-btn.standalone:hover { border-color: var(--border-hover); }
+
+        .hud-btn.standalone.active {
+            background: rgba(125, 211, 252, 0.2);
+            border-color: rgba(125, 211, 252, 0.48);
+            color: #e0f2fe;
+        }
+
+        .viz-hud-bottom {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            pointer-events: none;
+            flex-wrap: wrap;
         }
 
         .viz-hint {
-            position: absolute; bottom: 10px; left: 10px;
-            font-size: 0.8rem; color: var(--text-secondary);
-            pointer-events: none;
+            font-size: 0.68rem;
+            color: rgba(148, 163, 184, 0.72);
+            letter-spacing: 0.03em;
+            background: rgba(6, 9, 17, 0.52);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
         }
 
-        /* Screensaver canvas */
+        .xray-legend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.67rem;
+            color: var(--text-secondary);
+            background: rgba(6, 9, 17, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 0.22rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        .xray-legend[hidden] { display: none; }
+
+        .swatch {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
         #screensaverCanvas {
-            position: fixed; top: 0; left: 0;
-            width: 100vw; height: 100vh; display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: none;
         }
 
         body.screensaver-mode #screensaverCanvas { display: block; }
@@ -205,110 +542,56 @@
         body.screensaver-mode footer { display: none; }
 
         .gear-btn {
-            position: fixed; bottom: 20px; right: 20px;
-            width: 40px; height: 40px;
-            background: rgba(156, 220, 254, 0.15);
-            border: 1px solid rgba(156, 220, 254, 0.3);
-            border-radius: 50%; cursor: pointer;
-            color: var(--accent-cyan); font-size: 1.2rem;
-            display: none; align-items: center; justify-content: center;
-            z-index: 200; transition: all 0.2s ease;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 42px;
+            height: 42px;
+            background: rgba(6, 9, 17, 0.72);
+            border: 1px solid rgba(246, 196, 83, 0.45);
+            backdrop-filter: blur(12px);
+            border-radius: 50%;
+            cursor: pointer;
+            color: #fde68a;
+            font-size: 1.15rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            transition: transform 0.2s ease, background 0.2s ease;
         }
 
         body.screensaver-mode .gear-btn { display: flex; }
-        .gear-btn:hover { background: rgba(156, 220, 254, 0.3); transform: rotate(30deg); }
-
-        /* Result display */
-        .result-box {
-            background: rgba(10, 14, 39, 0.8);
-            border: 1px solid var(--border-color);
-            border-radius: 4px; padding: 0.6rem;
-            font-size: 0.8rem; margin-top: 0.5rem;
-            max-height: 120px; overflow-y: auto;
-            word-break: break-all;
-        }
-
-        .result-box.success { border-color: #4ecdc4; }
-        .result-box.error { border-color: #ff6b6b; }
-
-        .word-tag {
-            display: inline-block; background: rgba(156, 220, 254, 0.1);
-            border: 1px solid var(--border-color); border-radius: 3px;
-            padding: 0.1rem 0.4rem; margin: 0.1rem; font-size: 0.75rem;
-        }
-
-        .word-tag.invalid { border-color: #ff6b6b; color: #ff6b6b; }
-        .word-tag.valid { border-color: #4ecdc4; }
-
-        /* Warning banner */
-        .security-banner {
-            background: rgba(78, 205, 196, 0.1);
-            border: 1px solid rgba(78, 205, 196, 0.3);
-            border-radius: 4px; padding: 0.4rem 0.8rem;
-            font-size: 0.75rem; color: #4ecdc4;
-            text-align: center; margin-bottom: 1rem;
-        }
-
-        /* Tabs */
-        .tab-bar {
-            display: flex; gap: 0; margin-bottom: 0.8rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .tab-btn {
-            background: none; border: none; border-bottom: 2px solid transparent;
-            color: var(--text-secondary); font-family: inherit;
-            font-size: 0.8rem; padding: 0.5rem 0.8rem;
-            cursor: pointer; transition: all 0.2s ease;
-        }
-
-        .tab-btn.active {
-            color: var(--accent-cyan);
-            border-bottom-color: var(--accent-cyan);
-        }
-
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        /* Stats */
-        .stat-row {
-            display: flex; justify-content: space-between;
-            font-size: 0.8rem; padding: 0.2rem 0;
-        }
-
-        .stat-row .label { color: var(--text-secondary); }
-        .stat-row .value { color: var(--accent-green); }
+        .gear-btn:hover { background: rgba(246, 196, 83, 0.2); transform: rotate(35deg); }
 
         .webgpu-error {
-            display: flex; align-items: center; justify-content: center;
-            height: 100%; color: var(--text-secondary);
-            text-align: center; padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 580px;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.9rem;
         }
 
         footer {
-            background: rgba(10, 14, 39, 0.95);
-            border-top: 1px solid var(--border-color);
-            padding: 2rem; text-align: center;
-            box-shadow: 0 -4px 30px rgba(0, 217, 255, 0.05);
-            backdrop-filter: blur(10px); margin-top: auto;
+            background: rgba(6, 9, 17, 0.8);
+            border-top: 1px solid var(--border-subtle);
+            padding: 1.2rem 2rem;
+            text-align: center;
+            margin-top: auto;
         }
 
-        footer ul {
-            list-style: none; display: flex;
-            justify-content: center; gap: 2rem;
-        }
-
-        footer a {
-            font-size: 0.9rem; color: var(--text-secondary);
-            text-decoration: none;
-        }
-
+        footer ul { list-style: none; display: flex; justify-content: center; gap: 2rem; }
+        footer a { font-size: 0.82rem; color: var(--text-secondary); text-decoration: none; }
         footer a:hover { color: var(--accent-cyan); }
 
-        @media (max-width: 900px) {
+        @media (max-width: 980px) {
+            .container { padding: 1rem; }
             .studio-area { grid-template-columns: 1fr; }
-            .viz-panel { min-height: 400px; }
-            #mainCanvas { min-height: 400px; }
+            .viz-panel, #mainCanvas, .webgpu-error { min-height: 460px; }
         }
     </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7dc12387e402485a95b9d4806838764c"}'></script><!-- End Cloudflare Web Analytics -->
@@ -324,124 +607,174 @@
 
     <div class="container">
         <div class="header">
-            <h1>Penrose Stego</h1>
-            <div class="status">
-                <div>Worms: <span id="wormCount">0</span> / <span id="wormCapacity">0</span></div>
-                <div>Rhombi: <span id="rhombiCount">0</span></div>
-                <div>Mode: <span id="modeDisplay">Studio</span></div>
+            <div class="title-block">
+                <h1>Penrose Stego</h1>
+                <p>Hide secrets optically inside aperiodic Penrose P3 tiles—export &amp; decode directly from a standalone PNG painting.</p>
             </div>
-        </div>
-
-        <div class="security-banner">
-            Runs entirely in browser. No data sent to any server. All state is ephemeral.
+            <div class="status">
+                <div class="stat-pill">Tiles <strong class="gold" id="rhombiCount">0</strong></div>
+                <div class="stat-pill">Worms <strong class="cyan" id="wormCount">0</strong></div>
+                <div class="stat-pill">Used <strong class="emerald" id="usedBitsDisplay">0</strong> / <span id="wormCapacity">0</span>b</div>
+                <div class="stat-pill">Mode <strong id="modeDisplay">Studio</strong></div>
+            </div>
         </div>
 
         <div class="studio-area">
             <div class="side-panel">
-                <!-- Source selector -->
                 <div class="panel-section">
-                    <h3>Source</h3>
-                    <label>Data source</label>
+                    <h3>Canvas &amp; Security <span class="sub">PNG-decodable</span></h3>
+                    <label for="sourceSelect">Encoding mode</label>
                     <select id="sourceSelect">
-                        <option value="timecode">Timecode (live screensaver)</option>
-                        <option value="bip39">BIP39 Seed Phrase (static)</option>
-                        <option value="tilexor-split">TileXOR Split</option>
-                        <option value="tilexor-combine">TileXOR Combine</option>
+                        <option value="bip39" selected>BIP39 Seed Phrase (12 / 24 words)</option>
+                        <option value="text">Secret Message (UTF-8 + ECC)</option>
+                        <option value="timecode">Live Timecode (Screensaver)</option>
+                        <option value="tilexor-split">TileXOR 2-of-2 Split (2 PNGs)</option>
+                        <option value="tilexor-combine">TileXOR 2-of-2 Combine</option>
                     </select>
-                </div>
-
-                <!-- Tiling params -->
-                <div class="panel-section">
-                    <h3>Tiling</h3>
-                    <label>Subdivision level</label>
+                    <label for="levelSelect">Subdivision depth</label>
                     <select id="levelSelect">
-                        <option value="5">5 (~200 rhombi)</option>
-                        <option value="6">6 (~600 rhombi)</option>
-                        <option value="7" selected>7 (~1500 rhombi)</option>
-                        <option value="8">8 (~4000 rhombi)</option>
+                        <option value="5" selected>Level 5 (350 tiles · 12w BIP39)</option>
+                        <option value="6">Level 6 (960 tiles · 24w / AES 12w)</option>
+                        <option value="7">Level 7 (2660 tiles · AES 24w)</option>
                     </select>
+                    <label for="passphraseInput">Passphrase (optional AES-256-GCM)</label>
+                    <input type="password" id="passphraseInput" placeholder="Leave blank for unencrypted ECC" autocomplete="off">
                     <div class="btn-row">
                         <button class="btn" id="regenerateBtn">Regenerate</button>
+                        <button class="btn btn-gold" id="exportPngBtn">Export PNG</button>
+                        <button class="btn" id="exportJsonBtn" title="Optional JSON sidecar">JSON</button>
                     </div>
                 </div>
 
-                <!-- BIP39 tab -->
-                <div class="panel-section" id="bip39Panel" style="display:none;">
-                    <h3>BIP39 Phrase</h3>
+                <!-- BIP39 panel -->
+                <div class="panel-section" id="bip39Panel">
+                    <h3>BIP39 Phrase <span class="sub">Full Header + Payload ECC</span></h3>
                     <div class="tab-bar">
-                        <button class="tab-btn active" data-tab="encode">Encode</button>
-                        <button class="tab-btn" data-tab="decode">Decode</button>
+                        <button class="tab-btn active" data-group="bip39" data-tab="bip39-encode">Encode</button>
+                        <button class="tab-btn" data-group="bip39" data-tab="bip39-decode">Decode PNG / JSON</button>
                     </div>
-                    <div class="tab-content active" id="tab-encode">
-                        <label>Enter seed words (space-separated)</label>
+                    <div class="tab-content active" id="tab-bip39-encode">
+                        <label for="bip39Input">Enter 12 or 24 seed words</label>
                         <textarea id="bip39Input" placeholder="abandon ability able about above absent ..."></textarea>
                         <div id="wordValidation"></div>
                         <div class="btn-row">
                             <button class="btn btn-green" id="encodeBtn">Generate Painting</button>
-                            <button class="btn" id="exportBtn">Export</button>
+                            <button class="btn" id="verifyBip39Btn">Verify Round-Trip</button>
                         </div>
                     </div>
-                    <div class="tab-content" id="tab-decode">
-                        <label>Load JSON sidecar</label>
-                        <input type="file" id="jsonImport" accept=".json" style="font-size:0.8rem; margin-bottom:0.5rem;">
+                    <div class="tab-content" id="tab-bip39-decode">
+                        <label for="bip39FileImport">Drop or select exported PNG (or JSON)</label>
+                        <input type="file" id="bip39FileImport" accept="image/png,image/jpeg,image/webp,.json">
                         <div class="btn-row">
-                            <button class="btn btn-green" id="decodeBtn">Decode</button>
+                            <button class="btn btn-green" id="decodeBtn">Decode Active Frame</button>
                         </div>
                         <div id="decodeResult"></div>
                     </div>
                 </div>
 
+                <!-- Secret Text panel -->
+                <div class="panel-section" id="textPanel" style="display:none;">
+                    <h3>Secret Message <span class="sub">UTF-8 + ECC</span></h3>
+                    <div class="tab-bar">
+                        <button class="tab-btn active" data-group="text" data-tab="text-encode">Encode</button>
+                        <button class="tab-btn" data-group="text" data-tab="text-decode">Decode PNG / JSON</button>
+                    </div>
+                    <div class="tab-content active" id="tab-text-encode">
+                        <label for="textInput">Message hidden in Penrose tiles</label>
+                        <textarea id="textInput">Golden ratio secret</textarea>
+                        <div class="btn-row">
+                            <button class="btn btn-green" id="encodeTextBtn">Encode into Tiling</button>
+                            <button class="btn" id="quickDecodeTextBtn">Verify Round-Trip</button>
+                        </div>
+                        <div id="textEncodeResult"></div>
+                    </div>
+                    <div class="tab-content" id="tab-text-decode">
+                        <label for="textFileImport">Drop or select exported PNG (or JSON)</label>
+                        <input type="file" id="textFileImport" accept="image/png,image/jpeg,image/webp,.json">
+                        <div class="btn-row">
+                            <button class="btn btn-green" id="decodeTextBtn">Decode Active Frame</button>
+                        </div>
+                        <div id="textDecodeResult"></div>
+                    </div>
+                </div>
+
                 <!-- TileXOR Split panel -->
                 <div class="panel-section" id="tilexorSplitPanel" style="display:none;">
-                    <h3>TileXOR Split</h3>
-                    <label>Enter BIP39 phrase to split</label>
+                    <h3>TileXOR Split <span class="sub">2-of-2 paintings</span></h3>
+                    <label for="xorSplitInput">Enter 12 or 24 BIP39 seed words</label>
                     <textarea id="xorSplitInput" placeholder="Enter 12 or 24 seed words..."></textarea>
                     <div class="btn-row">
-                        <button class="btn btn-green" id="xorSplitBtn">Split into 2 Frames</button>
+                        <button class="btn btn-green" id="xorSplitBtn">Split into 2 Paintings</button>
                     </div>
                     <div class="btn-row">
-                        <button class="btn" id="exportFrameA" style="display:none;">Export Frame A</button>
-                        <button class="btn" id="exportFrameB" style="display:none;">Export Frame B</button>
+                        <button class="btn btn-gold" id="exportFrameAPng" style="display:none;">Export Frame A PNG</button>
+                        <button class="btn btn-gold" id="exportFrameBPng" style="display:none;">Export Frame B PNG</button>
                     </div>
                     <div id="xorSplitResult"></div>
                 </div>
 
                 <!-- TileXOR Combine panel -->
                 <div class="panel-section" id="tilexorCombinePanel" style="display:none;">
-                    <h3>TileXOR Combine</h3>
-                    <label>Frame A JSON</label>
-                    <input type="file" id="frameAImport" accept=".json" style="font-size:0.8rem; margin-bottom:0.5rem;">
-                    <label>Frame B JSON</label>
-                    <input type="file" id="frameBImport" accept=".json" style="font-size:0.8rem; margin-bottom:0.5rem;">
+                    <h3>TileXOR Combine <span class="sub">2 PNGs or JSONs</span></h3>
+                    <label for="frameAImport">Frame A (PNG or JSON)</label>
+                    <input type="file" id="frameAImport" accept="image/png,image/jpeg,image/webp,.json">
+                    <label for="frameBImport">Frame B (PNG or JSON)</label>
+                    <input type="file" id="frameBImport" accept="image/png,image/jpeg,image/webp,.json">
                     <div class="btn-row">
-                        <button class="btn btn-green" id="xorCombineBtn">Combine Frames</button>
+                        <button class="btn btn-green" id="xorCombineBtn">Combine &amp; Recover</button>
                     </div>
                     <div id="xorCombineResult"></div>
                 </div>
 
                 <!-- Stats -->
                 <div class="panel-section">
-                    <h3>Stats</h3>
-                    <div class="stat-row"><span class="label">Rhombi</span><span class="value" id="statRhombi">-</span></div>
-                    <div class="stat-row"><span class="label">Worms</span><span class="value" id="statWorms">-</span></div>
+                    <h3>Telemetry</h3>
                     <div class="stat-row"><span class="label">Capacity</span><span class="value" id="statCapacity">- bits</span></div>
                     <div class="stat-row"><span class="label">Payload</span><span class="value" id="statPayload">- bits</span></div>
-                    <div class="stat-row"><span class="label">ECC</span><span class="value" id="statECC">-</span></div>
+                    <div class="stat-row"><span class="label">Protection</span><span class="value" id="statECC">-</span></div>
+                    <div class="stat-row"><span class="label">Optical Verify</span><span class="value" id="statOptical">-</span></div>
                     <div class="btn-row">
                         <button class="btn btn-warn" id="clearBtn">Clear All</button>
                     </div>
+                    <div class="privacy-note">100% local WebGPU + Web Crypto. Standalone PNG decodes with no sidecar.</div>
                 </div>
             </div>
 
             <div class="viz-panel">
-                <canvas id="mainCanvas"></canvas>
-                <div class="viz-hint">Drag to pan | Scroll to zoom | S = screensaver | F = fullscreen</div>
+                <canvas id="mainCanvas" aria-label="Penrose P3 steganography mosaic"></canvas>
+                <div class="viz-hud-top">
+                    <div class="viz-badge">
+                        <span class="dot" id="wormDot"></span>
+                        <span id="wormInspector">Hover any tile to inspect bit &amp; Conway worm</span>
+                    </div>
+                    <div class="viz-toolbar">
+                        <div class="pill-group" role="group" aria-label="Visual theme">
+                            <button class="hud-btn active" data-theme="cathedral">Cathedral</button>
+                            <button class="hud-btn" data-theme="prism">Prism</button>
+                            <button class="hud-btn" data-theme="obsidian">Obsidian</button>
+                            <button class="hud-btn" data-theme="alhambra">Alhambra</button>
+                        </div>
+                        <button class="hud-btn standalone" id="arcsBtn" aria-pressed="false">Arcs</button>
+                        <button class="hud-btn standalone" id="xrayBtn" aria-pressed="false">X-Ray</button>
+                        <button class="hud-btn standalone" id="orbitLightBtn" aria-pressed="false">Auto-Light</button>
+                        <button class="hud-btn standalone" id="screensaverBtn">Screensaver</button>
+                        <button class="hud-btn standalone" id="resetViewBtn">Reset</button>
+                    </div>
+                </div>
+                <div class="viz-hud-bottom">
+                    <div class="viz-hint">Move cursor to glide light · Click tile to pulse worm · Drag to pan · Scroll to zoom · X X-Ray</div>
+                    <div class="xray-legend" id="xrayLegend" hidden>
+                        <span><i class="swatch" style="background:#f6c453;box-shadow:0 0 6px #f6c453"></i>Bit 1</span>
+                        <span><i class="swatch" style="background:#38bdf8;box-shadow:0 0 6px #38bdf8"></i>Bit 0</span>
+                        <span><i class="swatch" style="background:#334155"></i>Padding</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <canvas id="screensaverCanvas"></canvas>
-    <button class="gear-btn" id="gearBtn" title="Back to studio">&#9881;</button>
+    <button class="gear-btn" id="gearBtn" title="Back to studio" aria-label="Back to studio">&#9881;</button>
 
     <footer>
         <ul>
@@ -457,16 +790,19 @@
     // CONSTANTS
     // ===========================================
     const PHI = (1 + Math.sqrt(5)) / 2;
-    const PSI = 1 / PHI;
+    const DEG18 = Math.PI / 10;
     const DEG36 = Math.PI / 5;
+    const EXPORT_ZOOM_FILL = 0.88;
+    const EXPORT_CANVAS_SIZE = 1600;
+    const SYNC_PATTERN = [
+        1,0,1,0,0,1,0,1, 0,1,0,1,1,0,1,0, 1,0,1,0,0,1,0,1
+    ]; // 0xA55AA5: 24 balanced bits (12 ones, 12 zeros) for level detection & optical threshold calibration
 
     // ===========================================
-    // PENROSE GENERATOR
-    // Robinson triangle subdivision → rhombus extraction
-    // Triangles stored as [type, A, B, C] where type=0 is acute, type=1 is obtuse
+    // EXACT PENROSE P3 GENERATOR
     // ===========================================
     class PenroseGenerator {
-        constructor(level = 7, radius = 1.0) {
+        constructor(level = 5, radius = 1.0) {
             this.level = level;
             this.radius = radius;
             this.triangles = [];
@@ -480,16 +816,14 @@
             }
             this.rhombi = this._extractRhombi(this.triangles);
             this._pruneToViewport();
-            console.log('Penrose: level=' + this.level + ' tris=' + this.triangles.length + ' rhombi=' + this.rhombi.length);
             return this.rhombi;
         }
 
-        // Sun seed: 10 acute triangles arranged in a decagon
         _createSunSeed() {
             const tris = [];
             for (let i = 0; i < 10; i++) {
-                const a1 = (2 * i - 1) * DEG36;
-                const a2 = (2 * i + 1) * DEG36;
+                const a1 = (2 * i - 1) * DEG18;
+                const a2 = (2 * i + 1) * DEG18;
                 const A = [0, 0];
                 const B = [this.radius * Math.cos(a1), this.radius * Math.sin(a1)];
                 const C = [this.radius * Math.cos(a2), this.radius * Math.sin(a2)];
@@ -503,17 +837,15 @@
             const result = [];
             for (const [type, A, B, C] of triangles) {
                 if (type === 0) {
-                    // Acute triangle: split edge A→B at 1/phi
                     const P = [A[0] + (B[0] - A[0]) / PHI, A[1] + (B[1] - A[1]) / PHI];
-                    result.push([0, C, P, B]);   // acute child
-                    result.push([1, P, C, A]);   // obtuse child
+                    result.push([0, C, P, B]);
+                    result.push([1, P, C, A]);
                 } else {
-                    // Obtuse triangle: split two edges
                     const Q = [B[0] + (A[0] - B[0]) / PHI, B[1] + (A[1] - B[1]) / PHI];
                     const R = [B[0] + (C[0] - B[0]) / PHI, B[1] + (C[1] - B[1]) / PHI];
-                    result.push([1, R, C, A]);   // obtuse child
-                    result.push([1, Q, R, B]);   // obtuse child
-                    result.push([0, R, Q, A]);   // acute child
+                    result.push([1, R, C, A]);
+                    result.push([1, Q, R, B]);
+                    result.push([0, R, Q, A]);
                 }
             }
             return result;
@@ -527,86 +859,69 @@
                 return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1;
             };
 
-            // Index every edge of every triangle, keyed by (type, edge)
-            const edgeMap = new Map();
+            const baseMap = new Map();
             for (let i = 0; i < triangles.length; i++) {
-                const [type, A, B, C] = triangles[i];
-                const edges = [
-                    { key: edgeKey(A, B), verts: [A, B], other: C, eName: 'AB' },
-                    { key: edgeKey(B, C), verts: [B, C], other: A, eName: 'BC' },
-                    { key: edgeKey(A, C), verts: [A, C], other: B, eName: 'AC' }
-                ];
-                for (const e of edges) {
-                    const mapKey = type + ':' + e.key;
-                    if (!edgeMap.has(mapKey)) edgeMap.set(mapKey, []);
-                    edgeMap.get(mapKey).push({ triIdx: i, other: e.other, eName: e.eName, verts: e.verts });
-                }
+                const [type, , B, C] = triangles[i];
+                const mapKey = type + ':' + edgeKey(B, C);
+                if (!baseMap.has(mapKey)) baseMap.set(mapKey, []);
+                baseMap.get(mapKey).push(i);
             }
 
-            const used = new Set();
             const rhombi = [];
+            for (const [, list] of baseMap) {
+                if (list.length !== 2) continue;
+                const t1 = triangles[list[0]];
+                const t2 = triangles[list[1]];
+                const isThick = t1[0] === 1;
 
-            for (const [, entries] of edgeMap) {
-                if (entries.length !== 2) continue;
-                const [a, b] = entries;
-                if (used.has(a.triIdx) || used.has(b.triIdx)) continue;
-
-                // Ensure the two apex vertices are distinct (not the same point)
-                const d = Math.sqrt((a.other[0] - b.other[0]) ** 2 + (a.other[1] - b.other[1]) ** 2);
-                if (d < 1e-8) continue;
-
-                used.add(a.triIdx);
-                used.add(b.triIdx);
-
-                const isThick = triangles[a.triIdx][0] === 1;
-                const sharedV1 = a.verts[0], sharedV2 = a.verts[1];
-                const verts = [a.other, sharedV1, b.other, sharedV2];
-
-                // Ensure consistent CCW winding
+                let verts = [t1[1], t1[2], t2[1], t1[3]];
                 let area = 0;
                 for (let k = 0; k < 4; k++) {
                     const p = verts[k], q = verts[(k + 1) % 4];
                     area += p[0] * q[1] - q[0] * p[1];
                 }
-                if (area < 0) verts.reverse();
+                if (area < 0) verts = [t2[1], t1[2], t1[1], t1[3]];
 
-                rhombi.push({
-                    vertices: verts,
-                    center: [
-                        (verts[0][0] + verts[1][0] + verts[2][0] + verts[3][0]) / 4,
-                        (verts[0][1] + verts[1][1] + verts[2][1] + verts[3][1]) / 4
-                    ],
-                    isThick,
-                    flipped: false
-                });
+                const edgeLen = Math.hypot(verts[1][0] - verts[0][0], verts[1][1] - verts[0][1]);
+                const cx = (verts[0][0] + verts[1][0] + verts[2][0] + verts[3][0]) * 0.25;
+                const cy = (verts[0][1] + verts[1][1] + verts[2][1] + verts[3][1]) * 0.25;
+                const orient = Math.atan2(verts[2][1] - verts[0][1], verts[2][0] - verts[0][0]);
+
+                rhombi.push({ vertices: verts, center: [cx, cy], edgeLen, orient, isThick });
             }
-
             return rhombi;
         }
 
         _pruneToViewport() {
             let maxR = 0;
             for (const r of this.rhombi) {
-                const d = Math.sqrt(r.center[0] ** 2 + r.center[1] ** 2);
+                const d = Math.hypot(r.center[0], r.center[1]);
                 if (d > maxR) maxR = d;
             }
-            const cutoff = maxR * 0.90;
-            this.rhombi = this.rhombi.filter(r => {
-                const d = Math.sqrt(r.center[0] ** 2 + r.center[1] ** 2);
-                return d < cutoff;
-            });
+            const cutoff = maxR * 0.92;
+            this.rhombi = this.rhombi.filter(r => Math.hypot(r.center[0], r.center[1]) < cutoff);
         }
     }
 
+    function computeMaxRadius(rhombi) {
+        let maxR = 0;
+        for (const r of rhombi) {
+            for (const v of r.vertices) {
+                const d = Math.hypot(v[0], v[1]);
+                if (d > maxR) maxR = d;
+            }
+        }
+        return maxR || 1.0;
+    }
+
     // ===========================================
-    // WORM DETECTOR
-    // Conway worm detection with deterministic ordering
+    // CONWAY WORM DETECTOR + DETERMINISTIC TILE ORDER
     // ===========================================
     class WormDetector {
         constructor(rhombi) {
             this.rhombi = rhombi;
             this.worms = [];
-            this.adjacency = new Map(); // edge key -> [rhombus indices]
+            this.adjacency = new Map();
         }
 
         detect() {
@@ -625,22 +940,16 @@
 
         _edgeDirection(p1, p2) {
             let angle = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
-            // Normalize to [0, PI)
             while (angle < 0) angle += Math.PI;
             while (angle >= Math.PI) angle -= Math.PI;
-            // Classify into 5 families: 0, 36, 72, 108, 144 degrees
-            const family = Math.round(angle / DEG36) % 5;
-            return family;
+            return Math.round(angle / DEG36) % 5;
         }
 
         _buildAdjacency() {
-            // For each rhombus, index its 4 edges
             for (let ri = 0; ri < this.rhombi.length; ri++) {
                 const v = this.rhombi[ri].vertices;
                 for (let ei = 0; ei < 4; ei++) {
-                    const p1 = v[ei];
-                    const p2 = v[(ei + 1) % 4];
-                    const key = this._edgeKey(p1, p2);
+                    const key = this._edgeKey(v[ei], v[(ei + 1) % 4]);
                     if (!this.adjacency.has(key)) this.adjacency.set(key, []);
                     this.adjacency.get(key).push({ rhombusIdx: ri, edgeIdx: ei });
                 }
@@ -648,44 +957,28 @@
         }
 
         _getEdgeFamilies(ri) {
-            // Return the two direction families for a rhombus (from opposite edge pairs)
             const v = this.rhombi[ri].vertices;
-            const f0 = this._edgeDirection(v[0], v[1]); // edge 0-1
-            const f1 = this._edgeDirection(v[1], v[2]); // edge 1-2
-            return [f0, f1];
+            return [this._edgeDirection(v[0], v[1]), this._edgeDirection(v[1], v[2])];
         }
 
         _getParallelEdges(ri, family) {
-            // Return the two edge indices whose direction matches the given family
             const v = this.rhombi[ri].vertices;
             const edges = [];
             for (let ei = 0; ei < 4; ei++) {
-                const p1 = v[ei];
-                const p2 = v[(ei + 1) % 4];
-                if (this._edgeDirection(p1, p2) === family) {
-                    edges.push(ei);
-                }
+                if (this._edgeDirection(v[ei], v[(ei + 1) % 4]) === family) edges.push(ei);
             }
             return edges;
         }
 
         _traceWorms() {
-            // Track visited (rhombus, direction-family) pairs
             const visited = new Set();
-
             for (let ri = 0; ri < this.rhombi.length; ri++) {
-                const families = this._getEdgeFamilies(ri);
-                for (const family of families) {
+                for (const family of this._getEdgeFamilies(ri)) {
                     const key = `${ri}:${family}`;
                     if (visited.has(key)) continue;
-
-                    // Trace worm in both directions from this rhombus
-                    const chain = this._traceOneDirection(ri, family, visited);
+                    const chain = this._traceOneDirection(ri, family);
                     if (chain.length >= 2) {
-                        // Mark all as visited
-                        for (const idx of chain) {
-                            visited.add(`${idx}:${family}`);
-                        }
+                        for (const idx of chain) visited.add(`${idx}:${family}`);
                         this.worms.push({
                             rhombiIndices: chain,
                             dirFamily: family,
@@ -696,8 +989,7 @@
             }
         }
 
-        _traceOneDirection(startRi, family, visited) {
-            // Trace forward
+        _traceOneDirection(startRi, family) {
             const forward = [];
             let current = startRi;
             const seen = new Set();
@@ -706,8 +998,6 @@
                 forward.push(current);
                 current = this._stepWorm(current, family, 1);
             }
-
-            // Trace backward
             const backward = [];
             current = this._stepWorm(startRi, family, -1);
             while (current !== -1 && !seen.has(current)) {
@@ -715,30 +1005,20 @@
                 backward.push(current);
                 current = this._stepWorm(current, family, -1);
             }
-
             backward.reverse();
             return [...backward, ...forward];
         }
 
         _stepWorm(ri, family, direction) {
-            // Get the two parallel edges for this family
             const parallelEdges = this._getParallelEdges(ri, family);
             if (parallelEdges.length < 2) return -1;
-
-            // Pick exit edge based on direction
             const exitEdgeIdx = direction > 0 ? parallelEdges[1] : parallelEdges[0];
             const v = this.rhombi[ri].vertices;
-            const p1 = v[exitEdgeIdx];
-            const p2 = v[(exitEdgeIdx + 1) % 4];
-            const key = this._edgeKey(p1, p2);
-
+            const key = this._edgeKey(v[exitEdgeIdx], v[(exitEdgeIdx + 1) % 4]);
             const neighbors = this.adjacency.get(key);
             if (!neighbors) return -1;
-
             for (const n of neighbors) {
-                if (n.rhombusIdx !== ri) {
-                    return n.rhombusIdx;
-                }
+                if (n.rhombusIdx !== ri) return n.rhombusIdx;
             }
             return -1;
         }
@@ -755,9 +1035,7 @@
         _sortWorms() {
             const ROUND = 1e-4;
             this.worms.sort((a, b) => {
-                // Primary: direction family
                 if (a.dirFamily !== b.dirFamily) return a.dirFamily - b.dirFamily;
-                // Secondary: perpendicular projection of centroid
                 const angle = a.dirFamily * DEG36;
                 const perpX = -Math.sin(angle);
                 const perpY = Math.cos(angle);
@@ -768,12 +1046,29 @@
         }
     }
 
+    // Order all disjoint rhombi deterministically along sorted Conway worms (1 bit per rhombus, zero collisions)
+    function buildTileOrder(rhombi, worms) {
+        const order = [];
+        const seen = new Uint8Array(rhombi.length);
+        for (const worm of worms) {
+            for (const ri of worm.rhombiIndices) {
+                if (!seen[ri]) {
+                    seen[ri] = 1;
+                    order.push(ri);
+                }
+            }
+        }
+        const rest = [];
+        for (let i = 0; i < rhombi.length; i++) if (!seen[i]) rest.push(i);
+        rest.sort((a, b) => (rhombi[a].center[1] - rhombi[b].center[1]) || (rhombi[a].center[0] - rhombi[b].center[0]));
+        for (const ri of rest) order.push(ri);
+        return order;
+    }
+
     // ===========================================
-    // HAMMING(7,4) ECC
+    // HAMMING(7,4) ECC + CRC-16 + INTERLEAVING + AES-256-GCM
     // ===========================================
     const Hamming = {
-        // Generator matrix rows for systematic Hamming(7,4)
-        // d0 d1 d2 d3 p0 p1 p2
         encode4(nibble) {
             const d = [(nibble >> 3) & 1, (nibble >> 2) & 1, (nibble >> 1) & 1, nibble & 1];
             const p0 = d[0] ^ d[1] ^ d[3];
@@ -785,7 +1080,6 @@
         decode7(code) {
             const bits = [];
             for (let i = 6; i >= 0; i--) bits.push((code >> i) & 1);
-            // bits: d0 d1 d2 d3 p0 p1 p2
             const s0 = bits[0] ^ bits[1] ^ bits[3] ^ bits[4];
             const s1 = bits[0] ^ bits[2] ^ bits[3] ^ bits[5];
             const s2 = bits[1] ^ bits[2] ^ bits[3] ^ bits[6];
@@ -793,22 +1087,21 @@
 
             let corrected = false;
             if (syndrome !== 0) {
-                // Syndrome to bit position mapping
-                const syndromeMap = { 3: 0, 5: 1, 6: 2, 7: 3, 1: 4, 2: 5, 4: 6 };
+                // s0=bit2(4), s1=bit1(2), s2=bit0(1):
+                // d0(0)->s0,s1=6; d1(1)->s0,s2=5; d2(2)->s1,s2=3; d3(3)->s0,s1,s2=7;
+                // p0(4)->s0=4;    p1(5)->s1=2;    p2(6)->s2=1
+                const syndromeMap = { 6: 0, 5: 1, 3: 2, 7: 3, 4: 4, 2: 5, 1: 6 };
                 const pos = syndromeMap[syndrome];
                 if (pos !== undefined) {
                     bits[pos] ^= 1;
                     corrected = true;
                 }
             }
-
             const nibble = (bits[0] << 3) | (bits[1] << 2) | (bits[2] << 1) | bits[3];
-            return { nibble, corrected, syndrome };
+            return { nibble, corrected };
         },
 
         encodePayload(data) {
-            // data: Uint8Array of raw bits (0/1 values)
-            // Pad to multiple of 4
             const padded = new Uint8Array(Math.ceil(data.length / 4) * 4);
             padded.set(data);
             const coded = [];
@@ -838,69 +1131,142 @@
         }
     };
 
-    // ===========================================
-    // CRC-16
-    // ===========================================
     function crc16(bits) {
         let crc = 0xFFFF;
         for (let i = 0; i < bits.length; i++) {
             crc ^= (bits[i] << 15);
-            if (crc & 0x8000) {
-                crc = ((crc << 1) ^ 0x8005) & 0xFFFF;
-            } else {
-                crc = (crc << 1) & 0xFFFF;
-            }
+            crc = (crc & 0x8000) ? (((crc << 1) ^ 0x8005) & 0xFFFF) : ((crc << 1) & 0xFFFF);
         }
         return crc;
     }
 
-    // ===========================================
-    // BIT INTERLEAVING
-    // ===========================================
+    // True block interleaver: spreads each 7-bit Hamming codeword across numBlocks slots
+    // so any burst error of up to numBlocks consecutive tiles causes <= 1 error per codeword
     function interleave(bits, blockSize = 7) {
-        const stride = Math.ceil(bits.length / blockSize);
+        const numBlocks = Math.ceil(bits.length / blockSize);
         const out = new Uint8Array(bits.length);
-        for (let i = 0; i < bits.length; i++) {
-            const pos = (i % stride) * blockSize + Math.floor(i / stride);
-            if (pos < bits.length) out[pos] = bits[i];
+        let k = 0;
+        for (let j = 0; j < blockSize; j++) {
+            for (let b = 0; b < numBlocks; b++) {
+                const src = b * blockSize + j;
+                if (src < bits.length) out[k++] = bits[src];
+            }
         }
         return out;
     }
 
     function deinterleave(bits, blockSize = 7) {
-        const stride = Math.ceil(bits.length / blockSize);
+        const numBlocks = Math.ceil(bits.length / blockSize);
         const out = new Uint8Array(bits.length);
-        for (let i = 0; i < bits.length; i++) {
-            const pos = (i % stride) * blockSize + Math.floor(i / stride);
-            if (pos < bits.length) out[i] = bits[pos];
+        let k = 0;
+        for (let j = 0; j < blockSize; j++) {
+            for (let b = 0; b < numBlocks; b++) {
+                const dst = b * blockSize + j;
+                if (dst < bits.length) out[dst] = bits[k++];
+            }
         }
         return out;
     }
 
+    function bitsToBytes(bits) {
+        const bytes = new Uint8Array(Math.ceil(bits.length / 8));
+        for (let i = 0; i < bits.length; i++) {
+            if (bits[i]) bytes[i >> 3] |= (1 << (7 - (i & 7)));
+        }
+        return bytes;
+    }
+
+    function bytesToBits(bytes, bitLen = bytes.length * 8) {
+        const bits = new Uint8Array(bitLen);
+        for (let i = 0; i < bitLen; i++) {
+            bits[i] = (bytes[i >> 3] >> (7 - (i & 7))) & 1;
+        }
+        return bits;
+    }
+
+    const PassphraseCrypto = {
+        async deriveKey(passphrase, salt) {
+            const baseKey = await crypto.subtle.importKey(
+                'raw',
+                new TextEncoder().encode(passphrase),
+                'PBKDF2',
+                false,
+                ['deriveKey']
+            );
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+                baseKey,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
+        },
+
+        async encryptBits(payloadBits, passphrase) {
+            const salt = crypto.getRandomValues(new Uint8Array(8));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const rawBytes = bitsToBytes(payloadBits);
+            const plain = new Uint8Array(2 + rawBytes.length);
+            plain[0] = (payloadBits.length >> 8) & 0xFF;
+            plain[1] = payloadBits.length & 0xFF;
+            plain.set(rawBytes, 2);
+
+            const key = await this.deriveKey(passphrase, salt);
+            const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+            const packed = new Uint8Array(8 + 12 + cipher.length);
+            packed.set(salt, 0);
+            packed.set(iv, 8);
+            packed.set(cipher, 20);
+            return bytesToBits(packed);
+        },
+
+        async decryptBits(encBits, passphrase) {
+            if (!passphrase) throw new Error('This painting is encrypted — enter its passphrase to decode.');
+            const packed = bitsToBytes(encBits);
+            if (packed.length < 38) throw new Error('Encrypted payload is truncated.');
+            const salt = packed.slice(0, 8);
+            const iv = packed.slice(8, 20);
+            const cipher = packed.slice(20);
+            const key = await this.deriveKey(passphrase, salt);
+            let plain;
+            try {
+                plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher));
+            } catch {
+                throw new Error('Decryption failed — wrong passphrase or corrupted frame.');
+            }
+            const origBitLen = (plain[0] << 8) | plain[1];
+            return bytesToBits(plain.slice(2), origBitLen);
+        }
+    };
+
+    function whitenMaskBit(index) {
+        let h = Math.imul((index + 1) ^ 0x9E3779B9, 0x85EBCA6B);
+        h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35);
+        return ((h ^ (h >>> 16)) >>> 0) & 1;
+    }
+
     // ===========================================
-    // STEGO PIPELINE
+    // TILE-DOMAIN STEGO PIPELINE (SYNC + WHITENED ECC HEADER + ECC PAYLOAD)
     // ===========================================
     class StegoPipeline {
         constructor(worms, rhombi) {
             this.worms = worms;
             this.rhombi = rhombi;
-            // Store canonical vertices for flip detection
-            this.canonicalVertices = rhombi.map(r => r.vertices.map(v => [...v]));
+            this.tileOrder = buildTileOrder(rhombi, worms);
+            this.tileBits = new Uint8Array(rhombi.length);   // indexed by rhombus index
+            this.slotBits = new Uint8Array(rhombi.length);   // indexed by tileOrder slot
+            this.usedSlots = 0;
+            this.hasEncodedData = false;
         }
 
-        get capacity() { return this.worms.length; }
+        get capacity() { return this.tileOrder.length; }
 
-        // Build header: 4 bits type + 2 bits ECC + 10 bits length + 16 bits CRC = 32 bits
-        _buildHeader(typeCode, eccMode, payloadBitLen, payloadBits) {
+        _buildHeader(typeCode, flags, payloadBitLen, payloadBits) {
             const crc = crc16(payloadBits);
             const header = new Uint8Array(32);
-            // Type code (4 bits)
             for (let i = 0; i < 4; i++) header[i] = (typeCode >> (3 - i)) & 1;
-            // ECC mode (2 bits)
-            for (let i = 0; i < 2; i++) header[4 + i] = (eccMode >> (1 - i)) & 1;
-            // Payload length (10 bits)
+            for (let i = 0; i < 2; i++) header[4 + i] = (flags >> (1 - i)) & 1;
             for (let i = 0; i < 10; i++) header[6 + i] = (payloadBitLen >> (9 - i)) & 1;
-            // CRC-16 (16 bits)
             for (let i = 0; i < 16; i++) header[16 + i] = (crc >> (15 - i)) & 1;
             return header;
         }
@@ -908,130 +1274,279 @@
         _parseHeader(bits) {
             let typeCode = 0;
             for (let i = 0; i < 4; i++) typeCode = (typeCode << 1) | bits[i];
-            let eccMode = 0;
-            for (let i = 0; i < 2; i++) eccMode = (eccMode << 1) | bits[4 + i];
+            let flags = 0;
+            for (let i = 0; i < 2; i++) flags = (flags << 1) | bits[4 + i];
             let payloadLen = 0;
             for (let i = 0; i < 10; i++) payloadLen = (payloadLen << 1) | bits[6 + i];
             let crc = 0;
             for (let i = 0; i < 16; i++) crc = (crc << 1) | bits[16 + i];
-            return { typeCode, eccMode, payloadLen, crc };
+            return {
+                typeCode,
+                flags,
+                eccMode: flags & 1,
+                encrypted: (flags & 2) !== 0,
+                payloadLen,
+                crc
+            };
         }
 
-        encode(typeCode, eccMode, payloadBits) {
-            const header = this._buildHeader(typeCode, eccMode, payloadBits.length, payloadBits);
+        encode(typeCode, eccMode, payloadBits, encrypted = false) {
+            if (payloadBits.length > 1023) {
+                throw new Error(`Payload too large (${payloadBits.length} bits; max 1023)`);
+            }
+            const flags = (eccMode ? 1 : 0) | (encrypted ? 2 : 0);
+            const rawHeader = this._buildHeader(typeCode, flags, payloadBits.length, payloadBits);
+            const codedHeader = Hamming.encodePayload(rawHeader); // 32 -> 56 bits (ECC-protected!)
+            const codedPayload = eccMode
+                ? interleave(Hamming.encodePayload(payloadBits), 7)
+                : payloadBits;
 
-            let codedPayload;
-            if (eccMode === 1) {
-                const hamming = Hamming.encodePayload(payloadBits);
-                codedPayload = interleave(hamming);
-            } else {
-                codedPayload = payloadBits;
+            const totalLen = SYNC_PATTERN.length + codedHeader.length + codedPayload.length;
+            if (totalLen > this.capacity) {
+                throw new Error(`Need ${totalLen} tiles, have ${this.capacity} (switch to a higher subdivision level)`);
             }
 
-            // Combine header + coded payload
-            const totalBits = new Uint8Array(header.length + codedPayload.length);
-            totalBits.set(header);
-            totalBits.set(codedPayload, header.length);
-
-            if (totalBits.length > this.capacity) {
-                throw new Error(`Need ${totalBits.length} worms, have ${this.capacity}`);
+            const stream = new Uint8Array(totalLen);
+            stream.set(SYNC_PATTERN, 0);
+            stream.set(codedHeader, SYNC_PATTERN.length);
+            stream.set(codedPayload, SYNC_PATTERN.length + codedHeader.length);
+            // PN-whiten header & payload bits so repetitive inputs (e.g. "abandon x12") stay 50/50 balanced
+            for (let k = SYNC_PATTERN.length; k < totalLen; k++) {
+                stream[k] ^= whitenMaskBit(k);
             }
 
-            // Apply flips
-            this._applyFlips(totalBits);
-            return totalBits.length;
+            this.usedSlots = totalLen;
+            this.applySlotBits(stream, true);
+            return totalLen;
         }
 
-        decode() {
-            const bits = this._readFlips();
-            if (bits.length < 32) throw new Error('Not enough worms for header');
+        applySlotBits(bits, padRemaining = false) {
+            const cap = this.capacity;
+            const full = new Uint8Array(cap);
+            const padBytes = padRemaining ? crypto.getRandomValues(new Uint8Array(cap)) : null;
+            for (let k = 0; k < cap; k++) {
+                full[k] = k < bits.length ? (bits[k] & 1) : (padBytes ? (padBytes[k] & 1) : 0);
+            }
+            this.slotBits = full;
+            this.tileBits = new Uint8Array(this.rhombi.length);
+            for (let k = 0; k < cap; k++) {
+                this.tileBits[this.tileOrder[k]] = full[k];
+            }
+            this.hasEncodedData = true;
+        }
 
-            const header = this._parseHeader(bits);
+        decodeSlotBits(bits) {
+            if (bits.length < SYNC_PATTERN.length + 56) {
+                throw new Error('Not enough tiles for sync + header');
+            }
+            let syncMatches = 0;
+            for (let i = 0; i < SYNC_PATTERN.length; i++) {
+                if (bits[i] === SYNC_PATTERN[i]) syncMatches++;
+            }
+            if (syncMatches < SYNC_PATTERN.length - 3) {
+                throw new Error(`Sync preamble mismatch (${syncMatches}/${SYNC_PATTERN.length})`);
+            }
+
+            // De-whiten header & payload slots
+            const unwhitened = bits.slice();
+            for (let k = SYNC_PATTERN.length; k < unwhitened.length; k++) {
+                unwhitened[k] ^= whitenMaskBit(k);
+            }
+
+            const hdrResult = Hamming.decodePayload(unwhitened.slice(SYNC_PATTERN.length, SYNC_PATTERN.length + 56), 32);
+            const header = this._parseHeader(hdrResult.bits);
+            header.syncMatches = syncMatches;
+            header.headerCorrections = hdrResult.corrections;
+
+            const payloadStart = SYNC_PATTERN.length + 56;
+            const codedLen = header.eccMode ? Math.ceil(header.payloadLen / 4) * 7 : header.payloadLen;
+            if (header.payloadLen === 0 || payloadStart + codedLen > unwhitened.length) {
+                throw new Error('Header payload length out of range');
+            }
 
             let payloadBits;
-            const codedBits = bits.slice(32);
-            if (header.eccMode === 1) {
-                const deintBits = deinterleave(codedBits, 7);
-                const result = Hamming.decodePayload(deintBits, header.payloadLen);
-                payloadBits = result.bits;
-                header.corrections = result.corrections;
+            if (header.eccMode) {
+                const codedSlice = unwhitened.slice(payloadStart, payloadStart + codedLen);
+                const deint = deinterleave(codedSlice, 7);
+                const res = Hamming.decodePayload(deint, header.payloadLen);
+                payloadBits = res.bits;
+                header.payloadCorrections = res.corrections;
             } else {
-                payloadBits = codedBits.slice(0, header.payloadLen);
-                header.corrections = 0;
+                payloadBits = unwhitened.slice(payloadStart, payloadStart + header.payloadLen);
+                header.payloadCorrections = 0;
             }
 
-            // Verify CRC
-            const actualCrc = crc16(payloadBits);
-            header.crcOk = actualCrc === header.crc;
-
+            header.corrections = header.headerCorrections + header.payloadCorrections;
+            header.usedSlots = payloadStart + codedLen;
+            header.crcOk = crc16(payloadBits) === header.crc;
             return { header, payloadBits };
         }
 
-        _applyFlips(bits) {
-            for (let wi = 0; wi < this.worms.length; wi++) {
-                const bit = wi < bits.length ? bits[wi] : (Math.random() > 0.5 ? 1 : 0);
-                if (bit === 1) {
-                    this._flipWorm(wi);
-                }
-            }
-        }
-
-        _flipWorm(wi) {
-            const worm = this.worms[wi];
-            // Compute worm's central axis
-            const indices = worm.rhombiIndices;
-            const first = this.rhombi[indices[0]].center;
-            const last = this.rhombi[indices[indices.length - 1]].center;
-            const axisX = last[0] - first[0];
-            const axisY = last[1] - first[1];
-            const axisLen = Math.sqrt(axisX ** 2 + axisY ** 2);
-            if (axisLen < 1e-10) return;
-            const nx = axisX / axisLen;
-            const ny = axisY / axisLen;
-            const midX = (first[0] + last[0]) / 2;
-            const midY = (first[1] + last[1]) / 2;
-
-            // Reflect each rhombus vertex across the worm axis
-            for (const ri of indices) {
-                const rhombus = this.rhombi[ri];
-                for (let vi = 0; vi < 4; vi++) {
-                    const v = rhombus.vertices[vi];
-                    const dx = v[0] - midX;
-                    const dy = v[1] - midY;
-                    const dot = dx * nx + dy * ny;
-                    const cross = dx * ny - dy * nx;
-                    v[0] = midX + dot * nx - cross * ny;
-                    v[1] = midY + dot * ny + cross * nx;
-                }
-                // Update center
-                rhombus.center = [
-                    (rhombus.vertices[0][0] + rhombus.vertices[1][0] + rhombus.vertices[2][0] + rhombus.vertices[3][0]) / 4,
-                    (rhombus.vertices[0][1] + rhombus.vertices[1][1] + rhombus.vertices[2][1] + rhombus.vertices[3][1]) / 4
-                ];
-                rhombus.flipped = !rhombus.flipped;
-            }
-        }
-
-        _readFlips() {
-            const bits = new Uint8Array(this.worms.length);
-            for (let wi = 0; wi < this.worms.length; wi++) {
-                // A worm is "flipped" if any of its rhombi have flipped flag
-                const indices = this.worms[wi].rhombiIndices;
-                bits[wi] = this.rhombi[indices[0]].flipped ? 1 : 0;
-            }
-            return bits;
-        }
-
-        // For export: get the flip bit array
-        getFlipBits() {
-            return this._readFlips();
+        decode() {
+            return this.decodeSlotBits(this.slotBits);
         }
     }
 
     // ===========================================
-    // BIP39 WORDLIST (2048 words)
-    // Embedded minimal list — first 100 + placeholders
-    // Full list loaded on demand from standard
+    // OPTICAL PNG DECODER (SELF-CALIBRATING TILE SAMPLER)
+    // ===========================================
+    function sampleTilesFromImageData(imgData, level) {
+        const gen = new PenroseGenerator(level, 1.0);
+        const rhombi = gen.generate();
+        const det = new WormDetector(rhombi);
+        const worms = det.detect();
+        const pipe = new StegoPipeline(worms, rhombi);
+
+        const W = imgData.width, H = imgData.height, pixels = imgData.data;
+        const aspect = W / H;
+        const maxR = computeMaxRadius(rhombi);
+        const zoom = EXPORT_ZOOM_FILL / maxR;
+        const halfH = 1.0 / zoom;
+        const halfW = halfH * aspect;
+
+        // 7x7 affine sample grid inside each rhombus (coreFactor = 2*min(u, 1-u, v, 1-v))
+        const uvStops = [0.12, 0.24, 0.36, 0.50, 0.64, 0.76, 0.88];
+        const scores = new Float64Array(pipe.capacity);
+        const isThickSlot = new Uint8Array(pipe.capacity);
+
+        for (let k = 0; k < pipe.capacity; k++) {
+            const r = rhombi[pipe.tileOrder[k]];
+            isThickSlot[k] = r.isThick ? 1 : 0;
+            const [v0, v1, v2, v3] = r.vertices;
+
+            let coreSum = 0, coreCnt = 0;
+            let collarSum = 0, collarCnt = 0;
+
+            for (let iu = 0; iu < uvStops.length; iu++) {
+                const u = uvStops[iu];
+                for (let iv = 0; iv < uvStops.length; iv++) {
+                    const v = uvStops[iv];
+                    const cf = 2 * Math.min(u, 1 - u, v, 1 - v);
+                    const isCore = cf >= 0.58;
+                    const isCollar = !isCore && cf >= 0.20 && cf <= 0.48;
+                    if (!isCore && !isCollar) continue;
+
+                    const w0 = (1 - u) * (1 - v);
+                    const w1 = u * (1 - v);
+                    const w2 = u * v;
+                    const w3 = (1 - u) * v;
+                    const wx = w0 * v0[0] + w1 * v1[0] + w2 * v2[0] + w3 * v3[0];
+                    const wy = w0 * v0[1] + w1 * v1[1] + w2 * v2[1] + w3 * v3[1];
+
+                    const px = Math.round(((wx / halfW) * 0.5 + 0.5) * (W - 1));
+                    const py = Math.round((0.5 - (wy / halfH) * 0.5) * (H - 1));
+                    if (px < 0 || px >= W || py < 0 || py >= H) continue;
+
+                    const pIdx = (py * W + px) * 4;
+                    const lum = 0.2126 * pixels[pIdx] + 0.7152 * pixels[pIdx + 1] + 0.0722 * pixels[pIdx + 2];
+                    if (isCore) { coreSum += lum; coreCnt++; }
+                    else { collarSum += lum; collarCnt++; }
+                }
+            }
+
+            const coreMean = coreCnt > 0 ? coreSum / coreCnt : 0;
+            const collarMean = collarCnt > 0 ? collarSum / collarCnt : 0;
+            // Self-normalizing Weber contrast: invariant to lighting falloff & theme brightness
+            scores[k] = (coreMean - collarMean) / Math.max(10, (coreMean + collarMean) * 0.5);
+        }
+
+        // Sync-seeded 1D 2-means calibration separately for thick & thin rhombi
+        const mean = arr => arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length);
+        const std = (arr, m) => Math.sqrt(arr.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, arr.length));
+
+        const sync1 = [], sync0 = [];
+        for (let i = 0; i < SYNC_PATTERN.length; i++) {
+            (SYNC_PATTERN[i] ? sync1 : sync0).push(scores[i]);
+        }
+        const mSync1 = mean(sync1), mSync0 = mean(sync0);
+        if (mSync1 <= mSync0) {
+            throw new Error(`No positive sync separation at level ${level}`);
+        }
+
+        const calibrateGroup = (wantThick) => {
+            const vals = [];
+            const s1 = [], s0 = [];
+            for (let k = 0; k < pipe.capacity; k++) {
+                if ((isThickSlot[k] === 1) !== wantThick) continue;
+                vals.push(scores[k]);
+                if (k < SYNC_PATTERN.length) (SYNC_PATTERN[k] ? s1 : s0).push(scores[k]);
+            }
+            let c1 = s1.length ? mean(s1) : mSync1;
+            let c0 = s0.length ? mean(s0) : mSync0;
+            for (let iter = 0; iter < 6; iter++) {
+                const thr = 0.5 * (c0 + c1);
+                let sum1 = 0, n1 = 0, sum0 = 0, n0 = 0;
+                for (let i = 0; i < vals.length; i++) {
+                    if (vals[i] > thr) { sum1 += vals[i]; n1++; }
+                    else { sum0 += vals[i]; n0++; }
+                }
+                if (n1 > 0 && n0 > 0) {
+                    c1 = sum1 / n1;
+                    c0 = sum0 / n0;
+                }
+            }
+            const thr = 0.5 * (c0 + c1);
+            const g1 = vals.filter(v => v > thr);
+            const g0 = vals.filter(v => v <= thr);
+            const sep = c1 - c0;
+            const noise = Math.max(0.002, 0.5 * (std(g1, c1) + std(g0, c0)));
+            return { thr, sep, noise };
+        };
+
+        const calThick = calibrateGroup(true);
+        const calThin = calibrateGroup(false);
+
+        const bits = new Uint8Array(pipe.capacity);
+        for (let k = 0; k < pipe.capacity; k++) {
+            const thr = isThickSlot[k] ? calThick.thr : calThin.thr;
+            bits[k] = scores[k] > thr ? 1 : 0;
+        }
+
+        const sep = 0.5 * (calThick.sep + calThin.sep);
+        const noise = Math.max(0.002, 0.5 * (calThick.noise + calThin.noise));
+        const snrDb = sep > 0 ? 20 * Math.log10(sep / noise) : -99;
+
+        const decoded = pipe.decodeSlotBits(bits);
+        return {
+            level,
+            pipe,
+            rhombi,
+            worms,
+            bits,
+            snrDb,
+            sep,
+            ...decoded
+        };
+    }
+
+    function decodeImageDataAuto(imgData, preferredLevel = null) {
+        const order = preferredLevel ? [preferredLevel, ...[5, 6, 7].filter(l => l !== preferredLevel)] : [5, 6, 7];
+        let bestErr = 'Could not locate a valid Penrose stego pattern in this image.';
+        for (const level of order) {
+            try {
+                const res = sampleTilesFromImageData(imgData, level);
+                if (res.header.crcOk) return res;
+                bestErr = `Level ${level}: sync matched (${res.header.syncMatches}/${SYNC_PATTERN.length}) but CRC failed`;
+            } catch (e) {
+                // try next subdivision level
+            }
+        }
+        throw new Error(bestErr);
+    }
+
+    async function loadFileToImageData(file) {
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        return ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
+
+    // ===========================================
+    // DATA SOURCES
     // ===========================================
     const BIP39_WORDS = [];
     let bip39Loaded = false;
@@ -1045,14 +1560,13 @@
             BIP39_WORDS.length = 0;
             BIP39_WORDS.push(...text.trim().split('\n').map(w => w.trim()));
             bip39Loaded = true;
-            console.log('BIP39 wordlist loaded:', BIP39_WORDS.length, 'words');
         } catch (e) {
-            console.warn('Failed to load BIP39 wordlist:', e);
-            // Don't throw — BIP39 features will be unavailable but tiling still works
+            console.warn('BIP39 wordlist unavailable offline:', e.message);
         }
     }
 
     function bip39Encode(words) {
+        if (!bip39Loaded) throw new Error('BIP39 wordlist still loading (or offline)');
         const bits = [];
         for (const word of words) {
             const idx = BIP39_WORDS.indexOf(word.toLowerCase().trim());
@@ -1067,129 +1581,178 @@
         for (let i = 0; i + 10 < bits.length; i += 11) {
             let idx = 0;
             for (let b = 0; b < 11; b++) idx = (idx << 1) | bits[i + b];
-            if (idx < BIP39_WORDS.length) words.push(BIP39_WORDS[idx]);
-            else words.push(`[${idx}]`);
+            words.push(idx < BIP39_WORDS.length ? BIP39_WORDS[idx] : `[${idx}]`);
         }
         return words;
     }
 
-    // ===========================================
-    // DATA SOURCES
-    // ===========================================
     const TimecodeSource = {
-        name: 'Timecode',
-        typeCode: 0,
-        eccMode: 0,
+        typeCode: 0, eccMode: 0,
         encode() {
             const ts = Math.floor(Date.now() / 1000);
             const bits = new Uint8Array(42);
-            for (let i = 0; i < 42; i++) bits[i] = (ts >> (41 - i)) & 1;
+            for (let i = 0; i < 42; i++) bits[i] = Math.floor(ts / (2 ** (41 - i))) & 1;
             return bits;
         },
         decode(bits) {
             let ts = 0;
-            for (let i = 0; i < Math.min(42, bits.length); i++) ts = (ts << 1) | bits[i];
+            for (let i = 0; i < Math.min(42, bits.length); i++) ts = ts * 2 + bits[i];
             return { timestamp: ts, date: new Date(ts * 1000).toISOString() };
         }
     };
 
     const BIP39Source = {
-        name: 'BIP39',
-        typeCode: 1,
-        eccMode: 1,
-        encode(words) {
-            return bip39Encode(words);
+        typeCode: 1, eccMode: 1,
+        encode(words) { return bip39Encode(words); },
+        decode(bits) { return { words: bip39Decode(bits) }; }
+    };
+
+    const TextSource = {
+        typeCode: 2, eccMode: 1,
+        encode(str) {
+            const bytes = new TextEncoder().encode(str);
+            const bits = new Uint8Array(bytes.length * 8);
+            for (let i = 0; i < bytes.length; i++) {
+                for (let b = 0; b < 8; b++) bits[i * 8 + b] = (bytes[i] >> (7 - b)) & 1;
+            }
+            return bits;
         },
         decode(bits) {
-            return { words: bip39Decode(bits) };
+            const bytes = new Uint8Array(Math.floor(bits.length / 8));
+            for (let i = 0; i < bytes.length; i++) {
+                let val = 0;
+                for (let b = 0; b < 8; b++) val = (val << 1) | bits[i * 8 + b];
+                bytes[i] = val;
+            }
+            return { text: new TextDecoder().decode(bytes) };
         }
     };
 
-    // ===========================================
-    // TILE XOR — Secret sharing
-    // ===========================================
     const TileXOR = {
         split(payloadBits) {
-            // Generate random mask
             const mask = new Uint8Array(payloadBits.length);
             crypto.getRandomValues(mask);
-            for (let i = 0; i < mask.length; i++) mask[i] = mask[i] & 1;
-
-            // XOR
+            for (let i = 0; i < mask.length; i++) mask[i] &= 1;
             const masked = new Uint8Array(payloadBits.length);
-            for (let i = 0; i < payloadBits.length; i++) {
-                masked[i] = payloadBits[i] ^ mask[i];
-            }
-
+            for (let i = 0; i < payloadBits.length; i++) masked[i] = payloadBits[i] ^ mask[i];
             return { frameA: mask, frameB: masked };
         },
-
         combine(frameABits, frameBBits) {
             const len = Math.min(frameABits.length, frameBBits.length);
             const result = new Uint8Array(len);
-            for (let i = 0; i < len; i++) {
-                result[i] = frameABits[i] ^ frameBBits[i];
-            }
+            for (let i = 0; i < len; i++) result[i] = frameABits[i] ^ frameBBits[i];
             return result;
         }
     };
 
     // ===========================================
-    // WEBGPU RENDERER
+    // WEBGPU QUASICRYSTAL STUDIO RENDERER + CANONICAL PNG EXPORTER
     // ===========================================
     class PenroseRenderer {
-        constructor(canvas) {
+        constructor(canvas, onHoverTile = null) {
             this.canvas = canvas;
+            this.onHoverTile = onHoverTile;
             this.device = null;
             this.context = null;
-            this.pipeline = null;
+            this.format = null;
             this.initialized = false;
+            this.sampleCount = 4;
 
-            // Camera (2D orthographic with pan/zoom)
+            this.msaaTexture = null;
+            this.renderWidth = 0;
+            this.renderHeight = 0;
+
+            this.targetPanX = 0;
+            this.targetPanY = 0.04;
+            this.targetZoom = 1.0;
             this.panX = 0;
-            this.panY = 0;
+            this.panY = 0.04;
             this.zoom = 1.0;
-            this.isDragging = false;
-            this.lastMouseX = 0;
-            this.lastMouseY = 0;
+            this.baseZoom = 1.0;
 
-            // Screensaver drift
-            this.driftTime = 0;
+            // User's preferred defaults: Cathedral, Arcs OFF, X-Ray OFF, Auto-Light OFF
+            this.theme = 'cathedral';
+            this.showArcs = false;
+            this.currentArcs = 0.0;
+            this.xrayMode = false;
+            this.currentXray = 0.0;
+            this.autoLight = false;
             this.screensaverMode = false;
 
-            // Tile data
+            this.lightWorldX = 0.25;
+            this.lightWorldY = 0.28;
+            this.targetLightX = 0.25;
+            this.targetLightY = 0.28;
+            this.pointerInside = false;
+            this.highlightWorm = -1;
+            this.pulseWorm = -1;
+            this.pulseStartTime = -10;
+            this.encodeWaveTime = -10;
+
+            this.isDragging = false;
+            this.dragMoved = false;
+            this.lastPointerX = 0;
+            this.lastPointerY = 0;
+            this.activePointers = new Map();
+            this.lastPinchDist = 0;
+
             this.rhombi = [];
             this.worms = [];
+            this.tileBits = new Uint8Array(0);
+            this.slotOfRhombus = new Int32Array(0);
+            this.usedSlots = 0;
+            this.hasEncodedData = false;
+            this.rhombusWorms = [];
             this.storageBuffer = null;
             this.instanceCount = 0;
-            this.highlightWorm = -1.0;
 
-            // Hue shift
-            this.hueShift = 0;
+            this.motes = [];
+            this.moteCount = 52;
+            this.moteBuffer = null;
+            for (let i = 0; i < this.moteCount; i++) this.motes.push(this._makeMote(Math.random()));
+
+            this.startTime = performance.now();
+            this.lastFrameTime = this.startTime;
+        }
+
+        _makeMote(phase = 0) {
+            const angle = Math.random() * Math.PI * 2;
+            const rad = Math.sqrt(Math.random()) * 1.15;
+            return {
+                x: Math.cos(angle) * rad,
+                y: Math.sin(angle) * rad,
+                vx: (Math.random() - 0.5) * 0.032,
+                vy: 0.014 + Math.random() * 0.028,
+                age: phase * 9.0,
+                life: 7.0 + Math.random() * 5.0,
+                size: 0.008 + Math.random() * 0.011,
+                warm: Math.random() > 0.45 ? 1 : 0
+            };
         }
 
         async init() {
             if (!navigator.gpu) {
-                this.showError('WebGPU not supported in this browser');
+                this.showError('WebGPU is not supported in this browser.');
                 return false;
             }
             try {
                 const adapter = await navigator.gpu.requestAdapter();
-                if (!adapter) { this.showError('No WebGPU adapter found'); return false; }
+                if (!adapter) { this.showError('No WebGPU adapter found.'); return false; }
                 this.device = await adapter.requestDevice();
                 this.context = this.canvas.getContext('webgpu');
-                if (!this.context) { this.showError('Could not get WebGPU context'); return false; }
+                if (!this.context) { this.showError('Could not initialize WebGPU context.'); return false; }
+
+                this.format = navigator.gpu.getPreferredCanvasFormat();
                 this.resizeCanvas();
-                const format = navigator.gpu.getPreferredCanvasFormat();
-                this.context.configure({ device: this.device, format, alphaMode: 'premultiplied' });
-                await this._createPipeline(format);
-                this.initialized = true;
+                this.context.configure({ device: this.device, format: this.format, alphaMode: 'opaque' });
+                await this._createPipelines();
                 this._setupControls();
+                this.initialized = true;
                 window.addEventListener('resize', () => this.resizeCanvas());
                 return true;
             } catch (e) {
                 console.error('WebGPU error:', e);
-                this.showError('WebGPU init failed: ' + e.message);
+                this.showError('WebGPU initialization failed: ' + e.message);
                 return false;
             }
         }
@@ -1198,145 +1761,591 @@
             this.canvas.style.display = 'none';
             const div = document.createElement('div');
             div.className = 'webgpu-error';
-            div.innerHTML = `<div><p>${msg}</p><p>Try Chrome 113+ or Edge 113+</p></div>`;
+            div.innerHTML = `<div><p>${msg}</p><p style="margin-top:0.5rem;opacity:0.75">Try a WebGPU-enabled browser such as Chrome, Edge, or Safari.</p></div>`;
             this.canvas.parentElement.appendChild(div);
         }
 
         resizeCanvas() {
             const rect = this.canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            const w = Math.max(1, Math.floor(rect.width * dpr));
-            const h = Math.max(1, Math.floor(rect.height * dpr));
-            this.canvas.width = w;
-            this.canvas.height = h;
-            if (this.context && this.device) {
-                this.context.configure({
-                    device: this.device,
-                    format: navigator.gpu.getPreferredCanvasFormat(),
-                    alphaMode: 'premultiplied'
-                });
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(1, Math.floor((rect.width || 700) * dpr));
+            const h = Math.max(1, Math.floor((rect.height || 620) * dpr));
+            if (this.canvas.width !== w || this.canvas.height !== h) {
+                this.canvas.width = w;
+                this.canvas.height = h;
             }
         }
 
-        _setupControls() {
-            this.canvas.addEventListener('mousedown', (e) => {
-                this.isDragging = true;
-                this.lastMouseX = e.clientX;
-                this.lastMouseY = e.clientY;
+        _ensureAttachments(width, height) {
+            if (this.renderWidth === width && this.renderHeight === height && this.msaaTexture) return;
+            if (this.msaaTexture) this.msaaTexture.destroy();
+            this.msaaTexture = this.device.createTexture({
+                size: [width, height],
+                sampleCount: this.sampleCount,
+                format: this.format,
+                usage: GPUTextureUsage.RENDER_ATTACHMENT
             });
-            window.addEventListener('mouseup', () => { this.isDragging = false; });
-            window.addEventListener('mousemove', (e) => {
-                if (!this.isDragging) return;
-                const dx = e.clientX - this.lastMouseX;
-                const dy = e.clientY - this.lastMouseY;
-                this.panX += dx * 0.003 / this.zoom;
-                this.panY -= dy * 0.003 / this.zoom;
-                this.lastMouseX = e.clientX;
-                this.lastMouseY = e.clientY;
-            });
-            this.canvas.addEventListener('wheel', (e) => {
-                e.preventDefault();
-                this.zoom *= e.deltaY > 0 ? 0.95 : 1.05;
-                this.zoom = Math.max(0.1, Math.min(20, this.zoom));
-            });
+            this.renderWidth = width;
+            this.renderHeight = height;
         }
 
-        async _createPipeline(format) {
+        fitView() {
+            const maxR = computeMaxRadius(this.rhombi);
+            this.baseZoom = 0.78 / maxR;
+            this.targetZoom = this.baseZoom;
+            this.targetPanX = 0;
+            this.targetPanY = 0.04;
+        }
+
+        triggerEncodeWave() {
+            this.encodeWaveTime = (performance.now() - this.startTime) / 1000;
+        }
+
+        _clientToWorld(clientX, clientY) {
+            const rect = this.canvas.getBoundingClientRect();
+            const nx = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+            const ny = 1 - ((clientY - rect.top) / Math.max(1, rect.height)) * 2;
+            const aspect = (rect.width || 1) / Math.max(1, rect.height);
+            const halfH = 1.0 / this.zoom;
+            const halfW = halfH * aspect;
+            return [this.panX + nx * halfW, this.panY + ny * halfH];
+        }
+
+        _pickRhombus(wx, wy) {
+            for (let i = 0; i < this.rhombi.length; i++) {
+                const r = this.rhombi[i];
+                const dx = wx - r.center[0], dy = wy - r.center[1];
+                if (dx * dx + dy * dy > r.edgeLen * r.edgeLen * 1.1) continue;
+                const v = r.vertices;
+                let inside = true;
+                for (let e = 0; e < 4; e++) {
+                    const a = v[e], b = v[(e + 1) % 4];
+                    if ((b[0] - a[0]) * (wy - a[1]) - (b[1] - a[1]) * (wx - a[0]) < 0) {
+                        inside = false;
+                        break;
+                    }
+                }
+                if (inside) return i;
+            }
+            return -1;
+        }
+
+        _setupControls() {
+            this.canvas.addEventListener('pointerdown', (e) => {
+                this.canvas.setPointerCapture(e.pointerId);
+                this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (this.activePointers.size === 1) {
+                    this.isDragging = true;
+                    this.dragMoved = false;
+                    this.lastPointerX = e.clientX;
+                    this.lastPointerY = e.clientY;
+                } else if (this.activePointers.size === 2) {
+                    this.isDragging = false;
+                    const pts = [...this.activePointers.values()];
+                    this.lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                }
+            });
+
+            this.canvas.addEventListener('pointermove', (e) => {
+                this.pointerInside = true;
+                const [wx, wy] = this._clientToWorld(e.clientX, e.clientY);
+                this.targetLightX = wx;
+                this.targetLightY = wy;
+
+                if (this.activePointers.has(e.pointerId)) {
+                    this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    if (this.activePointers.size === 1 && this.isDragging) {
+                        const dx = e.clientX - this.lastPointerX;
+                        const dy = e.clientY - this.lastPointerY;
+                        if (Math.hypot(dx, dy) > 2) this.dragMoved = true;
+                        const rect = this.canvas.getBoundingClientRect();
+                        const worldPerPx = (2.0 / this.zoom) / Math.max(1, rect.height);
+                        this.targetPanX -= dx * worldPerPx;
+                        this.targetPanY += dy * worldPerPx;
+                        this.lastPointerX = e.clientX;
+                        this.lastPointerY = e.clientY;
+                        return;
+                    } else if (this.activePointers.size === 2) {
+                        const pts = [...this.activePointers.values()];
+                        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                        if (this.lastPinchDist > 0) {
+                            this.targetZoom = Math.max(0.35, Math.min(14, this.targetZoom * (dist / this.lastPinchDist)));
+                        }
+                        this.lastPinchDist = dist;
+                        return;
+                    }
+                }
+
+                if (!this.screensaverMode) {
+                    const ri = this._pickRhombus(wx, wy);
+                    const wi = ri >= 0 && this.rhombusWorms[ri] ? this.rhombusWorms[ri][0] : -1;
+                    if (wi !== this.highlightWorm || ri >= 0) {
+                        this.highlightWorm = wi;
+                        if (this.onHoverTile) this.onHoverTile(ri, wi);
+                    }
+                }
+            });
+
+            const endPointer = (e) => {
+                const wasClick = this.activePointers.size === 1 && !this.dragMoved;
+                this.activePointers.delete(e.pointerId);
+                if (this.activePointers.size === 0) this.isDragging = false;
+                if (wasClick && !this.screensaverMode) {
+                    const [wx, wy] = this._clientToWorld(e.clientX, e.clientY);
+                    const ri = this._pickRhombus(wx, wy);
+                    const wi = ri >= 0 && this.rhombusWorms[ri] ? this.rhombusWorms[ri][0] : -1;
+                    if (wi >= 0) {
+                        this.pulseWorm = wi;
+                        this.pulseStartTime = (performance.now() - this.startTime) / 1000;
+                    }
+                }
+            };
+
+            this.canvas.addEventListener('pointerup', endPointer);
+            this.canvas.addEventListener('pointercancel', endPointer);
+            this.canvas.addEventListener('pointerleave', () => {
+                this.pointerInside = false;
+                this.highlightWorm = -1;
+                if (this.onHoverTile) this.onHoverTile(-1, -1);
+            });
+
+            this.canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const [beforeX, beforeY] = this._clientToWorld(e.clientX, e.clientY);
+                const factor = e.deltaY > 0 ? 0.91 : 1.10;
+                const nextZoom = Math.max(0.35, Math.min(14, this.targetZoom * factor));
+                const ratio = this.targetZoom / nextZoom;
+                this.targetPanX = beforeX + (this.targetPanX - beforeX) * ratio;
+                this.targetPanY = beforeY + (this.targetPanY - beforeY) * ratio;
+                this.targetZoom = nextZoom;
+            }, { passive: false });
+
+            this.canvas.addEventListener('dblclick', () => this.fitView());
+        }
+
+        async _createPipelines() {
             const shaderCode = `
                 struct Uniforms {
                     viewProj: mat4x4<f32>,
-                    time: f32,
-                    highlightWorm: f32,
-                    pad0: f32,
-                    pad1: f32,
-                }
+                    timeLight: vec4<f32>,    // xy = lightWorld, z = elapsedSec, w = encodeWaveTime
+                    visualParams: vec4<f32>, // x = theme(0..3), y = arcsMix, z = xrayMix, w = highlightWorm
+                    extraParams: vec4<f32>,  // x = hueDrift, y = pulseWorm, z = pulseAge, w = stegoStrength
+                };
 
                 struct RhombusData {
-                    v0: vec2<f32>, v1: vec2<f32>, v2: vec2<f32>, v3: vec2<f32>,
-                    color: vec4<f32>,
-                    wormId: f32,
-                    isThick: f32,
-                    flipped: f32,
-                    pad: f32,
-                }
+                    v01: vec4<f32>,        // xy = A1, zw = B
+                    v23: vec4<f32>,        // xy = A2, zw = C
+                    centerMeta: vec4<f32>, // xy = center, z = edgeLen, w = isThick
+                    stegoInfo: vec4<f32>,  // x = wormId0, y = tileBit(0/1), z = isPayload(0/1), w = dirFamily
+                    animInfo: vec4<f32>,   // x = radialDist, y = orientAngle, z = wormId1, w = hasEncoded(0/1)
+                };
 
-                @group(0) @binding(0) var<uniform> uniforms: Uniforms;
+                @group(0) @binding(0) var<uniform> u: Uniforms;
                 @group(0) @binding(1) var<storage, read> tiles: array<RhombusData>;
 
-                struct VertexOutput {
-                    @builtin(position) position: vec4<f32>,
-                    @location(0) color: vec4<f32>,
-                    @location(1) bary: vec3<f32>,
-                    @location(2) wormId: f32,
+                fn acesToneMap(x: vec3<f32>) -> vec3<f32> {
+                    let a = 2.51; let b = 0.03; let c = 2.43; let d = 0.59; let e = 0.14;
+                    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), vec3<f32>(0.0), vec3<f32>(1.0));
                 }
 
+                fn toSrgb(lin: vec3<f32>) -> vec3<f32> {
+                    return pow(max(lin, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.2));
+                }
+
+                fn hash12(p: vec2<f32>) -> f32 {
+                    var p3 = fract(vec3<f32>(p.xyx) * 0.1031);
+                    p3 += dot(p3, p3.yzx + 33.33);
+                    return fract((p3.x + p3.y) * p3.z);
+                }
+
+                fn cosinePalette(t: f32, a: vec3<f32>, b: vec3<f32>, c: vec3<f32>, d: vec3<f32>) -> vec3<f32> {
+                    return a + b * cos(6.28318 * (c * t + d));
+                }
+
+                struct BackdropOut {
+                    @builtin(position) pos: vec4<f32>,
+                    @location(0) uv: vec2<f32>,
+                };
+
                 @vertex
-                fn vertexMain(@builtin(instance_index) inst: u32, @builtin(vertex_index) vi: u32) -> VertexOutput {
-                    let tile = tiles[inst];
-                    // 6 vertices per quad: 0,1,2, 0,2,3
-                    var pos: vec2<f32>;
-                    var bary: vec3<f32>;
-                    let triVert = vi % 3u;
-                    let triIdx = vi / 3u;
-
-                    if (triIdx == 0u) {
-                        if (triVert == 0u) { pos = tile.v0; bary = vec3(1.0, 0.0, 0.0); }
-                        else if (triVert == 1u) { pos = tile.v1; bary = vec3(0.0, 1.0, 0.0); }
-                        else { pos = tile.v2; bary = vec3(0.0, 0.0, 1.0); }
-                    } else {
-                        if (triVert == 0u) { pos = tile.v0; bary = vec3(1.0, 0.0, 0.0); }
-                        else if (triVert == 1u) { pos = tile.v2; bary = vec3(0.0, 1.0, 0.0); }
-                        else { pos = tile.v3; bary = vec3(0.0, 0.0, 1.0); }
-                    }
-
-                    var out: VertexOutput;
-                    out.position = uniforms.viewProj * vec4<f32>(pos, 0.0, 1.0);
-                    out.color = tile.color;
-                    out.bary = bary;
-                    out.wormId = tile.wormId;
+                fn backdropVert(@builtin(vertex_index) vid: u32) -> BackdropOut {
+                    var pts = array<vec2<f32>, 3>(
+                        vec2<f32>(-1.0, -1.0),
+                        vec2<f32>( 3.0, -1.0),
+                        vec2<f32>(-1.0,  3.0)
+                    );
+                    var out: BackdropOut;
+                    let p = pts[vid];
+                    out.pos = vec4<f32>(p, 0.0, 1.0);
+                    out.uv = p * 0.5 + 0.5;
                     return out;
                 }
 
                 @fragment
-                fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
-                    // Edge detection via barycentric coords
-                    let minBary = min(in.bary.x, min(in.bary.y, in.bary.z));
-                    let edgeFactor = smoothstep(0.0, 0.04, minBary);
+                fn backdropFrag(fIn: BackdropOut) -> @location(0) vec4<f32> {
+                    let centered = (fIn.uv - vec2<f32>(0.5, 0.48)) * vec2<f32>(1.2, 1.0);
+                    let d = length(centered);
+                    let theme = u.visualParams.x;
 
-                    // Edge color: gold/amber glow
-                    let edgeColor = vec4<f32>(0.85, 0.65, 0.25, 1.0);
+                    var aura = vec3<f32>(0.018, 0.011, 0.004);
+                    if (theme > 2.5) { aura = vec3<f32>(0.005, 0.016, 0.018); }
+                    else if (theme > 1.5) { aura = vec3<f32>(0.014, 0.011, 0.005); }
+                    else if (theme > 0.5) { aura = vec3<f32>(0.010, 0.012, 0.026); }
 
-                    // Worm highlight
-                    var baseColor = in.color;
-                    if (uniforms.highlightWorm >= 0.0 && abs(in.wormId - uniforms.highlightWorm) < 0.5) {
-                        baseColor = mix(baseColor, vec4<f32>(1.0, 1.0, 0.5, 1.0), 0.4);
+                    let base = mix(vec3<f32>(0.005, 0.007, 0.015), vec3<f32>(0.0015, 0.002, 0.0045), smoothstep(0.08, 1.05, d));
+                    let col = base + aura * exp(-d * d * 2.8);
+                    let dither = (hash12(fIn.pos.xy) - 0.5) / 255.0;
+                    return vec4<f32>(toSrgb(col) + vec3<f32>(dither), 1.0);
+                }
+
+                struct TileOut {
+                    @builtin(position) pos: vec4<f32>,
+                    @location(0) worldPos: vec2<f32>,
+                    @location(1) @interpolate(flat) tileIdx: u32,
+                };
+
+                @vertex
+                fn tileVert(@builtin(instance_index) inst: u32, @builtin(vertex_index) vi: u32) -> TileOut {
+                    let tile = tiles[inst];
+                    var p: vec2<f32>;
+                    if (vi == 0u || vi == 3u) { p = tile.v01.xy; }
+                    else if (vi == 1u) { p = tile.v01.zw; }
+                    else if (vi == 2u || vi == 4u) { p = tile.v23.xy; }
+                    else { p = tile.v23.zw; }
+
+                    var out: TileOut;
+                    out.pos = u.viewProj * vec4<f32>(p, 0.0, 1.0);
+                    out.worldPos = p;
+                    out.tileIdx = inst;
+                    return out;
+                }
+
+                @fragment
+                fn tileFrag(fIn: TileOut) -> @location(0) vec4<f32> {
+                    let P = fIn.worldPos;
+                    let px = max(length(fwidth(P)), 0.00025);
+
+                    let tile = tiles[fIn.tileIdx];
+                    let v0 = tile.v01.xy;
+                    let v1 = tile.v01.zw;
+                    let v2 = tile.v23.xy;
+                    let v3 = tile.v23.zw;
+                    let center = tile.centerMeta.xy;
+                    let s = max(tile.centerMeta.z, 0.0001);
+                    let isThick = tile.centerMeta.w > 0.5;
+                    let worm0 = tile.stegoInfo.x;
+                    let tileBit = tile.stegoInfo.y;
+                    let isPayload = tile.stegoInfo.z;
+                    let dirFam = tile.stegoInfo.w;
+                    let radial = tile.animInfo.x;
+                    let orient = tile.animInfo.y;
+                    let worm1 = tile.animInfo.z;
+                    let hasData = tile.animInfo.w;
+
+                    let now = u.timeLight.z;
+                    let theme = u.visualParams.x;
+                    let arcsMix = u.visualParams.y;
+                    let xrayMix = u.visualParams.z;
+                    let hiWorm = u.visualParams.w;
+                    let hueDrift = u.extraParams.x;
+                    let stegoStrength = u.extraParams.w;
+
+                    let e0 = v1 - v0; let n0 = vec2<f32>(-e0.y, e0.x) / s; let d0 = dot(P - v0, n0);
+                    let e1 = v2 - v1; let n1 = vec2<f32>(-e1.y, e1.x) / s; let d1 = dot(P - v1, n1);
+                    let e2 = v3 - v2; let n2 = vec2<f32>(-e2.y, e2.x) / s; let d2 = dot(P - v2, n2);
+                    let e3 = v0 - v3; let n3 = vec2<f32>(-e3.y, e3.x) / s; let d3 = dot(P - v3, n3);
+
+                    let dMin = min(min(d0, d1), min(d2, d3));
+                    let dNorm = dMin / s;
+                    let inR = select(0.2938926, 0.4755283, isThick);
+                    let coreFactor = clamp(dNorm / inR, 0.0, 1.0);
+
+                    let bevelW = 0.14;
+                    var slope = vec2<f32>(0.0);
+                    slope -= n0 * smoothstep(bevelW, 0.0, d0 / s);
+                    slope -= n1 * smoothstep(bevelW, 0.0, d1 / s);
+                    slope -= n2 * smoothstep(bevelW, 0.0, d2 / s);
+                    slope -= n3 * smoothstep(bevelW, 0.0, d3 / s);
+                    let fromCenter = (P - center) / s;
+                    slope += fromCenter * 0.24;
+                    let orientTilt = vec2<f32>(cos(orient), sin(orient)) * select(0.09, 0.12, isThick);
+                    let N = normalize(vec3<f32>(slope.x * 0.85 + orientTilt.x, slope.y * 0.85 + orientTilt.y, 1.0));
+
+                    let lightPos = vec3<f32>(u.timeLight.xy, 0.82);
+                    let surfPos = vec3<f32>(P, 0.0);
+                    let toLight = lightPos - surfPos;
+                    let lightDist = length(toLight);
+                    let L = toLight / max(lightDist, 0.001);
+                    let V = vec3<f32>(0.0, 0.0, 1.0);
+                    let H = normalize(L + V);
+                    let atten = 1.0 / (1.0 + lightDist * lightDist * 0.65);
+
+                    let ndl = max(dot(N, L), 0.0);
+                    let ndv = max(dot(N, V), 0.0);
+                    let fresnel = pow(1.0 - ndv, 2.6);
+
+                    let L2 = normalize(vec3<f32>(-0.55, 0.65, 0.72));
+                    let ndl2 = max(dot(N, L2), 0.0);
+
+                    var albedo: vec3<f32>;
+                    var seamCol: vec3<f32>;
+                    var arcCol1: vec3<f32>;
+                    var arcCol2: vec3<f32>;
+                    var specPow: f32 = 52.0;
+                    var specAmt: f32 = 0.42;
+
+                    let symPhase = dirFam * 0.2 + radial * 0.42 + hueDrift;
+
+                    if (theme > 2.5) {
+                        if (isThick) {
+                            albedo = mix(vec3<f32>(0.28, 0.045, 0.02), vec3<f32>(0.48, 0.14, 0.03), 0.5 + 0.5 * sin(radial * 4.5 + dirFam));
+                        } else {
+                            albedo = mix(vec3<f32>(0.012, 0.09, 0.20), vec3<f32>(0.015, 0.22, 0.24), 0.5 + 0.5 * cos(radial * 4.0 + dirFam * 1.3));
+                        }
+                        seamCol = vec3<f32>(0.03, 0.025, 0.02);
+                        arcCol1 = vec3<f32>(0.98, 0.72, 0.22);
+                        arcCol2 = vec3<f32>(0.78, 0.85, 0.90);
+                        specPow = 58.0; specAmt = 0.48;
+                    } else if (theme > 1.5) {
+                        let stoneVar = 0.5 + 0.5 * sin(dirFam * 1.256 + radial * 3.0);
+                        albedo = select(
+                            mix(vec3<f32>(0.014, 0.019, 0.032), vec3<f32>(0.028, 0.036, 0.055), stoneVar),
+                            mix(vec3<f32>(0.030, 0.032, 0.044), vec3<f32>(0.052, 0.050, 0.062), stoneVar),
+                            isThick
+                        );
+                        seamCol = vec3<f32>(0.42, 0.28, 0.08);
+                        arcCol1 = vec3<f32>(1.10, 0.78, 0.24);
+                        arcCol2 = vec3<f32>(0.36, 0.55, 0.82);
+                        specPow = 78.0; specAmt = 0.72;
+                    } else if (theme > 0.5) {
+                        let baseShift = select(0.55, 0.08, isThick);
+                        albedo = cosinePalette(
+                            symPhase * 0.85 + baseShift + dot(N.xy, L.xy) * 0.22,
+                            vec3<f32>(0.24, 0.26, 0.36),
+                            vec3<f32>(0.24, 0.22, 0.28),
+                            vec3<f32>(1.0, 1.0, 1.0),
+                            vec3<f32>(0.00, 0.33, 0.67)
+                        );
+                        albedo = pow(max(albedo, vec3<f32>(0.01)), vec3<f32>(2.1));
+                        seamCol = vec3<f32>(0.03, 0.04, 0.07);
+                        arcCol1 = vec3<f32>(0.82, 0.72, 1.15);
+                        arcCol2 = vec3<f32>(0.36, 0.92, 1.08);
+                        specPow = 92.0; specAmt = 0.72;
+                    } else {
+                        let wave = 0.5 + 0.5 * sin(radial * 4.2 + dirFam * 0.9 + hueDrift * 3.0);
+                        if (isThick) {
+                            albedo = mix(vec3<f32>(0.26, 0.055, 0.015), vec3<f32>(0.56, 0.22, 0.025), wave);
+                        } else {
+                            albedo = mix(vec3<f32>(0.010, 0.055, 0.16), vec3<f32>(0.015, 0.17, 0.26), wave);
+                        }
+                        seamCol = vec3<f32>(0.025, 0.022, 0.018);
+                        arcCol1 = vec3<f32>(1.05, 0.74, 0.22);
+                        arcCol2 = vec3<f32>(0.28, 0.76, 1.02);
+                        specPow = 64.0; specAmt = 0.52;
                     }
 
-                    let finalColor = mix(edgeColor, baseColor, edgeFactor);
-                    return finalColor;
+                    let centerGlow = exp(-dot(fromCenter, fromCenter) * 2.4) * 0.14;
+                    let spec = pow(max(dot(N, H), 0.0), specPow) * atten * specAmt;
+                    let rim = fresnel * (0.20 + 0.38 * atten);
+
+                    var lit = albedo * (0.24 + 0.88 * ndl * atten + 0.26 * ndl2 + centerGlow)
+                        + vec3<f32>(1.0, 0.96, 0.88) * spec
+                        + mix(albedo * 1.6, arcCol1 * 0.45, 0.45) * rim;
+
+                    // Exact Penrose P3 Golden-Ratio Matching Arcs
+                    let rShort = s * 0.38196601;
+                    let rLong  = s * 0.61803399;
+                    var dArc1: f32;
+                    var dArc2: f32;
+                    if (isThick) {
+                        dArc1 = abs(length(P - v1) - rShort);
+                        dArc2 = abs(length(P - v3) - rLong);
+                    } else {
+                        dArc1 = abs(length(P - v0) - rShort);
+                        dArc2 = abs(length(P - v2) - rShort);
+                    }
+                    let arcW = max(s * 0.044, px * 1.15);
+                    let aMask1 = 1.0 - smoothstep(arcW * 0.4, arcW * 1.15, dArc1);
+                    let aMask2 = 1.0 - smoothstep(arcW * 0.4, arcW * 1.15, dArc2);
+                    let arcSheen = 0.62 + 0.58 * atten;
+                    lit = mix(lit, arcCol1 * arcSheen, aMask1 * 0.82 * arcsMix);
+                    lit = mix(lit, arcCol2 * arcSheen, aMask2 * 0.68 * arcsMix);
+
+                    // Subtle self-referencing within-tile radial stego modulation (core vs collar)
+                    // Imperceptible to casual eyes yet optically decodable from standalone PNG across any theme!
+                    if (hasData > 0.5 && stegoStrength > 0.001) {
+                        let bitSign = tileBit * 2.0 - 1.0;
+                        let coreMask = smoothstep(0.50, 0.60, coreFactor);
+                        let collarMask = smoothstep(0.18, 0.25, coreFactor) * (1.0 - smoothstep(0.45, 0.52, coreFactor));
+                        let radialMod = (coreMask - collarMask) * bitSign * stegoStrength;
+                        lit = max(lit * (1.0 + radialMod * 0.16) + vec3<f32>(radialMod * 0.024), vec3<f32>(0.0));
+                    }
+
+                    // Dark stained-glass leading + bevel catchlight
+                    let seamW = max(s * 0.036, px * 1.15);
+                    let seamMask = 1.0 - smoothstep(seamW * 0.35, seamW * 1.15, dMin);
+                    let bevelHighlight = (1.0 - smoothstep(seamW, seamW * 2.6, dMin)) * smoothstep(seamW * 0.55, seamW * 1.25, dMin);
+                    lit = mix(lit, seamCol * (0.55 + 0.65 * atten), seamMask * 0.90);
+                    lit += mix(albedo * 1.4, arcCol1 * 0.6, 0.45) * bevelHighlight * (0.18 + 0.32 * atten);
+
+                    // X-Ray overlay
+                    if (xrayMix > 0.001) {
+                        let bitCol = select(vec3<f32>(0.14, 0.55, 0.92), vec3<f32>(1.15, 0.78, 0.18), tileBit > 0.5);
+                        let payloadFactor = mix(0.15, 1.0, isPayload * hasData);
+                        let xrayBase = mix(vec3<f32>(0.025, 0.035, 0.06), bitCol * (0.55 + 0.65 * ndl * atten), payloadFactor);
+                        let xrayEdge = mix(vec3<f32>(0.10, 0.14, 0.22), bitCol * 1.35, payloadFactor);
+                        var xrayCol = mix(xrayBase, xrayEdge, seamMask * 0.9);
+                        xrayCol += bitCol * (aMask1 + aMask2) * 0.45 * arcsMix * payloadFactor;
+                        lit = mix(lit, xrayCol, xrayMix);
+                    }
+
+                    // Radial encode wave sweep
+                    let waveAge = now - u.timeLight.w;
+                    if (waveAge >= 0.0 && waveAge < 2.2) {
+                        let waveFront = waveAge * 0.85;
+                        let waveBand = exp(-abs(radial - waveFront) * 14.0) * exp(-waveAge * 1.4);
+                        lit += vec3<f32>(1.25, 0.95, 0.42) * waveBand * 0.85;
+                    }
+
+                    // Hover worm highlight
+                    let isHover = hiWorm >= 0.0 && (abs(worm0 - hiWorm) < 0.5 || abs(worm1 - hiWorm) < 0.5);
+                    if (isHover) {
+                        let hiCol = select(vec3<f32>(0.35, 0.88, 1.25), vec3<f32>(1.35, 0.95, 0.28), tileBit > 0.5);
+                        let shimmer = 0.85 + 0.15 * sin(now * 6.0 + radial * 10.0);
+                        lit = mix(lit, hiCol * shimmer, 0.42);
+                        lit += hiCol * seamMask * 0.65;
+                    }
+
+                    // Click kinetic worm pulse
+                    let pWorm = u.extraParams.y;
+                    let pAge = u.extraParams.z;
+                    if (pWorm >= 0.0 && pAge >= 0.0 && pAge < 1.6 && (abs(worm0 - pWorm) < 0.5 || abs(worm1 - pWorm) < 0.5)) {
+                        let pulse = exp(-pAge * 2.6) * (0.65 + 0.35 * sin(radial * 18.0 - pAge * 14.0));
+                        lit += vec3<f32>(1.3, 1.05, 0.55) * pulse * 0.85;
+                    }
+
+                    return vec4<f32>(toSrgb(acesToneMap(lit)), 1.0);
+                }
+
+                struct MoteVertIn { @location(0) corner: vec2<f32>, };
+                struct MoteInstIn {
+                    @location(1) posSize: vec4<f32>,
+                    @location(2) colorPad: vec4<f32>,
+                };
+                struct MoteOut {
+                    @builtin(position) pos: vec4<f32>,
+                    @location(0) uv: vec2<f32>,
+                    @location(1) colorAlpha: vec4<f32>,
+                };
+
+                @vertex
+                fn moteVert(v: MoteVertIn, inst: MoteInstIn) -> MoteOut {
+                    var out: MoteOut;
+                    let wp = inst.posSize.xy + v.corner * inst.posSize.z;
+                    out.pos = u.viewProj * vec4<f32>(wp, 0.0, 1.0);
+                    out.uv = v.corner;
+                    out.colorAlpha = vec4<f32>(inst.colorPad.rgb, inst.posSize.w);
+                    return out;
+                }
+
+                @fragment
+                fn moteFrag(fIn: MoteOut) -> @location(0) vec4<f32> {
+                    let d2 = dot(fIn.uv, fIn.uv);
+                    let core = exp(-d2 * 6.5);
+                    let halo = exp(-d2 * 1.9) * 0.4;
+                    let a = (core + halo) * fIn.colorAlpha.a;
+                    let col = mix(fIn.colorAlpha.rgb, vec3<f32>(1.0), core * 0.5);
+                    return vec4<f32>(col, clamp(a, 0.0, 1.0));
                 }
             `;
 
             const shaderModule = this.device.createShaderModule({ code: shaderCode });
+            const info = await shaderModule.getCompilationInfo();
+            for (const msg of info.messages) {
+                if (msg.type === 'error') throw new Error(`WGSL ${msg.type} line ${msg.lineNum}: ${msg.message}`);
+            }
 
             this.uniformBuffer = this.device.createBuffer({
-                size: 80, // mat4(64) + 4 floats(16)
+                size: 112,
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
             });
-
-            // Placeholder storage buffer
             this.storageBuffer = this.device.createBuffer({
-                size: 64,
+                size: 80,
                 usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
             });
 
             this.bindGroupLayout = this.device.createBindGroupLayout({
                 entries: [
                     { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'uniform' } },
-                    { binding: 1, visibility: GPUShaderStage.VERTEX, buffer: { type: 'read-only-storage' } }
+                    { binding: 1, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } }
                 ]
             });
+            this._rebuildBindGroup();
 
+            const pipelineLayout = this.device.createPipelineLayout({ bindGroupLayouts: [this.bindGroupLayout] });
+
+            this.backdropPipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: { module: shaderModule, entryPoint: 'backdropVert' },
+                fragment: { module: shaderModule, entryPoint: 'backdropFrag', targets: [{ format: this.format }] },
+                primitive: { topology: 'triangle-list', cullMode: 'none' },
+                multisample: { count: this.sampleCount }
+            });
+
+            this.tilePipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: { module: shaderModule, entryPoint: 'tileVert' },
+                fragment: { module: shaderModule, entryPoint: 'tileFrag', targets: [{ format: this.format }] },
+                primitive: { topology: 'triangle-list', cullMode: 'none' },
+                multisample: { count: this.sampleCount }
+            });
+
+            this.motePipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: {
+                    module: shaderModule,
+                    entryPoint: 'moteVert',
+                    buffers: [
+                        { arrayStride: 8, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x2' }] },
+                        {
+                            arrayStride: 32,
+                            stepMode: 'instance',
+                            attributes: [
+                                { shaderLocation: 1, offset: 0, format: 'float32x4' },
+                                { shaderLocation: 2, offset: 16, format: 'float32x4' }
+                            ]
+                        }
+                    ]
+                },
+                fragment: {
+                    module: shaderModule,
+                    entryPoint: 'moteFrag',
+                    targets: [{
+                        format: this.format,
+                        blend: {
+                            color: { srcFactor: 'src-alpha', dstFactor: 'one', operation: 'add' },
+                            alpha: { srcFactor: 'zero', dstFactor: 'one', operation: 'add' }
+                        }
+                    }]
+                },
+                primitive: { topology: 'triangle-list', cullMode: 'none' },
+                multisample: { count: this.sampleCount }
+            });
+
+            const quad = new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]);
+            this.moteQuadBuffer = this.device.createBuffer({
+                size: quad.byteLength,
+                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+            });
+            this.device.queue.writeBuffer(this.moteQuadBuffer, 0, quad);
+
+            this.moteBuffer = this.device.createBuffer({
+                size: this.moteCount * 32,
+                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+            });
+        }
+
+        _rebuildBindGroup() {
             this.bindGroup = this.device.createBindGroup({
                 layout: this.bindGroupLayout,
                 entries: [
@@ -1344,199 +2353,363 @@
                     { binding: 1, resource: { buffer: this.storageBuffer } }
                 ]
             });
-
-            const pipelineLayout = this.device.createPipelineLayout({
-                bindGroupLayouts: [this.bindGroupLayout]
-            });
-
-            this.pipeline = this.device.createRenderPipeline({
-                layout: pipelineLayout,
-                vertex: { module: shaderModule, entryPoint: 'vertexMain' },
-                fragment: {
-                    module: shaderModule,
-                    entryPoint: 'fragmentMain',
-                    targets: [{
-                        format,
-                        blend: {
-                            color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
-                            alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' }
-                        }
-                    }]
-                },
-                primitive: { topology: 'triangle-list' }
-            });
         }
 
-        updateTiles(rhombi, worms) {
-            this.rhombi = rhombi;
-            this.worms = worms;
+        updateTiles(pipeline) {
+            this.rhombi = pipeline.rhombi;
+            this.worms = pipeline.worms;
+            this.tileBits = pipeline.tileBits.slice();
+            this.usedSlots = pipeline.usedSlots;
+            this.hasEncodedData = pipeline.hasEncodedData;
+
+            this.slotOfRhombus = new Int32Array(this.rhombi.length).fill(-1);
+            for (let k = 0; k < pipeline.tileOrder.length; k++) {
+                this.slotOfRhombus[pipeline.tileOrder[k]] = k;
+            }
             this._rebuildStorage();
         }
 
-        _tileColor(rhombus, hueShift) {
-            const cx = rhombus.center[0];
-            const cy = rhombus.center[1];
-            const dist = Math.sqrt(cx * cx + cy * cy);
+        _buildStorageFloatArray(rhombi, worms, tileBits, slotOfRhombus, usedSlots, hasEncodedData) {
+            const n = rhombi.length;
+            const rWorms = Array.from({ length: n }, () => [-1, -1]);
+            const rDirFam = new Float32Array(n);
 
-            let h, s, l;
-            if (rhombus.isThick) {
-                // Warm: amber/gold range
-                h = (30 + dist * 8 + hueShift) % 360;
-                s = 0.6 + Math.sin(dist * 2) * 0.15;
-                l = 0.35 + Math.sin(dist * 1.5 + 1) * 0.1;
-            } else {
-                // Cool: teal/blue range
-                h = (200 + dist * 6 + hueShift) % 360;
-                s = 0.5 + Math.cos(dist * 2) * 0.15;
-                l = 0.3 + Math.cos(dist * 1.5) * 0.1;
+            for (let wi = 0; wi < worms.length; wi++) {
+                const fam = worms[wi].dirFamily;
+                for (const ri of worms[wi].rhombiIndices) {
+                    if (rWorms[ri][0] < 0) {
+                        rWorms[ri][0] = wi;
+                        rDirFam[ri] = fam;
+                    } else if (rWorms[ri][1] < 0) {
+                        rWorms[ri][1] = wi;
+                    }
+                }
             }
+            this.rhombusWorms = rWorms;
 
-            // Imperceptible brightness offset for flip state
-            if (rhombus.flipped) l += 0.008;
+            const floatsPerTile = 20;
+            const data = new Float32Array(n * floatsPerTile);
 
-            return this._hslToRgb(h / 360, s, l);
-        }
+            for (let i = 0; i < n; i++) {
+                const r = rhombi[i];
+                const v = r.vertices;
+                const slot = slotOfRhombus[i];
+                const isPayload = (slot >= 0 && slot < usedSlots) ? 1.0 : 0.0;
+                const radial = Math.hypot(r.center[0], r.center[1]);
 
-        _hslToRgb(h, s, l) {
-            const c = (1 - Math.abs(2 * l - 1)) * s;
-            const x = c * (1 - Math.abs((h * 6) % 2 - 1));
-            const m = l - c / 2;
-            let r, g, b;
-            const sector = Math.floor(h * 6);
-            switch (sector % 6) {
-                case 0: r = c; g = x; b = 0; break;
-                case 1: r = x; g = c; b = 0; break;
-                case 2: r = 0; g = c; b = x; break;
-                case 3: r = 0; g = x; b = c; break;
-                case 4: r = x; g = 0; b = c; break;
-                default: r = c; g = 0; b = x; break;
+                const o = i * floatsPerTile;
+                data[o + 0]  = v[0][0]; data[o + 1]  = v[0][1];
+                data[o + 2]  = v[1][0]; data[o + 3]  = v[1][1];
+                data[o + 4]  = v[2][0]; data[o + 5]  = v[2][1];
+                data[o + 6]  = v[3][0]; data[o + 7]  = v[3][1];
+                data[o + 8]  = r.center[0]; data[o + 9]  = r.center[1];
+                data[o + 10] = r.edgeLen;   data[o + 11] = r.isThick ? 1.0 : 0.0;
+                data[o + 12] = rWorms[i][0];
+                data[o + 13] = tileBits[i] || 0;
+                data[o + 14] = isPayload;
+                data[o + 15] = rDirFam[i];
+                data[o + 16] = radial;
+                data[o + 17] = r.orient;
+                data[o + 18] = rWorms[i][1];
+                data[o + 19] = hasEncodedData ? 1.0 : 0.0;
             }
-            return [r + m, g + m, b + m];
+            return data;
         }
 
         _rebuildStorage() {
-            if (!this.device || this.rhombi.length === 0) {
-                console.log('_rebuildStorage skip: device=' + !!this.device + ' rhombi=' + this.rhombi.length);
-                return;
-            }
-
-            // Build worm lookup: rhombus index -> first worm it belongs to
-            const rhombusToWorm = new Float32Array(this.rhombi.length).fill(-1);
-            for (let wi = 0; wi < this.worms.length; wi++) {
-                for (const ri of this.worms[wi].rhombiIndices) {
-                    if (rhombusToWorm[ri] < 0) rhombusToWorm[ri] = wi;
-                }
-            }
-
-            // 12 floats per rhombus: v0(2) + v1(2) + v2(2) + v3(2) + color(4) + wormId,isThick,flipped,pad = 16 floats
-            const floatsPerRhombus = 16;
-            const data = new Float32Array(this.rhombi.length * floatsPerRhombus);
-
-            for (let i = 0; i < this.rhombi.length; i++) {
-                const r = this.rhombi[i];
-                const [cr, cg, cb] = this._tileColor(r, this.hueShift);
-                const off = i * floatsPerRhombus;
-                data[off + 0] = r.vertices[0][0]; data[off + 1] = r.vertices[0][1];
-                data[off + 2] = r.vertices[1][0]; data[off + 3] = r.vertices[1][1];
-                data[off + 4] = r.vertices[2][0]; data[off + 5] = r.vertices[2][1];
-                data[off + 6] = r.vertices[3][0]; data[off + 7] = r.vertices[3][1];
-                data[off + 8] = cr; data[off + 9] = cg; data[off + 10] = cb; data[off + 11] = 1.0;
-                data[off + 12] = rhombusToWorm[i];
-                data[off + 13] = r.isThick ? 1.0 : 0.0;
-                data[off + 14] = r.flipped ? 1.0 : 0.0;
-                data[off + 15] = 0.0;
-            }
-
+            if (!this.device || this.rhombi.length === 0) return;
+            const data = this._buildStorageFloatArray(
+                this.rhombi, this.worms, this.tileBits, this.slotOfRhombus, this.usedSlots, this.hasEncodedData
+            );
             if (this.storageBuffer) this.storageBuffer.destroy();
-
             this.storageBuffer = this.device.createBuffer({
                 size: data.byteLength,
                 usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
             });
             this.device.queue.writeBuffer(this.storageBuffer, 0, data);
             this.instanceCount = this.rhombi.length;
-            console.log('Storage rebuilt: instances=' + this.instanceCount + ' bytes=' + data.byteLength +
-                        ' first16=[' + Array.from(data.slice(0, 16)).map(v => v.toFixed(3)).join(', ') + ']');
-
-            // Recreate bind group with new storage buffer
-            this.bindGroup = this.device.createBindGroup({
-                layout: this.bindGroupLayout,
-                entries: [
-                    { binding: 0, resource: { buffer: this.uniformBuffer } },
-                    { binding: 1, resource: { buffer: this.storageBuffer } }
-                ]
-            });
+            this._rebuildBindGroup();
         }
 
-        render(time) {
-            if (!this.initialized || this.instanceCount === 0) {
-                return;
+        // Render a standalone canonical 1600x1600 ImageData directly on GPU (clean, no motes, fixed framing)
+        async renderCanonicalImageData(pipelineOverride = null, size = EXPORT_CANVAS_SIZE) {
+            if (!this.initialized) throw new Error('WebGPU renderer not initialized');
+
+            const useRhombi = pipelineOverride ? pipelineOverride.rhombi : this.rhombi;
+            const useWorms = pipelineOverride ? pipelineOverride.worms : this.worms;
+            const useBits = pipelineOverride ? pipelineOverride.tileBits : this.tileBits;
+            const useUsed = pipelineOverride ? pipelineOverride.usedSlots : this.usedSlots;
+            const useHasData = pipelineOverride ? pipelineOverride.hasEncodedData : this.hasEncodedData;
+
+            let useSlotMap = this.slotOfRhombus;
+            if (pipelineOverride) {
+                useSlotMap = new Int32Array(useRhombi.length).fill(-1);
+                for (let k = 0; k < pipelineOverride.tileOrder.length; k++) {
+                    useSlotMap[pipelineOverride.tileOrder[k]] = k;
+                }
             }
 
-            try {
-                // Screensaver drift
-                if (this.screensaverMode) {
-                    this.driftTime = time || 0;
-                    this.panX = Math.sin(this.driftTime * 0.0001) * 0.3;
-                    this.panY = Math.cos(this.driftTime * 0.00013) * 0.2;
-                    this.zoom = 1.0 + Math.sin(this.driftTime * 0.00008) * 0.3;
-                    this.hueShift = (this.driftTime * 0.0003) % 360;
+            const prevRhombiWorms = this.rhombusWorms;
+            const tileData = this._buildStorageFloatArray(useRhombi, useWorms, useBits, useSlotMap, useUsed, useHasData);
+            this.rhombusWorms = prevRhombiWorms;
+
+            const tempStorage = this.device.createBuffer({
+                size: tileData.byteLength,
+                usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
+            });
+            this.device.queue.writeBuffer(tempStorage, 0, tileData);
+
+            const maxR = computeMaxRadius(useRhombi);
+            const zoom = EXPORT_ZOOM_FILL / maxR;
+            const viewProj = this._orthoViewProjCustom(1.0, zoom, 0, 0);
+            const themeCode = this.theme === 'alhambra' ? 3.0
+                : this.theme === 'obsidian' ? 2.0
+                : this.theme === 'prism' ? 1.0 : 0.0;
+
+            const uniformData = new Float32Array(28);
+            uniformData.set(viewProj, 0);
+            uniformData[16] = 1.65; uniformData[17] = 1.85; // broad gallery studio key light (uniform across entire rosette)
+            uniformData[18] = 0.0; uniformData[19] = -10.0;
+            uniformData[20] = themeCode;
+            uniformData[21] = this.showArcs ? 1.0 : 0.0;
+            uniformData[22] = 0.0;  // never export X-Ray overlay into final artwork
+            uniformData[23] = -1.0; // no hovered worm
+            uniformData[24] = 0.0;
+            uniformData[25] = -1.0;
+            uniformData[26] = -10.0;
+            uniformData[27] = 1.0;  // full calibrated stego modulation
+
+            const tempUniform = this.device.createBuffer({
+                size: 112,
+                usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+            });
+            this.device.queue.writeBuffer(tempUniform, 0, uniformData);
+
+            const tempBindGroup = this.device.createBindGroup({
+                layout: this.bindGroupLayout,
+                entries: [
+                    { binding: 0, resource: { buffer: tempUniform } },
+                    { binding: 1, resource: { buffer: tempStorage } }
+                ]
+            });
+
+            const msaaTex = this.device.createTexture({
+                size: [size, size],
+                sampleCount: this.sampleCount,
+                format: this.format,
+                usage: GPUTextureUsage.RENDER_ATTACHMENT
+            });
+            const resolveTex = this.device.createTexture({
+                size: [size, size],
+                format: this.format,
+                usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC
+            });
+
+            const bytesPerRow = Math.ceil((size * 4) / 256) * 256;
+            const readbackBuf = this.device.createBuffer({
+                size: bytesPerRow * size,
+                usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ
+            });
+
+            const encoder = this.device.createCommandEncoder();
+            const pass = encoder.beginRenderPass({
+                colorAttachments: [{
+                    view: msaaTex.createView(),
+                    resolveTarget: resolveTex.createView(),
+                    clearValue: { r: 0.005, g: 0.007, b: 0.015, a: 1.0 },
+                    loadOp: 'clear',
+                    storeOp: 'discard'
+                }]
+            });
+            pass.setPipeline(this.backdropPipeline);
+            pass.setBindGroup(0, tempBindGroup);
+            pass.draw(3);
+            pass.setPipeline(this.tilePipeline);
+            pass.setBindGroup(0, tempBindGroup);
+            pass.draw(6, useRhombi.length);
+            pass.end();
+
+            encoder.copyTextureToBuffer(
+                { texture: resolveTex },
+                { buffer: readbackBuf, bytesPerRow, rowsPerImage: size },
+                [size, size, 1]
+            );
+            this.device.queue.submit([encoder.finish()]);
+
+            await readbackBuf.mapAsync(GPUMapMode.READ);
+            const mapped = new Uint8Array(readbackBuf.getMappedRange());
+            const rgba = new Uint8ClampedArray(size * size * 4);
+            const isBgra = this.format === 'bgra8unorm';
+
+            for (let y = 0; y < size; y++) {
+                const srcRow = y * bytesPerRow;
+                const dstRow = y * size * 4;
+                if (isBgra) {
+                    for (let x = 0; x < size * 4; x += 4) {
+                        rgba[dstRow + x]     = mapped[srcRow + x + 2];
+                        rgba[dstRow + x + 1] = mapped[srcRow + x + 1];
+                        rgba[dstRow + x + 2] = mapped[srcRow + x];
+                        rgba[dstRow + x + 3] = 255;
+                    }
+                } else {
+                    rgba.set(mapped.subarray(srcRow, srcRow + size * 4), dstRow);
+                    for (let x = 3; x < size * 4; x += 4) rgba[dstRow + x] = 255;
                 }
+            }
 
-                const aspect = this.canvas.width / this.canvas.height;
-                const viewProj = this._orthoViewProj(aspect);
+            readbackBuf.unmap();
+            readbackBuf.destroy();
+            msaaTex.destroy();
+            resolveTex.destroy();
+            tempStorage.destroy();
+            tempUniform.destroy();
 
-                const uniformData = new Float32Array(20);
-                uniformData.set(viewProj, 0);
-                uniformData[16] = time || 0;
-                uniformData[17] = this.highlightWorm;
-                this.device.queue.writeBuffer(this.uniformBuffer, 0, uniformData);
+            return new ImageData(rgba, size, size);
+        }
 
-                const commandEncoder = this.device.createCommandEncoder();
-                const textureView = this.context.getCurrentTexture().createView();
+        async exportCanonicalPngBlob(pipelineOverride = null) {
+            const imgData = await this.renderCanonicalImageData(pipelineOverride, EXPORT_CANVAS_SIZE);
+            const c = document.createElement('canvas');
+            c.width = imgData.width;
+            c.height = imgData.height;
+            c.getContext('2d').putImageData(imgData, 0, 0);
+            const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+            return { blob, imgData };
+        }
 
-                const passEncoder = commandEncoder.beginRenderPass({
+        _updateMotes(dt) {
+            const data = new Float32Array(this.moteCount * 8);
+            const warmCol = this.theme === 'prism' ? [0.75, 0.82, 1.0] : [1.0, 0.82, 0.42];
+            const coolCol = this.theme === 'alhambra' ? [0.25, 0.88, 0.82] : [0.42, 0.82, 1.0];
+
+            for (let i = 0; i < this.moteCount; i++) {
+                let m = this.motes[i];
+                m.age += dt;
+                if (m.age >= m.life) { m = this._makeMote(0); this.motes[i] = m; }
+                m.x += m.vx * dt;
+                m.y += m.vy * dt;
+                const lifeFrac = m.age / m.life;
+                const alpha = Math.sin(lifeFrac * Math.PI) * (this.screensaverMode ? 0.34 : 0.22);
+                const c = m.warm ? warmCol : coolCol;
+                const o = i * 8;
+                data[o] = m.x; data[o + 1] = m.y;
+                data[o + 2] = m.size / Math.sqrt(Math.max(0.5, this.zoom));
+                data[o + 3] = alpha;
+                data[o + 4] = c[0]; data[o + 5] = c[1]; data[o + 6] = c[2]; data[o + 7] = 1.0;
+            }
+            this.device.queue.writeBuffer(this.moteBuffer, 0, data);
+        }
+
+        render() {
+            if (!this.initialized || this.instanceCount === 0) return;
+
+            const nowMs = performance.now();
+            const dt = Math.min(0.05, (nowMs - this.lastFrameTime) / 1000);
+            this.lastFrameTime = nowMs;
+            const elapsedSec = (nowMs - this.startTime) / 1000;
+
+            const smooth = 1 - Math.exp(-dt * 9.0);
+            const camSmooth = 1 - Math.exp(-dt * 12.0);
+
+            this.currentArcs += ((this.showArcs ? 1.0 : 0.0) - this.currentArcs) * smooth;
+            this.currentXray += ((this.xrayMode ? 1.0 : 0.0) - this.currentXray) * smooth;
+
+            if (this.screensaverMode) {
+                this.targetPanX = Math.sin(elapsedSec * 0.14) * 0.28;
+                this.targetPanY = Math.cos(elapsedSec * 0.11) * 0.22;
+                this.targetZoom = this.baseZoom * (1.28 + 0.28 * Math.sin(elapsedSec * 0.09));
+            }
+
+            this.panX += (this.targetPanX - this.panX) * camSmooth;
+            this.panY += (this.targetPanY - this.panY) * camSmooth;
+            this.zoom += (this.targetZoom - this.zoom) * camSmooth;
+
+            if (this.screensaverMode || (this.autoLight && !this.pointerInside)) {
+                this.targetLightX = Math.cos(elapsedSec * 0.45) * 0.55;
+                this.targetLightY = Math.sin(elapsedSec * 0.34) * 0.48;
+            }
+            const lightSmooth = 1 - Math.exp(-dt * 7.5);
+            this.lightWorldX += (this.targetLightX - this.lightWorldX) * lightSmooth;
+            this.lightWorldY += (this.targetLightY - this.lightWorldY) * lightSmooth;
+
+            const currentTexture = this.context.getCurrentTexture();
+            const width = currentTexture.width, height = currentTexture.height;
+            if (width === 0 || height === 0) return;
+            this._ensureAttachments(width, height);
+
+            this._updateMotes(dt);
+
+            const aspect = width / height;
+            const viewProj = this._orthoViewProjCustom(aspect, this.zoom, this.panX, this.panY);
+            const themeCode = this.theme === 'alhambra' ? 3.0
+                : this.theme === 'obsidian' ? 2.0
+                : this.theme === 'prism' ? 1.0 : 0.0;
+
+            const uniformData = new Float32Array(28);
+            uniformData.set(viewProj, 0);
+            uniformData[16] = this.lightWorldX;
+            uniformData[17] = this.lightWorldY;
+            uniformData[18] = elapsedSec;
+            uniformData[19] = this.encodeWaveTime;
+            uniformData[20] = themeCode;
+            uniformData[21] = this.currentArcs;
+            uniformData[22] = this.currentXray;
+            uniformData[23] = this.highlightWorm;
+            uniformData[24] = this.screensaverMode ? (elapsedSec * 0.03) : (elapsedSec * 0.012);
+            uniformData[25] = this.pulseWorm;
+            uniformData[26] = elapsedSec - this.pulseStartTime;
+            uniformData[27] = 1.0;
+            this.device.queue.writeBuffer(this.uniformBuffer, 0, uniformData);
+
+            try {
+                const encoder = this.device.createCommandEncoder();
+                const pass = encoder.beginRenderPass({
                     colorAttachments: [{
-                        view: textureView,
-                        clearValue: { r: 0.02, g: 0.02, b: 0.03, a: 1.0 },
+                        view: this.msaaTexture.createView(),
+                        resolveTarget: currentTexture.createView(),
+                        clearValue: { r: 0.005, g: 0.007, b: 0.015, a: 1.0 },
                         loadOp: 'clear',
-                        storeOp: 'store'
+                        storeOp: 'discard'
                     }]
                 });
 
-                passEncoder.setPipeline(this.pipeline);
-                passEncoder.setBindGroup(0, this.bindGroup);
-                passEncoder.draw(6, this.instanceCount);
-                passEncoder.end();
+                pass.setPipeline(this.backdropPipeline);
+                pass.setBindGroup(0, this.bindGroup);
+                pass.draw(3);
 
-                this.device.queue.submit([commandEncoder.finish()]);
+                pass.setPipeline(this.tilePipeline);
+                pass.setBindGroup(0, this.bindGroup);
+                pass.draw(6, this.instanceCount);
+
+                pass.setPipeline(this.motePipeline);
+                pass.setBindGroup(0, this.bindGroup);
+                pass.setVertexBuffer(0, this.moteQuadBuffer);
+                pass.setVertexBuffer(1, this.moteBuffer);
+                pass.draw(6, this.moteCount);
+
+                pass.end();
+                this.device.queue.submit([encoder.finish()]);
             } catch (e) {
                 console.error('Render error:', e);
             }
         }
 
-        _orthoViewProj(aspect) {
-            // Orthographic projection: maps world coords to clip [-1,1]
-            // halfW/halfH define the visible world-space extents
-            const halfH = 1.0 / this.zoom;
+        _orthoViewProjCustom(aspect, zoom, panX, panY) {
+            const halfH = 1.0 / zoom;
             const halfW = halfH * aspect;
-            const ox = this.panX;
-            const oy = this.panY;
-
-            // Column-major orthographic matrix
             const sx = 1.0 / halfW;
             const sy = 1.0 / halfH;
             return new Float32Array([
                 sx, 0, 0, 0,
                 0, sy, 0, 0,
-                0, 0, -0.01, 0,
-                -ox * sx, -oy * sy, 0, 1
+                0, 0, 1, 0,
+                -panX * sx, -panY * sy, 0, 1
             ]);
         }
     }
 
     // ===========================================
-    // APP ORCHESTRATOR
+    // APPLICATION CONTROLLER
     // ===========================================
     class App {
         constructor() {
@@ -1547,364 +2720,536 @@
             this.screensaverRenderer = null;
             this.rhombi = [];
             this.worms = [];
-            this.mode = 'studio'; // 'studio' or 'screensaver'
-            this.source = 'timecode';
+            this.mode = 'studio';
+            this.source = 'bip39';
             this.timecodeInterval = null;
-            this.animFrameId = null;
-
-            // TileXOR state
-            this.xorFrameA = null;
-            this.xorFrameB = null;
+            this.xorPipeA = null;
+            this.xorPipeB = null;
+            this.xorLoadedA = null;
+            this.xorLoadedB = null;
         }
 
         async init() {
-            // Load BIP39 in background (don't block tiling)
             loadBIP39();
 
-            // Init studio renderer
-            this.renderer = new PenroseRenderer(document.getElementById('mainCanvas'));
+            this.renderer = new PenroseRenderer(
+                document.getElementById('mainCanvas'),
+                (ri, wi) => this._updateTileInspector(ri, wi)
+            );
             const ok = await this.renderer.init();
             if (!ok) return;
 
-            // Init screensaver renderer (lazy — only init on first use)
             this.screensaverRenderer = new PenroseRenderer(document.getElementById('screensaverCanvas'));
 
-            // Generate initial tiling
+            this._setupUI();
             this._generateTiling();
 
-            // Setup UI
-            this._setupUI();
-
-            // Ensure canvas is properly sized after layout settles
             requestAnimationFrame(() => {
                 this.renderer.resizeCanvas();
-                this.renderer._rebuildStorage();
+                this.renderer.fitView();
             });
 
-            // Start render loop
             this._startRenderLoop();
         }
 
-        _generateTiling() {
-            const level = parseInt(document.getElementById('levelSelect').value);
+        _generateTiling(levelOverride = null) {
+            const level = levelOverride ?? parseInt(document.getElementById('levelSelect').value, 10);
+            if (levelOverride !== null) document.getElementById('levelSelect').value = String(level);
             this.generator = new PenroseGenerator(level, 1.0);
             this.rhombi = this.generator.generate();
             this.detector = new WormDetector(this.rhombi);
             this.worms = this.detector.detect();
-
             this.pipeline = new StegoPipeline(this.worms, this.rhombi);
 
-            this.renderer.updateTiles(this.rhombi, this.worms);
-            this._updateStats();
-
-            // Auto-fit zoom: zoom=1 means halfH=1, so we need zoom = 1/maxR to fit
-            let maxR = 0;
-            for (const r of this.rhombi) {
-                for (const v of r.vertices) {
-                    const d = Math.sqrt(v[0] ** 2 + v[1] ** 2);
-                    if (d > maxR) maxR = d;
-                }
-            }
-            // zoom such that tiling fills ~85% of viewport
-            this.renderer.zoom = maxR > 0 ? 0.85 / maxR : 1;
-            this.renderer.panX = 0;
-            this.renderer.panY = 0;
-            console.log('Tiling: rhombi=' + this.rhombi.length + ' worms=' + this.worms.length + ' maxR=' + maxR.toFixed(2) + ' zoom=' + this.renderer.zoom.toFixed(4));
+            this.renderer.updateTiles(this.pipeline);
+            this.renderer.fitView();
+            this._updateStats(0, '-', '-');
         }
 
-        _updateStats() {
-            document.getElementById('statRhombi').textContent = this.rhombi.length;
-            document.getElementById('statWorms').textContent = this.worms.length;
-            document.getElementById('statCapacity').textContent = this.worms.length + ' bits';
+        _updateStats(payloadBits = 0, eccLabel = '-', opticalLabel = '-') {
+            document.getElementById('statCapacity').textContent = this.pipeline.capacity + ' bits';
+            document.getElementById('statPayload').textContent = payloadBits + ' bits';
+            document.getElementById('statECC').textContent = eccLabel;
+            document.getElementById('statOptical').textContent = opticalLabel;
+
             document.getElementById('rhombiCount').textContent = this.rhombi.length;
             document.getElementById('wormCount').textContent = this.worms.length;
-            document.getElementById('wormCapacity').textContent = this.worms.length;
+            document.getElementById('wormCapacity').textContent = this.pipeline.capacity;
+            document.getElementById('usedBitsDisplay').textContent = this.pipeline.usedSlots;
+        }
+
+        _updateTileInspector(ri, wi) {
+            const el = document.getElementById('wormInspector');
+            const dot = document.getElementById('wormDot');
+            if (ri < 0 || !this.pipeline) {
+                el.textContent = 'Hover any tile to inspect bit & Conway worm';
+                dot.style.background = '#f6c453';
+                dot.style.boxShadow = '0 0 8px #f6c453';
+                return;
+            }
+            const slot = this.renderer.slotOfRhombus[ri];
+            const bit = this.pipeline.tileBits[ri] || 0;
+            const role = !this.pipeline.hasEncodedData ? 'UNENCODED'
+                : slot < SYNC_PATTERN.length ? 'SYNC'
+                : slot < SYNC_PATTERN.length + 56 ? 'HEADER'
+                : slot < this.pipeline.usedSlots ? 'PAYLOAD' : 'PADDING';
+            const wormText = wi >= 0 ? `WORM #${wi} (${this.worms[wi].dirFamily * 36}°)` : 'TILE';
+            el.innerHTML = `<strong>SLOT #${slot}</strong> · BIT <strong>${bit}</strong> · ${role} · ${wormText}`;
+            const col = bit === 1 ? '#f6c453' : '#38bdf8';
+            dot.style.background = col;
+            dot.style.boxShadow = `0 0 8px ${col}`;
+        }
+
+        _syncVisualSettingsToScreensaver() {
+            if (!this.screensaverRenderer) return;
+            this.screensaverRenderer.theme = this.renderer.theme;
+            this.screensaverRenderer.showArcs = this.renderer.showArcs;
+            this.screensaverRenderer.xrayMode = this.renderer.xrayMode;
+        }
+
+        _getPassphrase() {
+            return document.getElementById('passphraseInput').value;
         }
 
         _setupUI() {
-            // Source select
             document.getElementById('sourceSelect').addEventListener('change', (e) => {
                 this.source = e.target.value;
                 this._updatePanelVisibility();
+                if (this.source === 'timecode') this._startLiveTimecode();
+                else this._stopTimecode();
             });
 
-            // Tab buttons
+            document.getElementById('levelSelect').addEventListener('change', () => {
+                this._generateTiling();
+            });
+
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const tab = e.target.dataset.tab;
-                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                    e.target.classList.add('active');
+                btn.addEventListener('click', () => {
+                    const group = btn.dataset.group;
+                    const tab = btn.dataset.tab;
+                    document.querySelectorAll(`.tab-btn[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const parent = btn.closest('.panel-section');
+                    parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                     document.getElementById('tab-' + tab).classList.add('active');
                 });
             });
 
-            // Regenerate
             document.getElementById('regenerateBtn').addEventListener('click', () => {
                 this._generateTiling();
+                this.renderer.triggerEncodeWave();
             });
 
-            // BIP39 encode
+            document.getElementById('exportPngBtn').addEventListener('click', () => this._exportPng());
+            document.getElementById('exportJsonBtn').addEventListener('click', () => this._exportJson());
+
+            // BIP39
             document.getElementById('encodeBtn').addEventListener('click', () => this._encodeBIP39());
-
-            // BIP39 decode
-            document.getElementById('decodeBtn').addEventListener('click', () => this._decodeBIP39());
-
-            // BIP39 input validation
+            document.getElementById('verifyBip39Btn').addEventListener('click', () => this._verifyOpticalRoundTrip('wordValidation'));
+            document.getElementById('decodeBtn').addEventListener('click', () => this._decodeCurrentFrame('decodeResult'));
             document.getElementById('bip39Input').addEventListener('input', (e) => this._validateWords(e.target.value));
+            document.getElementById('bip39FileImport').addEventListener('change', (e) => this._importFile(e, 'decodeResult'));
 
-            // Export
-            document.getElementById('exportBtn').addEventListener('click', () => this._export());
-
-            // Import
-            document.getElementById('jsonImport').addEventListener('change', (e) => this._importJSON(e));
+            // Secret text
+            document.getElementById('encodeTextBtn').addEventListener('click', () => this._encodeText());
+            document.getElementById('quickDecodeTextBtn').addEventListener('click', () => this._verifyOpticalRoundTrip('textEncodeResult'));
+            document.getElementById('decodeTextBtn').addEventListener('click', () => this._decodeCurrentFrame('textDecodeResult'));
+            document.getElementById('textFileImport').addEventListener('change', (e) => this._importFile(e, 'textDecodeResult'));
 
             // TileXOR
             document.getElementById('xorSplitBtn').addEventListener('click', () => this._xorSplit());
             document.getElementById('xorCombineBtn').addEventListener('click', () => this._xorCombine());
-            document.getElementById('exportFrameA').addEventListener('click', () => this._exportXORFrame('A'));
-            document.getElementById('exportFrameB').addEventListener('click', () => this._exportXORFrame('B'));
-            document.getElementById('frameAImport').addEventListener('change', (e) => this._loadXORFrame(e, 'A'));
-            document.getElementById('frameBImport').addEventListener('change', (e) => this._loadXORFrame(e, 'B'));
+            document.getElementById('exportFrameAPng').addEventListener('click', () => this._exportXORPng('A'));
+            document.getElementById('exportFrameBPng').addEventListener('click', () => this._exportXORPng('B'));
+            document.getElementById('frameAImport').addEventListener('change', (e) => this._loadXORFile(e, 'A'));
+            document.getElementById('frameBImport').addEventListener('change', (e) => this._loadXORFile(e, 'B'));
 
-            // Clear
             document.getElementById('clearBtn').addEventListener('click', () => {
+                document.getElementById('passphraseInput').value = '';
+                document.getElementById('textInput').value = '';
                 document.getElementById('bip39Input').value = '';
                 document.getElementById('xorSplitInput').value = '';
-                document.getElementById('wordValidation').innerHTML = '';
-                document.getElementById('decodeResult').innerHTML = '';
-                document.getElementById('xorSplitResult').innerHTML = '';
-                document.getElementById('xorCombineResult').innerHTML = '';
-                this.xorFrameA = null;
-                this.xorFrameB = null;
+                ['textEncodeResult','textDecodeResult','wordValidation','decodeResult','xorSplitResult','xorCombineResult']
+                    .forEach(id => { document.getElementById(id).innerHTML = ''; });
+                this.xorPipeA = this.xorPipeB = this.xorLoadedA = this.xorLoadedB = null;
                 this._generateTiling();
             });
 
-            // Keyboard shortcuts
+            document.querySelectorAll('[data-theme]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('[data-theme]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    this.renderer.theme = btn.dataset.theme;
+                    this._syncVisualSettingsToScreensaver();
+                });
+            });
+
+            const wireToggle = (id, getInit, onChange) => {
+                const el = document.getElementById(id);
+                const val = getInit();
+                el.classList.toggle('active', val);
+                el.setAttribute('aria-pressed', String(val));
+                el.addEventListener('click', () => {
+                    const next = !el.classList.contains('active');
+                    el.classList.toggle('active', next);
+                    el.setAttribute('aria-pressed', String(next));
+                    onChange(next);
+                });
+            };
+
+            wireToggle('arcsBtn', () => this.renderer.showArcs, v => {
+                this.renderer.showArcs = v;
+                this._syncVisualSettingsToScreensaver();
+            });
+            wireToggle('xrayBtn', () => this.renderer.xrayMode, v => {
+                this.renderer.xrayMode = v;
+                document.getElementById('xrayLegend').hidden = !v;
+                this._syncVisualSettingsToScreensaver();
+            });
+            wireToggle('orbitLightBtn', () => this.renderer.autoLight, v => {
+                this.renderer.autoLight = v;
+            });
+
+            document.getElementById('screensaverBtn').addEventListener('click', () => this._toggleScreensaver());
+            document.getElementById('resetViewBtn').addEventListener('click', () => this.renderer.fitView());
+            document.getElementById('gearBtn').addEventListener('click', () => this._toggleScreensaver());
+
             document.addEventListener('keydown', (e) => {
                 if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
                 if (e.key === 's' || e.key === 'S') this._toggleScreensaver();
                 if (e.key === 'f' || e.key === 'F') this._toggleFullscreen();
+                if (e.key === 'x' || e.key === 'X') document.getElementById('xrayBtn').click();
             });
-
-            // Gear button
-            document.getElementById('gearBtn').addEventListener('click', () => this._toggleScreensaver());
 
             this._updatePanelVisibility();
         }
 
         _updatePanelVisibility() {
+            document.getElementById('textPanel').style.display = this.source === 'text' ? 'block' : 'none';
             document.getElementById('bip39Panel').style.display = this.source === 'bip39' ? 'block' : 'none';
             document.getElementById('tilexorSplitPanel').style.display = this.source === 'tilexor-split' ? 'block' : 'none';
             document.getElementById('tilexorCombinePanel').style.display = this.source === 'tilexor-combine' ? 'block' : 'none';
             document.getElementById('modeDisplay').textContent =
-                this.source === 'timecode' ? 'Live' : 'Studio';
+                this.mode === 'screensaver' ? 'Screensaver' : (this.source === 'timecode' ? 'Live' : 'Studio');
         }
 
-        _validateWords(text) {
-            const container = document.getElementById('wordValidation');
-            const words = text.trim().split(/\s+/).filter(w => w);
-            if (words.length === 0) { container.innerHTML = ''; return; }
-
-            container.innerHTML = words.map(w => {
-                const valid = BIP39_WORDS.includes(w.toLowerCase());
-                return `<span class="word-tag ${valid ? 'valid' : 'invalid'}">${w}</span>`;
-            }).join('');
+        async _preparePayload(rawBits) {
+            const pass = this._getPassphrase();
+            if (pass) {
+                const encBits = await PassphraseCrypto.encryptBits(rawBits, pass);
+                return { bits: encBits, encrypted: true };
+            }
+            return { bits: rawBits, encrypted: false };
         }
 
-        _encodeBIP39() {
+        async _encodePayloadIntoActiveTiling(typeCode, eccMode, rawBits) {
+            const { bits, encrypted } = await this._preparePayload(rawBits);
+            const needed = SYNC_PATTERN.length + 56 + (eccMode ? Math.ceil(bits.length / 4) * 7 : bits.length);
+
+            // Auto-upgrade subdivision level if needed so encoding never silently fails
+            if (needed > this.pipeline.capacity) {
+                const currentLevel = parseInt(document.getElementById('levelSelect').value, 10);
+                let upgraded = false;
+                for (const lvl of [6, 7]) {
+                    if (lvl > currentLevel) {
+                        this._generateTiling(lvl);
+                        if (needed <= this.pipeline.capacity) { upgraded = true; break; }
+                    }
+                }
+                if (!upgraded && needed > this.pipeline.capacity) {
+                    throw new Error(`Payload needs ${needed} tiles; max supported at Level 7 is ${this.pipeline.capacity}.`);
+                }
+            }
+
+            const used = this.pipeline.encode(typeCode, eccMode, bits, encrypted);
+            this.renderer.updateTiles(this.pipeline);
+            this.renderer.triggerEncodeWave();
+            const prot = (encrypted ? 'AES-256-GCM + ' : '') + (eccMode ? 'Hamming(7,4) + CRC16' : 'CRC16');
+            this._updateStats(bits.length, prot, 'Ready');
+            return { used, encrypted, level: parseInt(document.getElementById('levelSelect').value, 10) };
+        }
+
+        async _encodeText() {
             try {
-                const text = document.getElementById('bip39Input').value.trim();
-                const words = text.split(/\s+/).filter(w => w);
-                if (words.length !== 12 && words.length !== 24) {
-                    this._showResult('wordValidation', 'Need exactly 12 or 24 words', true);
+                const msg = document.getElementById('textInput').value;
+                if (!msg) {
+                    this._showResult('textEncodeResult', 'Enter a message to encode.', true);
                     return;
                 }
-                // Re-generate fresh tiling to encode into
-                this._generateTiling();
+                const rawBits = TextSource.encode(msg);
+                const { used, encrypted, level } = await this._encodePayloadIntoActiveTiling(TextSource.typeCode, 1, rawBits);
+                this._showResult('textEncodeResult',
+                    `Encoded ${msg.length} chars into Level ${level} (${used}/${this.pipeline.capacity} tiles${encrypted ? ', AES-GCM encrypted' : ''}).\nExport PNG to save a standalone decodable image.`, false);
+            } catch (e) {
+                this._showResult('textEncodeResult', e.message, true);
+            }
+        }
 
-                const payloadBits = BIP39Source.encode(words);
-                const used = this.pipeline.encode(BIP39Source.typeCode, BIP39Source.eccMode, payloadBits);
-
-                this.renderer.updateTiles(this.rhombi, this.worms);
-                document.getElementById('statPayload').textContent = payloadBits.length + ' bits';
-                document.getElementById('statECC').textContent = 'Hamming(7,4)';
-                this._showResult('wordValidation', `Encoded ${words.length} words (${used} worms used)`, false);
+        async _encodeBIP39() {
+            try {
+                const words = document.getElementById('bip39Input').value.trim().split(/\s+/).filter(Boolean);
+                if (words.length !== 12 && words.length !== 24) {
+                    this._showResult('wordValidation', 'Need exactly 12 or 24 BIP39 words.', true);
+                    return;
+                }
+                const rawBits = BIP39Source.encode(words);
+                const { used, encrypted, level } = await this._encodePayloadIntoActiveTiling(BIP39Source.typeCode, 1, rawBits);
+                this._showResult('wordValidation',
+                    `Encoded ${words.length} words into Level ${level} (${used}/${this.pipeline.capacity} tiles${encrypted ? ', AES-GCM encrypted' : ''}).\nClick Export PNG for a standalone decodable painting.`, false);
             } catch (e) {
                 this._showResult('wordValidation', e.message, true);
             }
         }
 
-        _decodeBIP39() {
+        async _formatDecodedPayload(header, payloadBits, sourceNote = '') {
+            let plainBits = payloadBits;
+            if (header.encrypted) {
+                plainBits = await PassphraseCrypto.decryptBits(payloadBits, this._getPassphrase());
+            }
+            const tag = `[${sourceNote ? sourceNote + ' · ' : ''}${header.crcOk ? 'CRC OK' : 'CRC FAILED'} · ${header.corrections} ECC fix${header.encrypted ? ' · AES-GCM OK' : ''}]`;
+            if (header.typeCode === 1) {
+                const { words } = BIP39Source.decode(plainBits);
+                return { text: `${words.join(' ')}\n${tag}`, ok: header.crcOk };
+            }
+            if (header.typeCode === 2) {
+                const { text } = TextSource.decode(plainBits);
+                return { text: `"${text}"\n${tag}`, ok: header.crcOk };
+            }
+            if (header.typeCode === 0) {
+                const { date } = TimecodeSource.decode(plainBits);
+                return { text: `Timecode: ${date}\n${tag}`, ok: header.crcOk };
+            }
+            return { text: `Unknown payload type ${header.typeCode}\n${tag}`, ok: false };
+        }
+
+        async _decodeCurrentFrame(targetId) {
             try {
-                const { header, payloadBits } = this.pipeline.decode();
-                if (header.typeCode !== 1) {
-                    this._showResult('decodeResult', 'Not a BIP39 frame (type=' + header.typeCode + ')', true);
+                if (!this.pipeline.hasEncodedData) {
+                    this._showResult(targetId, 'No encoded data in active frame yet. Encode or import a PNG/JSON first.', true);
                     return;
                 }
-                const { words } = BIP39Source.decode(payloadBits);
-                const crcStatus = header.crcOk ? 'CRC OK' : 'CRC FAILED';
-                const corrections = header.corrections || 0;
-                this._showResult('decodeResult',
-                    `${words.join(' ')}\n[${crcStatus}, ${corrections} corrections]`, !header.crcOk);
+                const { header, payloadBits } = this.pipeline.decode();
+                const out = await this._formatDecodedPayload(header, payloadBits, 'Active');
+                this._showResult(targetId, out.text, !out.ok);
             } catch (e) {
-                this._showResult('decodeResult', e.message, true);
+                this._showResult(targetId, e.message, true);
             }
         }
 
-        _export() {
-            const flipBits = this.pipeline.getFlipBits();
-            const level = parseInt(document.getElementById('levelSelect').value);
+        // Renders canonical 1600x1600 PNG in memory and optically decodes it back through the pixel sampler!
+        async _verifyOpticalRoundTrip(targetId) {
+            try {
+                if (!this.pipeline.hasEncodedData) {
+                    this._showResult(targetId, 'Encode a message or BIP39 phrase first.', true);
+                    return;
+                }
+                this._showResult(targetId, 'Rendering canonical 1600×1600 PNG & running optical tile decoder…', false);
+                const imgData = await this.renderer.renderCanonicalImageData();
+                const curLevel = parseInt(document.getElementById('levelSelect').value, 10);
+                const optical = decodeImageDataAuto(imgData, curLevel);
+                const snrText = `${optical.snrDb.toFixed(1)} dB`;
+                document.getElementById('statOptical').textContent = `PASS (${snrText})`;
+                const out = await this._formatDecodedPayload(
+                    optical.header, optical.payloadBits, `PNG L${optical.level} · SNR ${snrText}`
+                );
+                this._showResult(targetId, out.text, !out.ok);
+            } catch (e) {
+                document.getElementById('statOptical').textContent = 'FAIL';
+                this._showResult(targetId, 'Optical PNG verify failed: ' + e.message, true);
+            }
+        }
+
+        async _exportPng() {
+            try {
+                const { blob, imgData } = await this.renderer.exportCanonicalPngBlob();
+                // Self-check optical decodability if data is encoded
+                if (this.pipeline.hasEncodedData) {
+                    const curLevel = parseInt(document.getElementById('levelSelect').value, 10);
+                    const check = decodeImageDataAuto(imgData, curLevel);
+                    document.getElementById('statOptical').textContent = `VERIFIED (${check.snrDb.toFixed(1)} dB)`;
+                }
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `penrose_stego_L${document.getElementById('levelSelect').value}_${Date.now()}.png`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            } catch (e) {
+                alert('PNG export failed: ' + e.message);
+            }
+        }
+
+        _exportJson() {
+            const level = parseInt(document.getElementById('levelSelect').value, 10);
             const json = {
-                version: 1,
+                version: 3,
                 level,
-                wormCount: this.worms.length,
-                flipBits: Array.from(flipBits),
+                usedSlots: this.pipeline.usedSlots,
+                slotBits: Array.from(this.pipeline.slotBits),
                 timestamp: Date.now()
             };
-
             const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `penrose_frame_${Date.now()}.json`;
+            a.download = `penrose_stego_L${level}_${Date.now()}.json`;
             a.click();
             URL.revokeObjectURL(a.href);
-
-            // Also export PNG
-            this.canvas = this.renderer.canvas;
-            this.canvas.toBlob((pngBlob) => {
-                const a2 = document.createElement('a');
-                a2.href = URL.createObjectURL(pngBlob);
-                a2.download = `penrose_frame_${Date.now()}.png`;
-                a2.click();
-                URL.revokeObjectURL(a2.href);
-            });
         }
 
-        _importJSON(e) {
+        async _importFile(e, resultId) {
             const file = e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    const json = JSON.parse(ev.target.result);
-                    // Regenerate same tiling
-                    document.getElementById('levelSelect').value = json.level;
-                    this._generateTiling();
-
-                    // Apply flips from JSON
-                    const bits = new Uint8Array(json.flipBits);
-                    this.pipeline._applyFlips(bits);
-                    this.renderer.updateTiles(this.rhombi, this.worms);
-                    this._showResult('decodeResult', 'Frame loaded, click Decode to extract data', false);
-                } catch (err) {
-                    this._showResult('decodeResult', 'Invalid JSON: ' + err.message, true);
+            try {
+                if (file.name.toLowerCase().endsWith('.json') || file.type === 'application/json') {
+                    const json = JSON.parse(await file.text());
+                    this._generateTiling(json.level);
+                    const bits = new Uint8Array(json.slotBits || json.flipBits || []);
+                    this.pipeline.applySlotBits(bits, false);
+                    if (typeof json.usedSlots === 'number') this.pipeline.usedSlots = json.usedSlots;
+                    this.renderer.updateTiles(this.pipeline);
+                    this.renderer.triggerEncodeWave();
+                    const { header, payloadBits } = this.pipeline.decode();
+                    this.pipeline.usedSlots = header.usedSlots;
+                    this.renderer.updateTiles(this.pipeline);
+                    const out = await this._formatDecodedPayload(header, payloadBits, 'JSON');
+                    this._updateStats(header.payloadLen, header.encrypted ? 'AES-GCM + ECC' : 'ECC', 'JSON');
+                    this._showResult(resultId, out.text, !out.ok);
+                } else {
+                    this._showResult(resultId, 'Scanning Penrose tiles in image…', false);
+                    const imgData = await loadFileToImageData(file);
+                    const optical = decodeImageDataAuto(imgData);
+                    this._generateTiling(optical.level);
+                    this.pipeline.applySlotBits(optical.bits, false);
+                    this.pipeline.usedSlots = optical.header.usedSlots;
+                    this.renderer.updateTiles(this.pipeline);
+                    this.renderer.triggerEncodeWave();
+                    const snrText = `${optical.snrDb.toFixed(1)} dB`;
+                    const out = await this._formatDecodedPayload(
+                        optical.header, optical.payloadBits, `PNG L${optical.level} · SNR ${snrText}`
+                    );
+                    this._updateStats(optical.header.payloadLen, optical.header.encrypted ? 'AES-GCM + ECC' : 'ECC', `PASS (${snrText})`);
+                    this._showResult(resultId, out.text, !out.ok);
                 }
-            };
-            reader.readAsText(file);
+            } catch (err) {
+                this._showResult(resultId, err.message, true);
+            }
         }
 
-        _xorSplit() {
+        _validateWords(text) {
+            const container = document.getElementById('wordValidation');
+            const words = text.trim().split(/\s+/).filter(Boolean);
+            if (!words.length) { container.innerHTML = ''; return; }
+            container.innerHTML = words.map(w => {
+                const valid = BIP39_WORDS.includes(w.toLowerCase());
+                return `<span class="word-tag ${valid ? 'valid' : 'invalid'}">${w.replace(/[<>&"]/g, '')}</span>`;
+            }).join('');
+        }
+
+        async _xorSplit() {
             try {
-                const text = document.getElementById('xorSplitInput').value.trim();
-                const words = text.split(/\s+/).filter(w => w);
+                const words = document.getElementById('xorSplitInput').value.trim().split(/\s+/).filter(Boolean);
                 if (words.length !== 12 && words.length !== 24) {
-                    this._showResult('xorSplitResult', 'Need exactly 12 or 24 words', true);
+                    this._showResult('xorSplitResult', 'Need exactly 12 or 24 BIP39 words.', true);
                     return;
                 }
-
                 const payloadBits = BIP39Source.encode(words);
                 const { frameA, frameB } = TileXOR.split(payloadBits);
 
-                // Store for export
-                const level = parseInt(document.getElementById('levelSelect').value);
-                this.xorFrameA = this._buildXORFrame(frameA, level, 'A');
-                this.xorFrameB = this._buildXORFrame(frameB, level, 'B');
+                const buildPipe = (shareBits) => {
+                    let level = parseInt(document.getElementById('levelSelect').value, 10);
+                    const needed = SYNC_PATTERN.length + 56 + Math.ceil(shareBits.length / 4) * 7;
+                    while (level < 7) {
+                        const gen = new PenroseGenerator(level, 1.0);
+                        const rhombi = gen.generate();
+                        if (rhombi.length >= needed) {
+                            const worms = new WormDetector(rhombi).detect();
+                            const pipe = new StegoPipeline(worms, rhombi);
+                            pipe.encode(BIP39Source.typeCode, 1, shareBits, false);
+                            return { pipe, level };
+                        }
+                        level++;
+                    }
+                    const gen = new PenroseGenerator(7, 1.0);
+                    const rhombi = gen.generate();
+                    const worms = new WormDetector(rhombi).detect();
+                    const pipe = new StegoPipeline(worms, rhombi);
+                    pipe.encode(BIP39Source.typeCode, 1, shareBits, false);
+                    return { pipe, level: 7 };
+                };
 
-                document.getElementById('exportFrameA').style.display = 'inline-block';
-                document.getElementById('exportFrameB').style.display = 'inline-block';
+                const aRes = buildPipe(frameA);
+                const bRes = buildPipe(frameB);
+                this.xorPipeA = aRes.pipe;
+                this.xorPipeB = bRes.pipe;
 
-                // Show Frame A in canvas
-                this._generateTiling();
-                this.pipeline.encode(BIP39Source.typeCode, BIP39Source.eccMode, frameA);
-                this.renderer.updateTiles(this.rhombi, this.worms);
+                this._generateTiling(aRes.level);
+                this.pipeline = aRes.pipe;
+                this.rhombi = aRes.pipe.rhombi;
+                this.worms = aRes.pipe.worms;
+                this.renderer.updateTiles(this.pipeline);
+                this.renderer.triggerEncodeWave();
+                this._updateStats(frameA.length, 'TileXOR + Full ECC', 'Ready');
 
+                document.getElementById('exportFrameAPng').style.display = 'inline-flex';
+                document.getElementById('exportFrameBPng').style.display = 'inline-flex';
                 this._showResult('xorSplitResult',
-                    `Split into 2 frames. Export both. Neither reveals the secret alone.`, false);
+                    `Split into 2 standalone Level-${aRes.level} PNG paintings. Export both—neither reveals a single bit alone.`, false);
             } catch (e) {
                 this._showResult('xorSplitResult', e.message, true);
             }
         }
 
-        _buildXORFrame(payloadBits, level, frameId) {
-            // Generate tiling, encode, capture flips
-            const gen = new PenroseGenerator(level, 1.0);
-            const rhombi = gen.generate();
-            const det = new WormDetector(rhombi);
-            const worms = det.detect();
-            const pipe = new StegoPipeline(worms, rhombi);
-            pipe.encode(BIP39Source.typeCode, BIP39Source.eccMode, payloadBits);
-            return {
-                version: 1,
-                level,
-                frameId,
-                wormCount: worms.length,
-                flipBits: Array.from(pipe.getFlipBits()),
-                timestamp: Date.now()
-            };
+        async _exportXORPng(id) {
+            const pipe = id === 'A' ? this.xorPipeA : this.xorPipeB;
+            if (!pipe) return;
+            try {
+                const { blob, imgData } = await this.renderer.exportCanonicalPngBlob(pipe);
+                const check = decodeImageDataAuto(imgData);
+                document.getElementById('statOptical').textContent = `Frame ${id} OK (${check.snrDb.toFixed(1)} dB)`;
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `penrose_xor_frame_${id}_${Date.now()}.png`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            } catch (e) {
+                this._showResult('xorSplitResult', `Frame ${id} export failed: ` + e.message, true);
+            }
         }
 
-        _exportXORFrame(id) {
-            const frame = id === 'A' ? this.xorFrameA : this.xorFrameB;
-            if (!frame) return;
-            const blob = new Blob([JSON.stringify(frame, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `penrose_xor_frame_${id}_${Date.now()}.json`;
-            a.click();
-            URL.revokeObjectURL(a.href);
-        }
-
-        _loadXORFrame(e, id) {
+        async _loadXORFile(e, id) {
             const file = e.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                try {
-                    const json = JSON.parse(ev.target.result);
-                    if (id === 'A') this.xorFrameA = json;
-                    else this.xorFrameB = json;
-                } catch (err) {
-                    this._showResult('xorCombineResult', 'Invalid JSON: ' + err.message, true);
+            try {
+                let payloadBits;
+                if (file.name.toLowerCase().endsWith('.json') || file.type === 'application/json') {
+                    const json = JSON.parse(await file.text());
+                    const gen = new PenroseGenerator(json.level, 1.0);
+                    const rhombi = gen.generate();
+                    const worms = new WormDetector(rhombi).detect();
+                    const pipe = new StegoPipeline(worms, rhombi);
+                    pipe.applySlotBits(new Uint8Array(json.slotBits || json.flipBits), false);
+                    payloadBits = pipe.decode().payloadBits;
+                } else {
+                    const imgData = await loadFileToImageData(file);
+                    const optical = decodeImageDataAuto(imgData);
+                    payloadBits = optical.payloadBits;
                 }
-            };
-            reader.readAsText(file);
+                if (id === 'A') this.xorLoadedA = payloadBits;
+                else this.xorLoadedB = payloadBits;
+                this._showResult('xorCombineResult', `Frame ${id} decoded cleanly (${payloadBits.length} share bits).`, false);
+            } catch (err) {
+                this._showResult('xorCombineResult', `Frame ${id} error: ` + err.message, true);
+            }
         }
 
         _xorCombine() {
             try {
-                if (!this.xorFrameA || !this.xorFrameB) {
-                    this._showResult('xorCombineResult', 'Load both frames first', true);
+                if (!this.xorLoadedA || !this.xorLoadedB) {
+                    this._showResult('xorCombineResult', 'Load both Frame A and Frame B (PNG or JSON) first.', true);
                     return;
                 }
-
-                // Decode each frame
-                const decodeFrame = (json) => {
-                    document.getElementById('levelSelect').value = json.level;
-                    this._generateTiling();
-                    const bits = new Uint8Array(json.flipBits);
-                    this.pipeline._applyFlips(bits);
-                    const result = this.pipeline.decode();
-                    return result.payloadBits;
-                };
-
-                const bitsA = decodeFrame(this.xorFrameA);
-                const bitsB = decodeFrame(this.xorFrameB);
-                const secret = TileXOR.combine(bitsA, bitsB);
+                const secret = TileXOR.combine(this.xorLoadedA, this.xorLoadedB);
                 const { words } = BIP39Source.decode(secret);
-
-                this._showResult('xorCombineResult',
-                    `Recovered: ${words.join(' ')}`, false);
+                this._showResult('xorCombineResult', `Recovered:\n${words.join(' ')}`, false);
             } catch (e) {
                 this._showResult('xorCombineResult', e.message, true);
             }
@@ -1912,90 +3257,82 @@
 
         _showResult(elementId, message, isError) {
             const el = document.getElementById(elementId);
-            el.innerHTML = `<div class="result-box ${isError ? 'error' : 'success'}">${message}</div>`;
+            el.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = `result-box ${isError ? 'error' : 'success'}`;
+            box.textContent = message;
+            el.appendChild(box);
+        }
+
+        _encodeTimecodeTick(targetRenderer) {
+            const payloadBits = TimecodeSource.encode();
+            this.pipeline.encode(TimecodeSource.typeCode, 0, payloadBits, false);
+            targetRenderer.updateTiles(this.pipeline);
+            this._updateStats(payloadBits.length, 'Header ECC + CRC16', 'Live');
+        }
+
+        _startLiveTimecode() {
+            this._stopTimecode();
+            const tick = () => {
+                const target = this.mode === 'screensaver' && this.screensaverRenderer.initialized
+                    ? this.screensaverRenderer : this.renderer;
+                this._encodeTimecodeTick(target);
+            };
+            tick();
+            this.timecodeInterval = setInterval(tick, 1000);
+        }
+
+        _stopTimecode() {
+            if (this.timecodeInterval) { clearInterval(this.timecodeInterval); this.timecodeInterval = null; }
         }
 
         _toggleScreensaver() {
             if (this.mode === 'studio') {
                 this.mode = 'screensaver';
                 document.body.classList.add('screensaver-mode');
-                // Init screensaver renderer if needed
-                if (!this.screensaverRenderer.initialized) {
-                    this.screensaverRenderer.init().then(() => {
-                        this.screensaverRenderer.screensaverMode = true;
-                        this.screensaverRenderer.updateTiles(this.rhombi, this.worms);
-                        this.screensaverRenderer.resizeCanvas();
-                    });
-                } else {
+                const activate = () => {
+                    this._syncVisualSettingsToScreensaver();
                     this.screensaverRenderer.screensaverMode = true;
-                    this.screensaverRenderer.updateTiles(this.rhombi, this.worms);
                     this.screensaverRenderer.resizeCanvas();
+                    this.screensaverRenderer.updateTiles(this.pipeline);
+                    this.screensaverRenderer.fitView();
+                    this._startLiveTimecode();
+                };
+                if (!this.screensaverRenderer.initialized) {
+                    this.screensaverRenderer.init().then(ok => { if (ok) activate(); });
+                } else {
+                    activate();
                 }
-                // Start timecode encoding
-                this._startTimecode();
             } else {
                 this.mode = 'studio';
                 document.body.classList.remove('screensaver-mode');
-                this._stopTimecode();
-                this.renderer.updateTiles(this.rhombi, this.worms);
+                if (this.source !== 'timecode') this._stopTimecode();
+                this.renderer.resizeCanvas();
+                this.renderer.updateTiles(this.pipeline);
             }
-            document.getElementById('modeDisplay').textContent =
-                this.mode === 'screensaver' ? 'Screensaver' : 'Studio';
-        }
-
-        _startTimecode() {
-            this._stopTimecode();
-            this.timecodeInterval = setInterval(() => {
-                if (this.mode !== 'screensaver') return;
-                // Re-generate and encode timecode
-                const level = parseInt(document.getElementById('levelSelect').value);
-                this.generator = new PenroseGenerator(level, 1.0);
-                this.rhombi = this.generator.generate();
-                this.detector = new WormDetector(this.rhombi);
-                this.worms = this.detector.detect();
-                this.pipeline = new StegoPipeline(this.worms, this.rhombi);
-
-                const payloadBits = TimecodeSource.encode();
-                this.pipeline.encode(TimecodeSource.typeCode, TimecodeSource.eccMode, payloadBits);
-
-                this.screensaverRenderer.updateTiles(this.rhombi, this.worms);
-            }, 1000);
-        }
-
-        _stopTimecode() {
-            if (this.timecodeInterval) {
-                clearInterval(this.timecodeInterval);
-                this.timecodeInterval = null;
-            }
+            this._updatePanelVisibility();
         }
 
         _toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen();
-            } else {
-                document.exitFullscreen();
-            }
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+            else document.exitFullscreen?.();
         }
 
         _startRenderLoop() {
-            const loop = (time) => {
+            const loop = () => {
                 if (this.mode === 'screensaver' && this.screensaverRenderer.initialized) {
-                    this.screensaverRenderer.render(time);
+                    this.screensaverRenderer.render();
                 } else {
-                    this.renderer.render(time);
+                    this.renderer.render();
                 }
-                this.animFrameId = requestAnimationFrame(loop);
+                requestAnimationFrame(loop);
             };
-            loop(0);
+            loop();
         }
     }
 
-    // ===========================================
-    // BOOT
-    // ===========================================
     const app = new App();
     app.init().catch(e => console.error('App init failed:', e));
-
     </script>
 </body>
 </html>
