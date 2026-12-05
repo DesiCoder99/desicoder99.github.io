@@ -12,233 +12,483 @@
         }
 
         :root {
-            --bg-dark: #1e1e1e;
-            --bg-darker: #1a1a1a;
-            --accent-cyan: #9cdcfe;
-            --accent-green: #ce9178;
-            --accent-purple: #c586c0;
-            --text-primary: #d4d4d4;
-            --text-secondary: #858585;
-            --border-color: #3e3e42;
-            --hover-shadow: 0 0 20px rgba(156, 220, 254, 0.2);
+            --bg-void: #060911;
+            --bg-surface: rgba(13, 18, 30, 0.78);
+            --accent-cyan: #7dd3fc;
+            --accent-emerald: #34d399;
+            --accent-violet: #a78bfa;
+            --text-primary: #e6edf6;
+            --text-secondary: #8b99b0;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --border-hover: rgba(125, 211, 252, 0.45);
         }
 
         body {
-            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+            background:
+                radial-gradient(ellipse 80% 60% at 70% 10%, rgba(56, 189, 248, 0.08), transparent 60%),
+                radial-gradient(ellipse 70% 50% at 15% 85%, rgba(167, 139, 250, 0.07), transparent 60%),
+                var(--bg-void);
             color: var(--text-primary);
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            line-height: 1.6;
+            font-family: ui-monospace, 'SFMono-Regular', 'Menlo', 'Monaco', monospace;
+            line-height: 1.5;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image:
-                linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
-            pointer-events: none;
-            z-index: -1;
+            color-scheme: dark;
         }
 
         nav {
-            background: rgba(10, 14, 39, 0.95);
-            border-bottom: 1px solid var(--border-color);
-            padding: 1.2rem 2rem;
-            backdrop-filter: blur(10px);
+            background: rgba(6, 9, 17, 0.82);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.9rem 2rem;
+            backdrop-filter: blur(14px);
             position: sticky;
             top: 0;
             z-index: 100;
-            box-shadow: 0 4px 30px rgba(0, 217, 255, 0.05);
         }
 
         nav ul {
             list-style: none;
             display: flex;
-            gap: 2rem;
-            max-width: 1200px;
+            gap: 1.75rem;
+            max-width: 1440px;
             margin: 0 auto;
         }
 
         nav a {
-            color: var(--text-primary);
+            color: var(--text-secondary);
             text-decoration: none;
             font-weight: 600;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            padding: 0.5rem 1rem;
-            border-left: 2px solid transparent;
+            font-size: 0.85rem;
+            letter-spacing: 0.03em;
+            transition: color 0.2s ease;
+            padding: 0.35rem 0.2rem;
             display: block;
         }
 
         nav a:hover {
-            color: var(--accent-cyan);
-            border-left-color: var(--accent-cyan);
-            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+            color: var(--text-primary);
         }
 
         .container {
             flex: 1;
-            max-width: 1400px;
+            max-width: 1440px;
             width: 100%;
             margin: 0 auto;
-            padding: 2rem;
+            padding: 1.4rem 2rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
         }
 
         .header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
+            align-items: flex-end;
             flex-wrap: wrap;
             gap: 1rem;
         }
 
-        .header h1 {
-            font-size: 2rem;
-            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-purple) 100%);
+        .title-block h1 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #f8fafc 0%, #93c5fd 55%, #c4b5fd 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            line-height: 1.15;
+        }
+
+        .title-block p {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
         }
 
         .status {
             display: flex;
-            gap: 2rem;
-            font-size: 1rem;
-        }
-
-        .status span {
-            color: var(--accent-green);
-        }
-
-        .game-area {
-            display: grid;
-            grid-template-columns: 350px 1fr;
-            gap: 2rem;
-            min-height: 500px;
-        }
-
-        .game-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        #gameCanvas {
-            background: rgba(30, 41, 70, 0.5);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .color-palette {
-            display: flex;
-            gap: 0.5rem;
-            justify-content: center;
+            gap: 0.7rem;
+            align-items: center;
             flex-wrap: wrap;
         }
 
-        .color-btn {
-            width: 45px;
-            height: 45px;
-            border: 2px solid transparent;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
+        .stat-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 0.38rem 0.9rem;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
         }
 
-        .color-btn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 15px currentColor;
+        .stat-pill strong {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .stat-pill .accent { color: var(--accent-cyan); }
+        .stat-pill .progress-accent { color: var(--accent-emerald); }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 356px 1fr;
+            gap: 1.25rem;
+            align-items: stretch;
+        }
+
+        .game-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .board-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(5, 8, 15, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: pointer;
+        }
+
+        .palette-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .palette-label .gain-hint {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+        }
+
+        .color-btn {
+            position: relative;
+            aspect-ratio: 1;
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            padding: 4px 6px;
+        }
+
+        .color-btn .key-hint {
+            font-family: inherit;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: rgba(6, 9, 17, 0.65);
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        .color-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.06);
+            border-color: rgba(255, 255, 255, 0.88);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.5), 0 0 18px var(--swatch-glow);
+        }
+
+        .color-btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.96);
         }
 
         .color-btn.active {
-            border-color: white;
-            box-shadow: 0 0 20px currentColor;
+            border-color: #ffffff;
+            opacity: 0.45;
+            cursor: default;
+            transform: scale(0.92);
+            box-shadow: inset 0 0 0 2px rgba(6, 9, 17, 0.4);
+        }
+
+        .color-btn.active::after {
+            content: '';
+            position: absolute;
+            inset: 50% auto auto 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffffff;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.72rem;
+            margin-top: auto;
+            padding-top: 0.6rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+
+        .btn {
+            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.54rem 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+        }
+
+        .btn:hover {
+            background: rgba(125, 211, 252, 0.14);
+            border-color: var(--border-hover);
+            color: #ffffff;
+        }
+
+        .btn-primary {
+            background: rgba(125, 211, 252, 0.14);
+            border-color: rgba(125, 211, 252, 0.4);
+            color: var(--accent-cyan);
+        }
+
+        .level-select {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .level-select label {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .level-buttons {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .level-select button {
+            width: 34px;
+            height: 30px;
+            padding: 0;
+            border-radius: 7px;
+            font-size: 0.76rem;
+        }
+
+        .level-select button.active {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: #060911;
         }
 
         .viz-panel {
-            background: rgba(30, 41, 70, 0.3);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
+            background: #050810;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
             position: relative;
-            min-height: 500px;
+            min-height: 580px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
         }
 
         #vizCanvas {
             width: 100%;
             height: 100%;
-            min-height: 500px;
-            border-radius: 8px;
+            min-height: 580px;
             display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #vizCanvas:active { cursor: grabbing; }
+
+        .viz-hud-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.55rem;
+            pointer-events: none;
+            flex-wrap: wrap;
+        }
+
+        .viz-badge {
+            background: rgba(6, 9, 17, 0.66);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            backdrop-filter: blur(12px);
+            border-radius: 999px;
+            padding: 0.3rem 0.78rem;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .viz-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .viz-toolbar {
+            display: flex;
+            gap: 0.28rem;
+            align-items: center;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+
+        .pill-group {
+            display: inline-flex;
+            background: rgba(6, 9, 17, 0.68);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            backdrop-filter: blur(12px);
+            border-radius: 999px;
+            padding: 2px;
+            gap: 1.5px;
+        }
+
+        .hud-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            padding: 0.22rem 0.54rem;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.67rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .hud-btn:hover { color: var(--text-primary); }
+
+        .hud-btn.active {
+            background: rgba(125, 211, 252, 0.18);
+            border-color: rgba(125, 211, 252, 0.4);
+            color: #e0f2fe;
+        }
+
+        .hud-btn.standalone {
+            background: rgba(6, 9, 17, 0.68);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            backdrop-filter: blur(12px);
+            padding: 0.26rem 0.58rem;
+        }
+
+        .hud-btn.standalone:hover { border-color: var(--border-hover); }
+
+        .hud-btn.standalone.active {
+            background: rgba(125, 211, 252, 0.18);
+            border-color: rgba(125, 211, 252, 0.45);
+            color: #e0f2fe;
+        }
+
+        .viz-hud-bottom {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            pointer-events: none;
+            flex-wrap: wrap;
         }
 
         .viz-hint {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            pointer-events: none;
+            font-size: 0.68rem;
+            color: rgba(148, 163, 184, 0.68);
+            letter-spacing: 0.03em;
         }
 
-        .controls {
-            display: flex;
-            gap: 1rem;
-            justify-content: space-between;
+        .timeline-pill {
+            display: inline-flex;
             align-items: center;
-            flex-wrap: wrap;
-            margin-top: 1.5rem;
-            padding: 1rem;
-            background: rgba(30, 41, 70, 0.5);
-            border-radius: 8px;
+            gap: 0.55rem;
+            background: rgba(6, 9, 17, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 999px;
+            padding: 0.28rem 0.75rem 0.28rem 0.4rem;
+            pointer-events: auto;
+            transition: opacity 0.2s ease;
         }
 
-        .controls button {
-            background: rgba(156, 220, 254, 0.1);
-            border: 1px solid var(--accent-cyan);
-            color: var(--accent-cyan);
-            padding: 0.6rem 1.2rem;
-            border-radius: 6px;
+        .timeline-pill[hidden] { display: none; }
+
+        .timeline-play {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(125, 211, 252, 0.4);
+            background: rgba(125, 211, 252, 0.14);
+            color: #e0f2fe;
+            font-size: 0.65rem;
             cursor: pointer;
-            font-family: inherit;
-            font-size: 0.9rem;
-            transition: all 0.2s ease;
+            display: grid;
+            place-items: center;
+            transition: background 0.15s ease;
         }
 
-        .controls button:hover {
-            background: rgba(156, 220, 254, 0.2);
-            box-shadow: 0 0 10px rgba(156, 220, 254, 0.3);
+        .timeline-play:hover { background: rgba(125, 211, 252, 0.28); }
+
+        .timeline-pill input[type="range"] {
+            width: 110px;
+            accent-color: #7dd3fc;
+            cursor: pointer;
         }
 
-        .level-select {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-
-        .level-select label {
+        .timeline-label {
+            font-size: 0.68rem;
             color: var(--text-secondary);
-        }
-
-        .level-select button {
-            width: 35px;
-            height: 35px;
-            padding: 0;
-        }
-
-        .level-select button.active {
-            background: var(--accent-cyan);
-            color: var(--bg-dark);
+            min-width: 3.1em;
+            text-align: right;
         }
 
         .win-message {
@@ -246,27 +496,42 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(10, 14, 39, 0.95);
-            border: 2px solid var(--accent-green);
-            padding: 2rem 3rem;
-            border-radius: 12px;
+            background: rgba(9, 13, 24, 0.92);
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            backdrop-filter: blur(18px);
+            padding: 1.9rem 2.6rem;
+            border-radius: 16px;
             text-align: center;
             z-index: 200;
             display: none;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(52, 211, 153, 0.16);
         }
 
         .win-message h2 {
-            color: var(--accent-green);
-            margin-bottom: 1rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--accent-emerald);
+            font-size: 1.5rem;
+            margin-bottom: 0.45rem;
         }
+
+        .win-message p { color: var(--text-secondary); font-size: 0.88rem; }
+        .win-message p strong { color: var(--text-primary); }
 
         .win-message.show {
             display: block;
-            animation: pop 0.3s ease-out;
+            animation: pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .win-actions {
+            margin-top: 1.3rem;
+            display: flex;
+            gap: 0.7rem;
+            justify-content: center;
+            flex-wrap: wrap;
         }
 
         @keyframes pop {
-            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            0% { transform: translate(-50%, -50%) scale(0.88); opacity: 0; }
             100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
         }
 
@@ -275,18 +540,18 @@
             align-items: center;
             justify-content: center;
             height: 100%;
+            min-height: 580px;
             color: var(--text-secondary);
             text-align: center;
             padding: 2rem;
+            font-size: 0.9rem;
         }
 
         footer {
-            background: rgba(10, 14, 39, 0.95);
-            border-top: 1px solid var(--border-color);
-            padding: 2rem;
+            background: rgba(6, 9, 17, 0.8);
+            border-top: 1px solid var(--border-subtle);
+            padding: 1.2rem 2rem;
             text-align: center;
-            box-shadow: 0 -4px 30px rgba(0, 217, 255, 0.05);
-            backdrop-filter: blur(10px);
             margin-top: auto;
         }
 
@@ -298,22 +563,17 @@
         }
 
         footer a {
-            font-size: 0.9rem;
+            font-size: 0.82rem;
             color: var(--text-secondary);
             text-decoration: none;
         }
 
-        footer a:hover {
-            color: var(--accent-cyan);
-        }
+        footer a:hover { color: var(--accent-cyan); }
 
-        @media (max-width: 900px) {
-            .game-area {
-                grid-template-columns: 1fr;
-            }
-            .viz-panel {
-                min-height: 400px;
-            }
+        @media (max-width: 980px) {
+            .container { padding: 1rem; }
+            .game-area { grid-template-columns: 1fr; }
+            .viz-panel, #vizCanvas, .webgpu-error { min-height: 460px; }
         }
     </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7dc12387e402485a95b9d4806838764c"}'></script><!-- End Cloudflare Web Analytics -->
@@ -329,46 +589,92 @@
 
     <div class="container">
         <div class="header">
-            <h1>Coloroid</h1>
+            <div class="title-block">
+                <h1>Coloroid</h1>
+                <p>Flood-fill from the top-left corner; each move rises into a living 3D WebGPU sculpture.</p>
+            </div>
             <div class="status">
-                <div>Level: <span id="levelDisplay">4</span></div>
-                <div>Moves: <span id="moveDisplay">0</span> / <span id="parDisplay">8</span></div>
+                <div class="stat-pill">Grid <strong class="accent" id="levelDisplay">5×5</strong></div>
+                <div class="stat-pill">Moves <strong id="moveDisplay">0</strong> / <span id="parDisplay">10</span></div>
+                <div class="stat-pill">Captured <strong class="progress-accent" id="capturedDisplay">0%</strong></div>
             </div>
         </div>
 
         <div class="game-area">
             <div class="game-panel">
-                <canvas id="gameCanvas" width="320" height="320"></canvas>
-                <div class="color-palette" id="colorPalette"></div>
-            </div>
-            <div class="viz-panel">
-                <canvas id="vizCanvas"></canvas>
-                <div class="viz-hint">Drag to orbit | Scroll to zoom</div>
-            </div>
-        </div>
+                <div class="board-wrap">
+                    <canvas id="gameCanvas" aria-label="Coloroid 2D board"></canvas>
+                </div>
 
-        <div class="controls">
-            <div>
-                <button id="newGameBtn">New Game</button>
-                <button id="resetBtn">Reset</button>
+                <div>
+                    <div class="palette-label">
+                        <span>Pick Color</span>
+                        <span id="previewHint">Hover to preview in 3D</span>
+                    </div>
+                </div>
+                <div class="color-palette" id="colorPalette"></div>
+
+                <div class="panel-controls">
+                    <div class="action-row">
+                        <button class="btn btn-primary" id="newGameBtn">New Puzzle</button>
+                        <button class="btn" id="resetBtn">Retry Board</button>
+                    </div>
+                    <div class="level-select">
+                        <label>Size</label>
+                        <div class="level-buttons">
+                            <button class="btn" data-level="4">4</button>
+                            <button class="btn" data-level="5">5</button>
+                            <button class="btn" data-level="6">6</button>
+                            <button class="btn" data-level="7">7</button>
+                            <button class="btn" data-level="8">8</button>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="level-select">
-                <label>Level:</label>
-                <button data-level="4">4</button>
-                <button data-level="5">5</button>
-                <button data-level="6">6</button>
-                <button data-level="7">7</button>
-                <button data-level="8">8</button>
+
+            <div class="viz-panel">
+                <canvas id="vizCanvas" aria-label="Coloroid 3D sculpture"></canvas>
+                <div class="viz-hud-top">
+                    <div class="viz-badge">
+                        <span class="dot" id="activeColorDot"></span>
+                        <span id="layerBadge">LAYER 1 · 1/25</span>
+                    </div>
+                    <div class="viz-toolbar">
+                        <div class="pill-group" role="group" aria-label="Material finish">
+                            <button class="hud-btn" data-material="ceramic">Ceramic</button>
+                            <button class="hud-btn active" data-material="prism">Prism</button>
+                            <button class="hud-btn" data-material="anodized">Anodized</button>
+                        </div>
+                        <div class="pill-group" role="group" aria-label="Voxel form">
+                            <button class="hud-btn active" data-shape="blocks">Blocks</button>
+                            <button class="hud-btn" data-shape="orbs">Orbs</button>
+                        </div>
+                        <button class="hud-btn standalone active" id="twistBtn" aria-pressed="true">Twist</button>
+                        <button class="hud-btn standalone" id="explodeBtn" aria-pressed="false">Explode</button>
+                        <button class="hud-btn standalone" id="strataBtn" aria-pressed="false">Strata</button>
+                        <button class="hud-btn standalone active" id="spinBtn" aria-pressed="true">Spin</button>
+                        <button class="hud-btn standalone" id="resetViewBtn">Reset</button>
+                    </div>
+                </div>
+                <div class="viz-hud-bottom">
+                    <div class="viz-hint">Drag to orbit · Scroll to zoom · Hover a color to preview next layer</div>
+                    <div class="timeline-pill" id="timelinePill" hidden>
+                        <button class="timeline-play" id="replayBtn" title="Replay sculpture growth" aria-label="Replay sculpture growth">▶</button>
+                        <input type="range" id="timelineRange" min="1" max="1" value="1" aria-label="Scrub sculpture layers">
+                        <span class="timeline-label" id="timelineLabel">1/1</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="win-message" id="winMessage">
-        <h2>You Won!</h2>
-        <p>Completed in <span id="winMoves">0</span> moves</p>
-        <div style="margin-top: 1rem; display: flex; gap: 1rem; justify-content: center;">
-            <button id="keepViewingBtn">Keep Viewing</button>
-            <button id="nextLevelBtn">Next Level</button>
+    <div class="win-message" id="winMessage" role="dialog" aria-labelledby="winTitle">
+        <h2 id="winTitle">Sculpture Complete</h2>
+        <p>Solved in <strong id="winMoves">0</strong> moves <span id="winParNote"></span></p>
+        <div class="win-actions">
+            <button class="btn" id="replayWinBtn">Replay Growth</button>
+            <button class="btn" id="keepViewingBtn">Admire 3D</button>
+            <button class="btn btn-primary" id="nextLevelBtn">Next Size</button>
         </div>
     </div>
 
@@ -381,47 +687,48 @@
 
     <script>
     // ===========================================
-    // COLOROID GAME LOGIC
+    // CURATED PALETTE & GAME LOGIC
     // ===========================================
 
     const COLORS = [
-        { name: 'blue',   hex: '#00D4FF', rgb: [0, 212, 255] },
-        { name: 'green',  hex: '#00FF88', rgb: [0, 255, 136] },
-        { name: 'yellow', hex: '#FFEE00', rgb: [255, 238, 0] },
-        { name: 'pink',   hex: '#FF3366', rgb: [255, 51, 102] },
-        { name: 'purple', hex: '#AA55FF', rgb: [170, 85, 255] },
-        { name: 'orange', hex: '#FF8800', rgb: [255, 136, 0] }
+        { name: 'Azure',     hex: '#38BDF8', rgb: [56, 189, 248] },
+        { name: 'Jade',      hex: '#34D399', rgb: [52, 211, 153] },
+        { name: 'Amber',     hex: '#FBBF24', rgb: [251, 191, 36] },
+        { name: 'Coral',     hex: '#FB7185', rgb: [251, 113, 133] },
+        { name: 'Iris',      hex: '#A78BFA', rgb: [167, 139, 250] },
+        { name: 'Tangerine', hex: '#FB923C', rgb: [251, 146, 60] }
     ];
 
     class ColoroidGame {
         constructor(level = 4) {
             this.level = level;
+            this.initialColors = [];
             this.history = [];
+            this.newBoard();
+        }
+
+        newBoard() {
+            const totalCells = this.level * this.level;
+            this.initialColors = [];
+            for (let i = 0; i < totalCells; i++) {
+                this.initialColors.push(Math.floor(Math.random() * COLORS.length));
+            }
             this.reset();
         }
 
         reset() {
-            this.board = [];
+            this.board = this.initialColors.map(colorIndex => ({
+                colorIndex,
+                captured: false,
+                capturedStep: -1
+            }));
             this.moves = 0;
             this.history = [];
 
-            // Initialize board with random colors
-            const totalCells = this.level * this.level;
-            for (let i = 0; i < totalCells; i++) {
-                this.board.push({
-                    colorIndex: Math.floor(Math.random() * COLORS.length),
-                    captured: false
-                });
-            }
-
-            // Capture top-left cell
             this.board[0].captured = true;
-
-            // Initial flood fill from origin
-            this.expandCapture(this.board[0].colorIndex);
-
-            // Record initial state
-            this.recordSnapshot(null);
+            this.board[0].capturedStep = 0;
+            this.expandCapture(this.board, this.board[0].colorIndex, 0);
+            this.recordSnapshot(this.board[0].colorIndex);
         }
 
         recordSnapshot(selectedColorIndex) {
@@ -429,9 +736,10 @@
                 step: this.history.length,
                 board: this.board.map(cell => ({
                     colorIndex: cell.colorIndex,
-                    captured: cell.captured
+                    captured: cell.captured,
+                    capturedStep: cell.capturedStep
                 })),
-                selectedColorIndex: selectedColorIndex,
+                selectedColorIndex,
                 capturedCount: this.board.filter(c => c.captured).length
             });
         }
@@ -440,25 +748,24 @@
             const neighbors = [];
             const row = Math.floor(index / this.level);
             const col = index % this.level;
-
-            if (col > 0) neighbors.push(index - 1);                    // left
-            if (col < this.level - 1) neighbors.push(index + 1);       // right
-            if (row > 0) neighbors.push(index - this.level);           // up
-            if (row < this.level - 1) neighbors.push(index + this.level); // down
-
+            if (col > 0) neighbors.push(index - 1);
+            if (col < this.level - 1) neighbors.push(index + 1);
+            if (row > 0) neighbors.push(index - this.level);
+            if (row < this.level - 1) neighbors.push(index + this.level);
             return neighbors;
         }
 
-        expandCapture(targetColorIndex) {
+        expandCapture(board, targetColorIndex, stepNumber) {
             let changed = true;
             while (changed) {
                 changed = false;
-                for (let i = 0; i < this.board.length; i++) {
-                    if (this.board[i].captured) {
+                for (let i = 0; i < board.length; i++) {
+                    if (board[i].captured) {
                         for (const neighbor of this.getNeighbors(i)) {
-                            if (!this.board[neighbor].captured &&
-                                this.board[neighbor].colorIndex === targetColorIndex) {
-                                this.board[neighbor].captured = true;
+                            if (!board[neighbor].captured &&
+                                board[neighbor].colorIndex === targetColorIndex) {
+                                board[neighbor].captured = true;
+                                board[neighbor].capturedStep = stepNumber;
                                 changed = true;
                             }
                         }
@@ -467,18 +774,40 @@
             }
         }
 
+        getActiveColorIndex() {
+            return this.board[0].colorIndex;
+        }
+
+        // Non-mutating lookahead used for the 3D holographic next-layer ghost preview
+        previewMove(colorIndex) {
+            if (this.isWon() || colorIndex < 0 || colorIndex === this.getActiveColorIndex()) {
+                return null;
+            }
+            const sim = this.board.map(c => ({ ...c }));
+            const beforeCount = sim.filter(c => c.captured).length;
+            const nextStep = this.moves + 1;
+            this.expandCapture(sim, colorIndex, nextStep);
+            const afterCount = sim.filter(c => c.captured).length;
+            return {
+                colorIndex,
+                board: sim,
+                gain: afterCount - beforeCount,
+                nextStep
+            };
+        }
+
         makeMove(colorIndex) {
-            // Change all captured cells to selected color
+            if (colorIndex === this.getActiveColorIndex()) return null;
+
+            const nextStep = this.moves + 1;
             for (const cell of this.board) {
                 if (cell.captured) {
                     cell.colorIndex = colorIndex;
                 }
             }
 
-            // Expand to capture adjacent cells of same color
-            this.expandCapture(colorIndex);
-
-            this.moves++;
+            this.expandCapture(this.board, colorIndex, nextStep);
+            this.moves = nextStep;
             this.recordSnapshot(colorIndex);
 
             return this.isWon();
@@ -488,13 +817,8 @@
             return this.board.every(cell => cell.captured);
         }
 
-        getPar() {
-            return this.level * 2;
-        }
-
-        getHistory() {
-            return this.history;
-        }
+        getPar() { return this.level * 2; }
+        getHistory() { return this.history; }
 
         getCurrentState() {
             return {
@@ -507,110 +831,434 @@
     }
 
     // ===========================================
-    // 2D CANVAS RENDERER
+    // 2D CANVAS RENDERER (RETINA + LIVE HOVER)
     // ===========================================
 
     class GameRenderer {
-        constructor(canvas, game) {
+        constructor(canvas, game, onPickColor, onHoverColor) {
             this.canvas = canvas;
             this.ctx = canvas.getContext('2d');
             this.game = game;
-            this.cellSize = 0;
-            this.padding = 10;
+            this.onPickColor = onPickColor;
+            this.onHoverColor = onHoverColor;
+            this.padding = 12;
+            this.hoverColor = -1;
+
+            this.resize();
+            window.addEventListener('resize', () => this.resize());
+            this.setupPointer();
+        }
+
+        resize() {
+            const rect = this.canvas.getBoundingClientRect();
+            const size = Math.max(1, Math.round(rect.width || 320));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.size = size;
+            this.canvas.width = size * dpr;
+            this.canvas.height = size * dpr;
+            this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            this.render();
+        }
+
+        setHoverColor(colorIndex) {
+            if (this.hoverColor !== colorIndex) {
+                this.hoverColor = colorIndex;
+                this.render();
+            }
+        }
+
+        cellAtPointer(e) {
+            const rect = this.canvas.getBoundingClientRect();
+            const px = e.clientX - rect.left;
+            const py = e.clientY - rect.top;
+            const level = this.game.level;
+            const available = this.size - this.padding * 2;
+            const step = available / level;
+            const col = Math.floor((px - this.padding) / step);
+            const row = Math.floor((py - this.padding) / step);
+            if (col < 0 || col >= level || row < 0 || row >= level) return -1;
+            return row * level + col;
+        }
+
+        setupPointer() {
+            this.canvas.addEventListener('mousemove', (e) => {
+                const idx = this.cellAtPointer(e);
+                const nextColor = idx >= 0 && !this.game.board[idx].captured
+                    ? this.game.board[idx].colorIndex : -1;
+                if (nextColor !== this.hoverColor) {
+                    this.hoverColor = nextColor;
+                    this.onHoverColor(nextColor);
+                    this.render();
+                }
+            });
+            this.canvas.addEventListener('mouseleave', () => {
+                if (this.hoverColor !== -1) {
+                    this.hoverColor = -1;
+                    this.onHoverColor(-1);
+                    this.render();
+                }
+            });
+            this.canvas.addEventListener('click', (e) => {
+                const idx = this.cellAtPointer(e);
+                if (idx >= 0) {
+                    const colorIndex = this.game.board[idx].colorIndex;
+                    if (colorIndex !== this.game.getActiveColorIndex()) {
+                        this.onPickColor(colorIndex);
+                    }
+                }
+            });
         }
 
         render() {
+            const ctx = this.ctx;
             const state = this.game.getCurrentState();
-            const availableSize = Math.min(this.canvas.width, this.canvas.height) - this.padding * 2;
-            this.cellSize = availableSize / state.level;
+            const n = state.level;
+            const available = this.size - this.padding * 2;
+            const step = available / n;
+            const gap = n >= 7 ? 3.5 : 5;
+            const tileSize = step - gap;
+            const radius = Math.max(4, tileSize * 0.18);
 
-            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            ctx.clearRect(0, 0, this.size, this.size);
 
             for (let i = 0; i < state.board.length; i++) {
                 const cell = state.board[i];
-                const row = Math.floor(i / state.level);
-                const col = i % state.level;
-                const x = this.padding + col * this.cellSize;
-                const y = this.padding + row * this.cellSize;
+                const row = Math.floor(i / n);
+                const col = i % n;
+                const x = this.padding + col * step + gap * 0.5;
+                const y = this.padding + row * step + gap * 0.5;
+                const color = COLORS[cell.colorIndex];
+                const isHoverGroup = !cell.captured && cell.colorIndex === this.hoverColor;
 
-                // Fill cell
-                this.ctx.fillStyle = COLORS[cell.colorIndex].hex;
-                this.ctx.fillRect(x, y, this.cellSize - 2, this.cellSize - 2);
+                const grad = ctx.createLinearGradient(x, y, x, y + tileSize);
+                const [r, g, b] = color.rgb;
+                grad.addColorStop(0, `rgb(${Math.min(255, r + 26)}, ${Math.min(255, g + 26)}, ${Math.min(255, b + 26)})`);
+                grad.addColorStop(1, `rgb(${Math.max(0, r - 24)}, ${Math.max(0, g - 24)}, ${Math.max(0, b - 24)})`);
 
-                // Highlight captured cells
-                if (cell.captured) {
-                    this.ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-                    this.ctx.lineWidth = 2;
-                    this.ctx.strokeRect(x + 1, y + 1, this.cellSize - 4, this.cellSize - 4);
+                ctx.save();
+                if (isHoverGroup) {
+                    ctx.shadowColor = color.hex;
+                    ctx.shadowBlur = 12;
                 }
+                ctx.beginPath();
+                ctx.roundRect(x, y, tileSize, tileSize, radius);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.strokeStyle = isHoverGroup
+                    ? 'rgba(255, 255, 255, 0.88)'
+                    : 'rgba(255, 255, 255, 0.18)';
+                ctx.lineWidth = isHoverGroup ? 1.8 : 1;
+                ctx.stroke();
+                ctx.restore();
             }
+
+            // Crisp perimeter contour around captured territory (frontier edges only)
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
+            ctx.shadowBlur = 5;
+
+            for (let i = 0; i < state.board.length; i++) {
+                if (!state.board[i].captured) continue;
+                const row = Math.floor(i / n);
+                const col = i % n;
+                const x = this.padding + col * step + gap * 0.5;
+                const y = this.padding + row * step + gap * 0.5;
+                const pad = radius * 0.55;
+
+                const isCap = (r, c) => r >= 0 && r < n && c >= 0 && c < n && state.board[r * n + c].captured;
+                ctx.beginPath();
+                if (!isCap(row - 1, col)) { ctx.moveTo(x + pad, y - 0.5); ctx.lineTo(x + tileSize - pad, y - 0.5); }
+                if (!isCap(row + 1, col)) { ctx.moveTo(x + pad, y + tileSize + 0.5); ctx.lineTo(x + tileSize - pad, y + tileSize + 0.5); }
+                if (!isCap(row, col - 1)) { ctx.moveTo(x - 0.5, y + pad); ctx.lineTo(x - 0.5, y + tileSize - pad); }
+                if (!isCap(row, col + 1)) { ctx.moveTo(x + tileSize + 0.5, y + pad); ctx.lineTo(x + tileSize + 0.5, y + tileSize - pad); }
+                ctx.stroke();
+            }
+
+            // Origin dot on top-left cell
+            const ox = this.padding + gap * 0.5 + tileSize * 0.5;
+            const oy = this.padding + gap * 0.5 + tileSize * 0.5;
+            ctx.fillStyle = 'rgba(6, 9, 17, 0.55)';
+            ctx.beginPath();
+            ctx.arc(ox, oy, Math.max(3, tileSize * 0.11), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.beginPath();
+            ctx.arc(ox, oy, Math.max(1.8, tileSize * 0.065), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
         }
     }
 
     // ===========================================
-    // WEBGPU 3D RENDERER
+    // WEBGPU 3D SCULPTURE ENGINE
     // ===========================================
+
+    function buildRoundedCubeGeometry(halfSize = 0.478, bevelRadius = 0.088) {
+        const inner = halfSize - bevelRadius;
+        const mid = inner + bevelRadius * 0.55;
+        const sub = inner * 0.48;
+        const stops = [-halfSize, -mid, -inner, -sub, 0, sub, inner, mid, halfSize];
+        const segs = stops.length - 1;
+
+        const faces = [
+            { n: [ 0,  0,  1], u: [ 1,  0,  0], v: [ 0,  1,  0] },
+            { n: [ 0,  0, -1], u: [-1,  0,  0], v: [ 0,  1,  0] },
+            { n: [ 0,  1,  0], u: [ 1,  0,  0], v: [ 0,  0, -1] },
+            { n: [ 0, -1,  0], u: [ 1,  0,  0], v: [ 0,  0,  1] },
+            { n: [ 1,  0,  0], u: [ 0,  0, -1], v: [ 0,  1,  0] },
+            { n: [-1,  0,  0], u: [ 0,  0,  1], v: [ 0,  1,  0] },
+        ];
+
+        const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+        const verts = [];
+        const indices = [];
+        let baseVertex = 0;
+
+        for (const f of faces) {
+            for (let j = 0; j <= segs; j++) {
+                const sv = stops[j];
+                for (let i = 0; i <= segs; i++) {
+                    const su = stops[i];
+                    const px = f.n[0] * halfSize + f.u[0] * su + f.v[0] * sv;
+                    const py = f.n[1] * halfSize + f.u[1] * su + f.v[1] * sv;
+                    const pz = f.n[2] * halfSize + f.u[2] * su + f.v[2] * sv;
+
+                    const cx = clamp(px, -inner, inner);
+                    const cy = clamp(py, -inner, inner);
+                    const cz = clamp(pz, -inner, inner);
+
+                    let dx = px - cx, dy = py - cy, dz = pz - cz;
+                    const len = Math.hypot(dx, dy, dz) || 1;
+                    dx /= len; dy /= len; dz /= len;
+
+                    verts.push(
+                        cx + dx * bevelRadius,
+                        cy + dy * bevelRadius,
+                        cz + dz * bevelRadius,
+                        dx, dy, dz
+                    );
+                }
+            }
+
+            const stride = segs + 1;
+            for (let j = 0; j < segs; j++) {
+                for (let i = 0; i < segs; i++) {
+                    const a = baseVertex + j * stride + i;
+                    const b = a + 1;
+                    const c = a + stride + 1;
+                    const d = a + stride;
+                    indices.push(a, b, c, a, c, d);
+                }
+            }
+            baseVertex += stride * stride;
+        }
+
+        return { vertices: new Float32Array(verts), indices: new Uint16Array(indices) };
+    }
 
     class WebGPURenderer {
         constructor(canvas) {
             this.canvas = canvas;
             this.device = null;
             this.context = null;
-            this.pipeline = null;
+            this.format = null;
             this.initialized = false;
+            this.sampleCount = 4;
 
-            // Camera
-            this.cameraDistance = 20;
-            this.cameraTheta = Math.PI / 4;
-            this.cameraPhi = Math.PI / 3;
+            this.msaaTexture = null;
+            this.depthTexture = null;
+            this.renderWidth = 0;
+            this.renderHeight = 0;
+
+            // Smooth damped orbit camera
+            this.targetTheta = Math.PI * 0.25;
+            this.targetPhi = Math.PI * 0.34;
+            this.targetDistance = 12.5;
+            this.targetCenterY = 0;
+
+            this.currentTheta = this.targetTheta;
+            this.currentPhi = this.targetPhi;
+            this.currentDistance = this.targetDistance;
+            this.currentCenterY = 0;
+
+            // Aesthetic modes (all smoothly animated!)
+            this.materialMode = 'prism';   // 'ceramic' | 'prism' | 'anodized'
+            this.shapeMode = 'blocks';     // 'blocks' | 'orbs'
+            this.currentShapeMorph = 0;
+            this.twisted = true;
+            this.currentTwist = 0.175;
+            this.exploded = false;
+            this.currentSpacing = 0.98;
+            this.strataColors = false;
+            this.autoOrbit = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.accentColor = [56 / 255, 189 / 255, 248 / 255];
+            this.currentAccent = [...this.accentColor];
+            this.winGlow = 0;
+            this.targetWinGlow = 0;
+            this.lastMoveTime = -10;
+
+            // Pointer state
             this.isDragging = false;
-            this.lastMouseX = 0;
-            this.lastMouseY = 0;
+            this.lastPointerX = 0;
+            this.lastPointerY = 0;
+            this.activePointers = new Map();
+            this.lastPinchDist = 0;
 
-            // Layer data
+            // Scene & timeline data
             this.layers = [];
+            this.visibleLayerCount = null; // null => show all
+            this.level = 5;
+            this.layerBirthTimes = [];
+            this.instanceRecords = [];
             this.instanceBuffer = null;
+            this.instanceCapacity = 0;
             this.instanceCount = 0;
 
-            this.setupMouseControls();
+            // Reflection & ghost preview buffers
+            this.reflBuffer = null;
+            this.reflCapacity = 0;
+            this.reflCount = 0;
+            this.ghostRecords = [];
+            this.ghostBuffer = null;
+            this.ghostCapacity = 0;
+            this.ghostCount = 0;
+
+            // Luminous particle system (ambient dust + capture bursts)
+            this.particles = [];
+            this.maxParticles = 240;
+            this.particleBuffer = null;
+            this.seedAmbientParticles();
+
+            this.startTime = performance.now();
+            this.lastFrameTime = this.startTime;
+
+            this.setupControls();
+        }
+
+        seedAmbientParticles() {
+            this.particles = [];
+            for (let i = 0; i < 42; i++) {
+                this.particles.push(this.makeAmbientParticle(Math.random()));
+            }
+        }
+
+        makeAmbientParticle(initialPhase = 0) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 2.5 + Math.random() * 6.0;
+            return {
+                ambient: true,
+                x: Math.cos(angle) * radius,
+                y: -0.2 + initialPhase * 9.0,
+                z: Math.sin(angle) * radius,
+                vx: (Math.random() - 0.5) * 0.14,
+                vy: 0.18 + Math.random() * 0.22,
+                vz: (Math.random() - 0.5) * 0.14,
+                age: initialPhase * 8.0,
+                life: 7.0 + Math.random() * 5.0,
+                r: 0.65, g: 0.82, b: 1.0,
+                size: 0.045 + Math.random() * 0.045
+            };
+        }
+
+        spawnCaptureBurst(cells, layerIdx, colorRgb, burstMultiplier = 1) {
+            const n = this.level;
+            const gridOffset = (n - 1) / 2;
+            const angle = layerIdx * this.currentTwist;
+            const ca = Math.cos(angle), sa = Math.sin(angle);
+            const y = layerIdx * this.currentSpacing;
+            const perCell = Math.max(1, Math.min(4, Math.round((cells.length > 8 ? 2 : 3) * burstMultiplier)));
+
+            for (const cellIdx of cells) {
+                const row = Math.floor(cellIdx / n);
+                const col = cellIdx % n;
+                const lx = col - gridOffset;
+                const lz = row - gridOffset;
+                const wx = lx * ca - lz * sa;
+                const wz = lx * sa + lz * ca;
+
+                for (let k = 0; k < perCell; k++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const spd = 0.35 + Math.random() * 0.85;
+                    this.particles.push({
+                        ambient: false,
+                        x: wx + (Math.random() - 0.5) * 0.5,
+                        y: y + (Math.random() - 0.2) * 0.4,
+                        z: wz + (Math.random() - 0.5) * 0.5,
+                        vx: Math.cos(a) * spd,
+                        vy: 0.9 + Math.random() * 1.4,
+                        vz: Math.sin(a) * spd,
+                        age: 0,
+                        life: 1.1 + Math.random() * 0.9,
+                        r: colorRgb[0] / 255,
+                        g: colorRgb[1] / 255,
+                        b: colorRgb[2] / 255,
+                        size: 0.07 + Math.random() * 0.075
+                    });
+                }
+            }
+            if (this.particles.length > this.maxParticles) {
+                this.particles.splice(42, this.particles.length - this.maxParticles);
+            }
+        }
+
+        spawnWinFountain() {
+            const topLayer = Math.max(0, this.getDisplayedLayerCount() - 1);
+            for (let i = 0; i < 65; i++) {
+                const c = COLORS[i % COLORS.length].rgb;
+                const a = Math.random() * Math.PI * 2;
+                const rad = Math.random() * this.level * 0.48;
+                this.particles.push({
+                    ambient: false,
+                    x: Math.cos(a) * rad,
+                    y: topLayer * this.currentSpacing + Math.random() * 0.5,
+                    z: Math.sin(a) * rad,
+                    vx: Math.cos(a) * (0.6 + Math.random() * 1.2),
+                    vy: 1.4 + Math.random() * 2.2,
+                    vz: Math.sin(a) * (0.6 + Math.random() * 1.2),
+                    age: 0,
+                    life: 1.6 + Math.random() * 1.2,
+                    r: c[0] / 255, g: c[1] / 255, b: c[2] / 255,
+                    size: 0.08 + Math.random() * 0.09
+                });
+            }
         }
 
         async init() {
             if (!navigator.gpu) {
-                this.showError('WebGPU not supported in this browser');
+                this.showError('WebGPU is not supported in this browser.');
                 return false;
             }
 
             try {
                 const adapter = await navigator.gpu.requestAdapter();
                 if (!adapter) {
-                    this.showError('No WebGPU adapter found');
+                    this.showError('No WebGPU adapter found.');
                     return false;
                 }
 
                 this.device = await adapter.requestDevice();
                 this.context = this.canvas.getContext('webgpu');
-
                 if (!this.context) {
-                    this.showError('Could not get WebGPU context');
+                    this.showError('Could not initialize WebGPU canvas context.');
                     return false;
                 }
 
+                this.format = navigator.gpu.getPreferredCanvasFormat();
                 this.resizeCanvas();
-
-                const format = navigator.gpu.getPreferredCanvasFormat();
                 this.context.configure({
                     device: this.device,
-                    format: format,
-                    alphaMode: 'premultiplied'
+                    format: this.format,
+                    alphaMode: 'opaque'
                 });
 
-                await this.createPipeline(format);
-                this.createCubeGeometry();
+                await this.createPipelines();
+                this.createGeometry();
                 this.initialized = true;
 
                 window.addEventListener('resize', () => this.resizeCanvas());
-
                 return true;
             } catch (e) {
                 console.error('WebGPU error:', e);
@@ -623,101 +1271,593 @@
             this.canvas.style.display = 'none';
             const errorDiv = document.createElement('div');
             errorDiv.className = 'webgpu-error';
-            errorDiv.innerHTML = `<div><p>${message}</p><p>Try Chrome 113+ or Edge 113+</p></div>`;
+            errorDiv.innerHTML = `<div><p>${message}</p><p style="margin-top:0.5rem;opacity:0.75">Try a WebGPU-enabled browser such as Chrome, Edge, or Safari.</p></div>`;
             this.canvas.parentElement.appendChild(errorDiv);
         }
 
         resizeCanvas() {
             const rect = this.canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            this.canvas.width = rect.width * dpr;
-            this.canvas.height = rect.height * dpr;
-
-            // Reconfigure context after resize
-            if (this.context && this.device) {
-                this.context.configure({
-                    device: this.device,
-                    format: navigator.gpu.getPreferredCanvasFormat(),
-                    alphaMode: 'premultiplied'
-                });
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const width = Math.max(1, Math.floor((rect.width || 600) * dpr));
+            const height = Math.max(1, Math.floor((rect.height || 580) * dpr));
+            if (this.canvas.width !== width || this.canvas.height !== height) {
+                this.canvas.width = width;
+                this.canvas.height = height;
             }
         }
 
-        setupMouseControls() {
-            this.canvas.addEventListener('mousedown', (e) => {
-                this.isDragging = true;
-                this.lastMouseX = e.clientX;
-                this.lastMouseY = e.clientY;
+        ensureAttachments(width, height) {
+            if (this.renderWidth === width && this.renderHeight === height && this.msaaTexture && this.depthTexture) {
+                return;
+            }
+            if (this.msaaTexture) this.msaaTexture.destroy();
+            if (this.depthTexture) this.depthTexture.destroy();
+
+            this.msaaTexture = this.device.createTexture({
+                size: [width, height],
+                sampleCount: this.sampleCount,
+                format: this.format,
+                usage: GPUTextureUsage.RENDER_ATTACHMENT
+            });
+            this.depthTexture = this.device.createTexture({
+                size: [width, height],
+                sampleCount: this.sampleCount,
+                format: 'depth24plus',
+                usage: GPUTextureUsage.RENDER_ATTACHMENT
+            });
+            this.renderWidth = width;
+            this.renderHeight = height;
+        }
+
+        getDisplayedLayerCount() {
+            if (!this.layers.length) return 0;
+            return this.visibleLayerCount === null
+                ? this.layers.length
+                : Math.max(1, Math.min(this.layers.length, this.visibleLayerCount));
+        }
+
+        computeIdealDistance(layerCount, explodedFlag = this.exploded) {
+            const spacing = explodedFlag ? 1.42 : 0.98;
+            const towerH = Math.max(1, layerCount) * spacing;
+            return Math.max(10.5, Math.min(50, Math.max(this.level * 2.65, towerH * 2.28)));
+        }
+
+        resetView() {
+            this.targetTheta = Math.PI * 0.25;
+            this.targetPhi = Math.PI * 0.34;
+            this.targetDistance = this.computeIdealDistance(this.getDisplayedLayerCount(), this.exploded);
+        }
+
+        setMaterialMode(mode) {
+            this.materialMode = mode;
+            if (mode !== 'prism') {
+                this.uploadInstanceArray(this.instanceRecords, 'main');
+            }
+        }
+
+        setShapeMode(mode) { this.shapeMode = mode; }
+        setTwisted(flag) { this.twisted = flag; }
+
+        setStrataColors(flag) {
+            if (this.strataColors !== flag) {
+                this.strataColors = flag;
+                this.rebuildInstances(true);
+            }
+        }
+
+        setExploded(flag) {
+            if (this.exploded === flag) return;
+            this.exploded = flag;
+            const idealDist = this.computeIdealDistance(this.getDisplayedLayerCount(), flag);
+            this.targetDistance = flag
+                ? Math.max(this.targetDistance, idealDist)
+                : Math.min(this.targetDistance, idealDist);
+        }
+
+        setAutoOrbit(flag) { this.autoOrbit = flag; }
+
+        setAccentFromColorIndex(colorIndex) {
+            const rgb = COLORS[colorIndex].rgb;
+            this.accentColor = [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255];
+        }
+
+        setWon(won) {
+            this.targetWinGlow = won ? 1 : 0;
+            if (won) this.spawnWinFountain();
+        }
+
+        setVisibleLayerCount(count, animateNewest = false) {
+            this.visibleLayerCount = count;
+            if (animateNewest && count !== null && count >= 1 && count <= this.layers.length) {
+                const nowSec = (performance.now() - this.startTime) / 1000;
+                this.layerBirthTimes[count - 1] = nowSec;
+                this.lastMoveTime = nowSec;
+                const snap = this.layers[count - 1];
+                if (snap) {
+                    const colorIdx = snap.selectedColorIndex ?? 0;
+                    this.setAccentFromColorIndex(colorIdx);
+                    const newly = [];
+                    snap.board.forEach((c, idx) => {
+                        if (c.captured && c.capturedStep === count - 1) newly.push(idx);
+                    });
+                    if (newly.length) this.spawnCaptureBurst(newly, count - 1, COLORS[colorIdx].rgb, 0.8);
+                }
+            }
+            this.rebuildInstances(true);
+        }
+
+        setHoverPreview(preview) {
+            if (!preview || this.visibleLayerCount !== null) {
+                this.ghostRecords = [];
+                this.ghostCount = 0;
+                return;
+            }
+            const n = this.level;
+            const gridOffset = (n - 1) / 2;
+            const layerIdx = this.layers.length;
+            const color = COLORS[preview.colorIndex];
+            const records = [];
+
+            for (let i = 0; i < preview.board.length; i++) {
+                const cell = preview.board[i];
+                if (!cell.captured) continue;
+                const row = Math.floor(i / n);
+                const col = i % n;
+                const isNewGain = cell.capturedStep === preview.nextStep ? 1.0 : 0.0;
+                const colRgb = this.strataColors || isNewGain > 0.5
+                    ? color.rgb
+                    : COLORS[this.layers[0].board[i].colorIndex].rgb;
+
+                records.push({
+                    x: col - gridOffset,
+                    layer: layerIdx,
+                    z: row - gridOffset,
+                    birth: -10,
+                    r: colRgb[0] / 255,
+                    g: colRgb[1] / 255,
+                    b: colRgb[2] / 255,
+                    scale: isNewGain > 0.5 ? 1.0 : 0.94,
+                    ao: 1.0,
+                    isTop: 1.0,
+                    isNew: isNewGain,
+                    animDelay: 0
+                });
+            }
+            this.ghostRecords = records;
+            this.ghostCount = records.length;
+            this.uploadInstanceArray(records, 'ghost');
+        }
+
+        setupControls() {
+            this.canvas.addEventListener('pointerdown', (e) => {
+                this.canvas.setPointerCapture(e.pointerId);
+                this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (this.activePointers.size === 1) {
+                    this.isDragging = true;
+                    this.lastPointerX = e.clientX;
+                    this.lastPointerY = e.clientY;
+                } else if (this.activePointers.size === 2) {
+                    this.isDragging = false;
+                    const pts = [...this.activePointers.values()];
+                    this.lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                }
             });
 
-            window.addEventListener('mouseup', () => {
-                this.isDragging = false;
+            this.canvas.addEventListener('pointermove', (e) => {
+                if (!this.activePointers.has(e.pointerId)) return;
+                this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                if (this.activePointers.size === 1 && this.isDragging) {
+                    const dx = e.clientX - this.lastPointerX;
+                    const dy = e.clientY - this.lastPointerY;
+                    this.targetTheta -= dx * 0.0085;
+                    this.targetPhi = Math.max(0.14, Math.min(Math.PI * 0.482, this.targetPhi - dy * 0.0085));
+                    this.lastPointerX = e.clientX;
+                    this.lastPointerY = e.clientY;
+                } else if (this.activePointers.size === 2) {
+                    const pts = [...this.activePointers.values()];
+                    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                    const delta = this.lastPinchDist - dist;
+                    this.targetDistance = Math.max(6, Math.min(55, this.targetDistance + delta * 0.05));
+                    this.lastPinchDist = dist;
+                }
             });
 
-            window.addEventListener('mousemove', (e) => {
-                if (!this.isDragging) return;
-                const dx = e.clientX - this.lastMouseX;
-                const dy = e.clientY - this.lastMouseY;
-                this.cameraTheta -= dx * 0.01;
-                this.cameraPhi = Math.max(0.1, Math.min(Math.PI - 0.1, this.cameraPhi - dy * 0.01));
-                this.lastMouseX = e.clientX;
-                this.lastMouseY = e.clientY;
-            });
+            const endPointer = (e) => {
+                this.activePointers.delete(e.pointerId);
+                if (this.activePointers.size === 0) {
+                    this.isDragging = false;
+                } else if (this.activePointers.size === 1) {
+                    const pt = [...this.activePointers.values()][0];
+                    this.isDragging = true;
+                    this.lastPointerX = pt.x;
+                    this.lastPointerY = pt.y;
+                }
+            };
+            this.canvas.addEventListener('pointerup', endPointer);
+            this.canvas.addEventListener('pointercancel', endPointer);
 
             this.canvas.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                this.cameraDistance = Math.max(5, Math.min(100, this.cameraDistance + e.deltaY * 0.05));
-            });
+                this.targetDistance = Math.max(6, Math.min(55, this.targetDistance + e.deltaY * 0.015));
+            }, { passive: false });
+
+            this.canvas.addEventListener('dblclick', () => this.resetView());
         }
 
-        async createPipeline(format) {
+        async createPipelines() {
             const shaderCode = `
                 struct Uniforms {
                     viewProj: mat4x4<f32>,
-                    cameraPos: vec3<f32>,
+                    cameraRight: vec4<f32>,  // xyz = camRight, w = elapsedSec
+                    cameraUp: vec4<f32>,     // xyz = camUp, w = lastMoveTime
+                    cameraPos: vec4<f32>,    // xyz = eye, w = shapeMorph (0 blocks -> 1 orbs)
+                    sceneParams: vec4<f32>,  // x = materialMode (0 ceramic, 1 prism, 2 anodized), y = layerSpacing, z = gridHalfExtent, w = winGlow
+                    accentInfo: vec4<f32>,   // rgb = active color, w = maxLayerIndex
+                    fxParams: vec4<f32>,     // x = twistPerLayer, y = isReflection (0/1), z = isGhost (0/1), w = floorY
+                };
+
+                @group(0) @binding(0) var<uniform> u: Uniforms;
+
+                fn acesToneMap(x: vec3<f32>) -> vec3<f32> {
+                    let a = 2.51;
+                    let b = 0.03;
+                    let c = 2.43;
+                    let d = 0.59;
+                    let e = 0.14;
+                    return clamp((x * (a * x + b)) / (x * (c * x + d) + e), vec3<f32>(0.0), vec3<f32>(1.0));
                 }
 
-                struct VertexInput {
-                    @location(0) position: vec3<f32>,
-                    @location(1) normal: vec3<f32>,
+                fn toSrgb(lin: vec3<f32>) -> vec3<f32> {
+                    return pow(max(lin, vec3<f32>(0.0)), vec3<f32>(1.0 / 2.2));
                 }
 
-                struct InstanceInput {
-                    @location(2) instancePos: vec3<f32>,
-                    @location(3) instanceColor: vec4<f32>,
+                fn hash12(p: vec2<f32>) -> f32 {
+                    var p3 = fract(vec3<f32>(p.xyx) * 0.1031);
+                    p3 += dot(p3, p3.yzx + 33.33);
+                    return fract((p3.x + p3.y) * p3.z);
                 }
 
-                struct VertexOutput {
-                    @builtin(position) position: vec4<f32>,
-                    @location(0) color: vec4<f32>,
-                    @location(1) normal: vec3<f32>,
+                fn rotateXZ(v: vec2<f32>, angle: f32) -> vec2<f32> {
+                    let c = cos(angle);
+                    let s = sin(angle);
+                    return vec2<f32>(v.x * c - v.y * s, v.x * s + v.y * c);
                 }
 
-                @group(0) @binding(0) var<uniform> uniforms: Uniforms;
+                // ---------- 1. Studio Backdrop ----------
+                struct BackdropOut {
+                    @builtin(position) pos: vec4<f32>,
+                    @location(0) uv: vec2<f32>,
+                };
 
                 @vertex
-                fn vertexMain(vert: VertexInput, inst: InstanceInput) -> VertexOutput {
-                    var out: VertexOutput;
-                    // Scale cubes to 1.02 to slightly overlap and hide seams
-                    let worldPos = vert.position * 1.02 + inst.instancePos;
-                    out.position = uniforms.viewProj * vec4<f32>(worldPos, 1.0);
-                    out.color = inst.instanceColor;
-                    out.normal = vert.normal;
+                fn backdropVert(@builtin(vertex_index) vid: u32) -> BackdropOut {
+                    var pts = array<vec2<f32>, 3>(
+                        vec2<f32>(-1.0, -1.0),
+                        vec2<f32>( 3.0, -1.0),
+                        vec2<f32>(-1.0,  3.0)
+                    );
+                    var out: BackdropOut;
+                    let p = pts[vid];
+                    out.pos = vec4<f32>(p, 0.9999, 1.0);
+                    out.uv = p * 0.5 + 0.5;
                     return out;
                 }
 
                 @fragment
-                fn fragmentMain(in: VertexOutput) -> @location(0) vec4<f32> {
-                    // Flat color - no lighting to ensure same colors blend seamlessly
-                    return vec4<f32>(in.color.rgb, in.color.a);
+                fn backdropFrag(fIn: BackdropOut) -> @location(0) vec4<f32> {
+                    let uv = fIn.uv;
+                    let centered = (uv - vec2<f32>(0.5, 0.47)) * vec2<f32>(1.25, 1.0);
+                    let dist = length(centered);
+
+                    let topCol = vec3<f32>(0.014, 0.020, 0.040);
+                    let midCol = vec3<f32>(0.036, 0.048, 0.088);
+                    let botCol = vec3<f32>(0.010, 0.014, 0.026);
+                    var col = mix(botCol, midCol, smoothstep(0.0, 0.44, uv.y));
+                    col = mix(col, topCol, smoothstep(0.44, 1.0, uv.y));
+
+                    let halo = exp(-dist * dist * 2.6);
+                    let accentLin = pow(u.accentInfo.rgb, vec3<f32>(2.2));
+                    let glowStrength = 0.085 + 0.07 * u.sceneParams.w;
+                    col += accentLin * halo * glowStrength;
+
+                    let vig = smoothstep(1.38, 0.24, dist);
+                    col *= mix(0.58, 1.0, vig);
+                    let dither = (hash12(fIn.pos.xy) - 0.5) / 255.0;
+                    return vec4<f32>(toSrgb(col) + vec3<f32>(dither), 1.0);
+                }
+
+                // ---------- 2. Obsidian Mirror Floor Stage ----------
+                struct FloorIn {
+                    @location(0) position: vec3<f32>,
+                };
+
+                struct FloorOut {
+                    @builtin(position) pos: vec4<f32>,
+                    @location(0) worldPos: vec3<f32>,
+                };
+
+                @vertex
+                fn floorVert(vIn: FloorIn) -> FloorOut {
+                    var out: FloorOut;
+                    let halfExt = u.sceneParams.z;
+                    let scale = max(16.0, halfExt * 7.0);
+                    let wp = vec3<f32>(vIn.position.x * scale, u.fxParams.w, vIn.position.z * scale);
+                    out.pos = u.viewProj * vec4<f32>(wp, 1.0);
+                    out.worldPos = wp;
+                    return out;
+                }
+
+                @fragment
+                fn floorFrag(fIn: FloorOut) -> @location(0) vec4<f32> {
+                    let xz = fIn.worldPos.xz;
+                    let halfExt = u.sceneParams.z;
+                    let now = u.cameraRight.w;
+                    let r = length(xz);
+                    let fade = exp(-r * r / (halfExt * halfExt * 12.5));
+
+                    let gridCoord = xz + vec2<f32>(halfExt);
+                    let grid = abs(fract(gridCoord - 0.5) - 0.5) / max(fwidth(gridCoord), vec2<f32>(0.001));
+                    let line = 1.0 - min(min(grid.x, grid.y), 1.0);
+
+                    let boxD = max(abs(xz.x) - halfExt, abs(xz.y) - halfExt);
+                    let insideFootprint = smoothstep(0.06, -0.06, boxD);
+                    let borderLine = exp(-abs(boxD) * 28.0);
+
+                    // Expanding luminous shockwave ripple on each move
+                    let ringAge = max(0.0, now - u.cameraUp.w);
+                    let ringRadius = halfExt * 0.45 + ringAge * 6.2;
+                    let ripple = exp(-abs(r - ringRadius) * 4.2) * exp(-ringAge * 2.15) * step(ringAge, 3.0);
+
+                    let accentLin = pow(u.accentInfo.rgb, vec3<f32>(2.2));
+                    let baseStage = vec3<f32>(0.022, 0.030, 0.055);
+                    var col = baseStage;
+                    col += vec3<f32>(0.18, 0.25, 0.38) * line * (0.14 + 0.14 * insideFootprint);
+                    col += accentLin * borderLine * (0.48 + 0.35 * u.sceneParams.w);
+                    col += accentLin * ripple * 0.78;
+                    col += accentLin * insideFootprint * (0.04 + 0.04 * u.sceneParams.w);
+
+                    // Keep obsidian glaze semi-transparent so the mirror reflection shines through cleanly
+                    let alpha = clamp(fade * (0.34 + 0.14 * insideFootprint + 0.45 * borderLine + 0.22 * line + 0.45 * ripple), 0.0, 0.88);
+                    return vec4<f32>(toSrgb(acesToneMap(col)), alpha);
+                }
+
+                // ---------- 3. Sculpted Voxels (Main + Reflection + Ghost Preview) ----------
+                struct VoxelVertIn {
+                    @location(0) position: vec3<f32>,
+                    @location(1) normal: vec3<f32>,
+                };
+
+                struct VoxelInstIn {
+                    @location(2) instPos: vec4<f32>,   // x, layerIndex, z, birthTime
+                    @location(3) instColor: vec4<f32>, // r, g, b, scale
+                    @location(4) instMeta: vec4<f32>,  // ao, isTopLayer, isNewCell, animDelay
+                };
+
+                struct VoxelOut {
+                    @builtin(position) pos: vec4<f32>,
+                    @location(0) worldPos: vec3<f32>,
+                    @location(1) normal: vec3<f32>,
+                    @location(2) color: vec3<f32>,
+                    @location(3) shadeInfo: vec4<f32>, // ao, pulse/gain, heightFrac, appear
+                };
+
+                @vertex
+                fn voxelVert(v: VoxelVertIn, inst: VoxelInstIn) -> VoxelOut {
+                    var out: VoxelOut;
+                    let now = u.cameraRight.w;
+                    let shapeMorph = u.cameraPos.w;
+                    let spacing = u.sceneParams.y;
+                    let twistPerLayer = u.fxParams.x;
+                    let isRefl = u.fxParams.y > 0.5;
+                    let isGhost = u.fxParams.z > 0.5;
+                    let floorY = u.fxParams.w;
+
+                    // Morph smoothly between rounded beveled cubes and spherical jewel orbs
+                    let orbPos = normalize(v.position) * 0.468;
+                    let orbNorm = normalize(v.position);
+                    let localPos = mix(v.position, orbPos, shapeMorph);
+                    let localNorm = normalize(mix(v.normal, orbNorm, shapeMorph));
+
+                    // Spiral architectural twist around Y axis per layer
+                    let twistAngle = inst.instPos.y * twistPerLayer;
+                    let rotLocalXZ = rotateXZ(localPos.xz, twistAngle);
+                    let rotNormXZ = rotateXZ(localNorm.xz, twistAngle);
+                    let rotCenterXZ = rotateXZ(inst.instPos.xz, twistAngle);
+
+                    var ease = 1.0;
+                    var popScale = inst.instColor.w;
+                    var riseOffset = 0.0;
+                    var pulseOrGain = inst.instMeta.z;
+
+                    if (isGhost) {
+                        riseOffset = 0.08 * sin(now * 4.2 + inst.instPos.x + inst.instPos.z);
+                        popScale *= 0.96 + 0.03 * sin(now * 4.5);
+                    } else {
+                        let rawT = (now - inst.instPos.w - inst.instMeta.w) / 0.44;
+                        let t = clamp(rawT, 0.0, 1.0);
+                        let inv = 1.0 - t;
+                        ease = 1.0 - inv * inv * inv;
+                        popScale *= mix(0.22, 1.0, ease);
+                        riseOffset = (1.0 - ease) * -0.58;
+                        let ageSinceLand = max(0.0, now - inst.instPos.w - inst.instMeta.w);
+                        pulseOrGain = inst.instMeta.z * exp(-ageSinceLand * 2.6) * ease;
+                    }
+
+                    let winWave = u.sceneParams.w * 0.045 * sin(now * 3.0 - (inst.instPos.x + inst.instPos.z) * 0.7 - inst.instPos.y * 0.5);
+                    let baseY = inst.instPos.y * spacing + riseOffset + winWave;
+
+                    var worldPos = vec3<f32>(
+                        rotCenterXZ.x + rotLocalXZ.x * popScale,
+                        baseY + localPos.y * popScale,
+                        rotCenterXZ.y + rotLocalXZ.y * popScale
+                    );
+                    var worldNorm = vec3<f32>(rotNormXZ.x, localNorm.y, rotNormXZ.y);
+
+                    if (isRefl) {
+                        worldPos.y = 2.0 * floorY - worldPos.y;
+                        worldNorm.y = -worldNorm.y;
+                    }
+
+                    let heightFrac = clamp(inst.instPos.y / max(1.0, u.accentInfo.w), 0.0, 1.0);
+
+                    out.pos = u.viewProj * vec4<f32>(worldPos, 1.0);
+                    out.worldPos = worldPos;
+                    out.normal = worldNorm;
+                    out.color = inst.instColor.rgb;
+                    out.shadeInfo = vec4<f32>(inst.instMeta.x, pulseOrGain, heightFrac, ease);
+                    return out;
+                }
+
+                @fragment
+                fn voxelFrag(fIn: VoxelOut) -> @location(0) vec4<f32> {
+                    let N = normalize(fIn.normal);
+                    let V = normalize(u.cameraPos.xyz - fIn.worldPos);
+                    let now = u.cameraRight.w;
+                    let ao = fIn.shadeInfo.x;
+                    let pulseOrGain = fIn.shadeInfo.y;
+                    let heightFrac = fIn.shadeInfo.z;
+                    let appear = fIn.shadeInfo.w;
+                    let matMode = u.sceneParams.x;
+                    let isRefl = u.fxParams.y > 0.5;
+                    let isGhost = u.fxParams.z > 0.5;
+                    let floorY = u.fxParams.w;
+
+                    let albedo = pow(fIn.color, vec3<f32>(2.2));
+                    let ndv = max(dot(N, V), 0.0);
+
+                    // Holographic next-layer hover preview
+                    if (isGhost) {
+                        let rim = pow(1.0 - ndv, 1.85);
+                        let scan = 0.8 + 0.2 * sin(now * 6.0 + fIn.worldPos.y * 12.0 + fIn.worldPos.x * 2.5);
+                        let boost = mix(0.55, 1.25, pulseOrGain);
+                        let ghostCol = mix(albedo * 1.45, vec3<f32>(0.95, 0.98, 1.0), rim * 0.55) * boost * scan;
+                        let alpha = clamp((0.10 + 0.16 * pulseOrGain + rim * (0.42 + 0.36 * pulseOrGain)) * scan, 0.0, 0.82);
+                        return vec4<f32>(toSrgb(acesToneMap(ghostCol)), alpha);
+                    }
+
+                    // 3-point studio lighting
+                    let keyDir = normalize(vec3<f32>(0.55, 0.85, 0.45));
+                    let fillDir = normalize(vec3<f32>(-0.7, 0.35, -0.55));
+                    let keyCol = vec3<f32>(1.24, 1.19, 1.12);
+                    let fillCol = vec3<f32>(0.36, 0.46, 0.65);
+
+                    let ndlKey = max(dot(N, keyDir), 0.0);
+                    let ndlFill = max(dot(N, fillDir), 0.0);
+                    let hemi = mix(vec3<f32>(0.09, 0.11, 0.15), vec3<f32>(0.33, 0.39, 0.50), N.y * 0.5 + 0.5);
+
+                    let H1 = normalize(keyDir + V);
+                    let H2 = normalize(fillDir + V);
+                    let heightLift = mix(0.84, 1.09, heightFrac);
+                    let diffuse = albedo * (hemi + keyCol * ndlKey + fillCol * ndlFill) * ao * heightLift;
+
+                    var lit: vec3<f32>;
+                    var alpha: f32 = 1.0;
+
+                    if (matMode > 1.5) {
+                        // Anodized metallic jewel with procedural overhead studio softboxes
+                        let R = reflect(-V, N);
+                        let softboxTop = smoothstep(0.68, 0.96, R.y) * smoothstep(0.6, 0.0, abs(R.x));
+                        let softboxKey = smoothstep(0.62, 0.95, dot(R, keyDir));
+                        let softboxFill = smoothstep(0.55, 0.92, dot(R, fillDir));
+                        let horizonBand = exp(-abs(R.y - 0.12) * 8.0) * 0.25;
+                        let envLight =
+                            vec3<f32>(1.15, 1.18, 1.25) * softboxTop * 1.15 +
+                            vec3<f32>(1.25, 1.15, 1.05) * softboxKey * 0.95 +
+                            vec3<f32>(0.55, 0.72, 1.0) * softboxFill * 0.65 +
+                            vec3<f32>(0.45, 0.55, 0.75) * horizonBand;
+                        let fresnel = pow(1.0 - ndv, 3.6);
+                        let specTint = mix(albedo * 1.15, vec3<f32>(1.0), fresnel * 0.65);
+                        lit = diffuse * 0.42 + specTint * envLight * (0.65 + 0.35 * ao) + specTint * fresnel * 0.32;
+                    } else if (matMode > 0.5) {
+                        // Prism iridescent crystal glass
+                        let spec1 = pow(max(dot(N, H1), 0.0), 110.0);
+                        let spec2 = pow(max(dot(N, H2), 0.0), 34.0);
+                        let fresnel = pow(1.0 - ndv, 2.35);
+                        let irid = 0.5 + 0.5 * cos(6.28318 * (vec3<f32>(0.0, 0.33, 0.67) + ndv * 1.1 + heightFrac * 0.35 + now * 0.06));
+                        let rimCol = mix(albedo * 1.45, irid, 0.42);
+                        let innerGlow = albedo * (0.28 + 0.20 * (1.0 - ao));
+                        lit = diffuse * 0.68 + innerGlow + rimCol * fresnel * 1.05 + vec3<f32>(1.0) * (spec1 * 0.8 + spec2 * 0.25);
+                        alpha = clamp((0.36 + fresnel * 0.54 + spec1 * 0.32) * appear, 0.0, 0.95);
+                    } else {
+                        // Satin ceramic mineral
+                        let spec1 = pow(max(dot(N, H1), 0.0), 46.0);
+                        let spec2 = pow(max(dot(N, H2), 0.0), 28.0);
+                        let fresnel = pow(1.0 - ndv, 3.2);
+                        let rimCol = mix(albedo, vec3<f32>(0.80, 0.90, 1.0), 0.52);
+                        lit = diffuse + rimCol * fresnel * 0.28 * ao + vec3<f32>(1.0, 0.99, 0.96) * (spec1 * 0.34 + spec2 * 0.11);
+                    }
+
+                    lit += (albedo * 0.85 + vec3<f32>(0.35)) * pulseOrGain * 0.78;
+                    lit += albedo * u.sceneParams.w * 0.14 * (0.5 + 0.5 * sin(now * 2.6 + heightFrac * 4.0));
+
+                    if (isRefl) {
+                        let depthBelow = max(0.0, floorY - fIn.worldPos.y);
+                        let radFade = exp(-dot(fIn.worldPos.xz, fIn.worldPos.xz) / (u.sceneParams.z * u.sceneParams.z * 9.5));
+                        let reflFade = exp(-depthBelow * 0.52) * radFade * 0.38;
+                        return vec4<f32>(toSrgb(acesToneMap(lit * 0.85)), clamp(alpha * reflFade * appear, 0.0, 0.45));
+                    }
+
+                    return vec4<f32>(toSrgb(acesToneMap(lit)), alpha);
+                }
+
+                // ---------- 4. Additive Luminous Particles ----------
+                struct PartVertIn {
+                    @location(0) corner: vec2<f32>,
+                };
+
+                struct PartInstIn {
+                    @location(1) posSize: vec4<f32>,
+                    @location(2) colorAlpha: vec4<f32>,
+                };
+
+                struct PartOut {
+                    @builtin(position) pos: vec4<f32>,
+                    @location(0) uv: vec2<f32>,
+                    @location(1) colorAlpha: vec4<f32>,
+                };
+
+                @vertex
+                fn particleVert(v: PartVertIn, inst: PartInstIn) -> PartOut {
+                    var out: PartOut;
+                    let wp = inst.posSize.xyz
+                        + (u.cameraRight.xyz * v.corner.x + u.cameraUp.xyz * v.corner.y) * inst.posSize.w;
+                    out.pos = u.viewProj * vec4<f32>(wp, 1.0);
+                    out.uv = v.corner;
+                    out.colorAlpha = inst.colorAlpha;
+                    return out;
+                }
+
+                @fragment
+                fn particleFrag(fIn: PartOut) -> @location(0) vec4<f32> {
+                    let d2 = dot(fIn.uv, fIn.uv);
+                    let core = exp(-d2 * 6.5);
+                    let halo = exp(-d2 * 2.0) * 0.45;
+                    let a = (core + halo) * fIn.colorAlpha.a;
+                    let col = mix(fIn.colorAlpha.rgb, vec3<f32>(1.0), core * 0.6);
+                    return vec4<f32>(col, clamp(a, 0.0, 1.0));
                 }
             `;
 
             const shaderModule = this.device.createShaderModule({ code: shaderCode });
+            const info = await shaderModule.getCompilationInfo();
+            for (const msg of info.messages) {
+                if (msg.type === 'error') {
+                    throw new Error(`WGSL ${msg.type} line ${msg.lineNum}: ${msg.message}`);
+                }
+            }
 
-            // Uniform buffer for camera matrices
-            this.uniformBuffer = this.device.createBuffer({
-                size: 80, // mat4x4 (64) + vec3 padded (16)
+            const uniformByteSize = 160; // 40 floats (mat4 + 6*vec4)
+            this.mainUniformBuffer = this.device.createBuffer({
+                size: uniformByteSize,
+                usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+            });
+            this.reflUniformBuffer = this.device.createBuffer({
+                size: uniformByteSize,
+                usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
+            });
+            this.ghostUniformBuffer = this.device.createBuffer({
+                size: uniformByteSize,
                 usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
             });
 
@@ -729,363 +1869,677 @@
                 }]
             });
 
-            this.bindGroup = this.device.createBindGroup({
+            this.mainBindGroup = this.device.createBindGroup({
                 layout: bindGroupLayout,
-                entries: [{
-                    binding: 0,
-                    resource: { buffer: this.uniformBuffer }
-                }]
+                entries: [{ binding: 0, resource: { buffer: this.mainUniformBuffer } }]
+            });
+            this.reflBindGroup = this.device.createBindGroup({
+                layout: bindGroupLayout,
+                entries: [{ binding: 0, resource: { buffer: this.reflUniformBuffer } }]
+            });
+            this.ghostBindGroup = this.device.createBindGroup({
+                layout: bindGroupLayout,
+                entries: [{ binding: 0, resource: { buffer: this.ghostUniformBuffer } }]
             });
 
             const pipelineLayout = this.device.createPipelineLayout({
                 bindGroupLayouts: [bindGroupLayout]
             });
 
-            this.pipeline = this.device.createRenderPipeline({
+            const alphaBlend = {
+                color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+                alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' }
+            };
+
+            const additiveBlend = {
+                color: { srcFactor: 'src-alpha', dstFactor: 'one', operation: 'add' },
+                alpha: { srcFactor: 'zero', dstFactor: 'one', operation: 'add' }
+            };
+
+            // 1. Backdrop
+            this.backdropPipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: { module: shaderModule, entryPoint: 'backdropVert' },
+                fragment: { module: shaderModule, entryPoint: 'backdropFrag', targets: [{ format: this.format }] },
+                primitive: { topology: 'triangle-list', cullMode: 'none' },
+                depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'always' },
+                multisample: { count: this.sampleCount }
+            });
+
+            // 2. Floor pedestal
+            this.floorPipeline = this.device.createRenderPipeline({
                 layout: pipelineLayout,
                 vertex: {
                     module: shaderModule,
-                    entryPoint: 'vertexMain',
+                    entryPoint: 'floorVert',
+                    buffers: [{ arrayStride: 12, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x3' }] }]
+                },
+                fragment: { module: shaderModule, entryPoint: 'floorFrag', targets: [{ format: this.format, blend: alphaBlend }] },
+                primitive: { topology: 'triangle-list', cullMode: 'none' },
+                depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'less' },
+                multisample: { count: this.sampleCount }
+            });
+
+            const voxelBuffers = [
+                {
+                    arrayStride: 24,
+                    attributes: [
+                        { shaderLocation: 0, offset: 0, format: 'float32x3' },
+                        { shaderLocation: 1, offset: 12, format: 'float32x3' }
+                    ]
+                },
+                {
+                    arrayStride: 48,
+                    stepMode: 'instance',
+                    attributes: [
+                        { shaderLocation: 2, offset: 0, format: 'float32x4' },
+                        { shaderLocation: 3, offset: 16, format: 'float32x4' },
+                        { shaderLocation: 4, offset: 32, format: 'float32x4' }
+                    ]
+                }
+            ];
+
+            // 3a. Mirrored floor reflection (flipped winding -> front-face cull, back-to-front sorted)
+            this.reflectionPipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: { module: shaderModule, entryPoint: 'voxelVert', buffers: voxelBuffers },
+                fragment: { module: shaderModule, entryPoint: 'voxelFrag', targets: [{ format: this.format, blend: alphaBlend }] },
+                primitive: { topology: 'triangle-list', cullMode: 'front' },
+                depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'always' },
+                multisample: { count: this.sampleCount }
+            });
+
+            // 3b. Opaque voxel pipeline (Ceramic & Anodized)
+            this.opaqueVoxelPipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: { module: shaderModule, entryPoint: 'voxelVert', buffers: voxelBuffers },
+                fragment: { module: shaderModule, entryPoint: 'voxelFrag', targets: [{ format: this.format }] },
+                primitive: { topology: 'triangle-list', cullMode: 'back' },
+                depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' },
+                multisample: { count: this.sampleCount }
+            });
+
+            // 3c. Translucent voxel pipeline (Prism glass & Ghost preview)
+            this.translucentVoxelPipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: { module: shaderModule, entryPoint: 'voxelVert', buffers: voxelBuffers },
+                fragment: { module: shaderModule, entryPoint: 'voxelFrag', targets: [{ format: this.format, blend: alphaBlend }] },
+                primitive: { topology: 'triangle-list', cullMode: 'back' },
+                depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'less' },
+                multisample: { count: this.sampleCount }
+            });
+
+            // 4. Additive particle billboards
+            this.particlePipeline = this.device.createRenderPipeline({
+                layout: pipelineLayout,
+                vertex: {
+                    module: shaderModule,
+                    entryPoint: 'particleVert',
                     buffers: [
-                        // Vertex buffer - cube vertices
+                        { arrayStride: 8, attributes: [{ shaderLocation: 0, offset: 0, format: 'float32x2' }] },
                         {
-                            arrayStride: 24,  // 6 floats: pos(3) + normal(3)
-                            attributes: [
-                                { shaderLocation: 0, offset: 0, format: 'float32x3' },
-                                { shaderLocation: 1, offset: 12, format: 'float32x3' }
-                            ]
-                        },
-                        // Instance buffer - per cube data
-                        {
-                            arrayStride: 28,  // 7 floats: pos(3) + color(4)
+                            arrayStride: 32,
                             stepMode: 'instance',
                             attributes: [
-                                { shaderLocation: 2, offset: 0, format: 'float32x3' },   // position
-                                { shaderLocation: 3, offset: 12, format: 'float32x4' }  // color
+                                { shaderLocation: 1, offset: 0, format: 'float32x4' },
+                                { shaderLocation: 2, offset: 16, format: 'float32x4' }
                             ]
                         }
                     ]
                 },
                 fragment: {
                     module: shaderModule,
-                    entryPoint: 'fragmentMain',
-                    targets: [{
-                        format: format,
-                        blend: {
-                            color: {
-                                srcFactor: 'src-alpha',
-                                dstFactor: 'one-minus-src-alpha',
-                                operation: 'add'
-                            },
-                            alpha: {
-                                srcFactor: 'one',
-                                dstFactor: 'one-minus-src-alpha',
-                                operation: 'add'
-                            }
-                        }
-                    }]
+                    entryPoint: 'particleFrag',
+                    targets: [{ format: this.format, blend: additiveBlend }]
                 },
-                primitive: {
-                    topology: 'triangle-list',
-                    cullMode: 'back'
-                },
-                depthStencil: {
-                    format: 'depth24plus',
-                    depthWriteEnabled: false,
-                    depthCompare: 'less'
-                }
+                primitive: { topology: 'triangle-list', cullMode: 'none' },
+                depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'less' },
+                multisample: { count: this.sampleCount }
             });
         }
 
-        createCubeGeometry() {
-            // Full cube with normals
-            const vertices = new Float32Array([
-                // Front face
-                -0.5, -0.5,  0.5,  0, 0, 1,
-                 0.5, -0.5,  0.5,  0, 0, 1,
-                 0.5,  0.5,  0.5,  0, 0, 1,
-                -0.5, -0.5,  0.5,  0, 0, 1,
-                 0.5,  0.5,  0.5,  0, 0, 1,
-                -0.5,  0.5,  0.5,  0, 0, 1,
-                // Back face
-                 0.5, -0.5, -0.5,  0, 0, -1,
-                -0.5, -0.5, -0.5,  0, 0, -1,
-                -0.5,  0.5, -0.5,  0, 0, -1,
-                 0.5, -0.5, -0.5,  0, 0, -1,
-                -0.5,  0.5, -0.5,  0, 0, -1,
-                 0.5,  0.5, -0.5,  0, 0, -1,
-                // Top face
-                -0.5,  0.5,  0.5,  0, 1, 0,
-                 0.5,  0.5,  0.5,  0, 1, 0,
-                 0.5,  0.5, -0.5,  0, 1, 0,
-                -0.5,  0.5,  0.5,  0, 1, 0,
-                 0.5,  0.5, -0.5,  0, 1, 0,
-                -0.5,  0.5, -0.5,  0, 1, 0,
-                // Bottom face
-                -0.5, -0.5, -0.5,  0, -1, 0,
-                 0.5, -0.5, -0.5,  0, -1, 0,
-                 0.5, -0.5,  0.5,  0, -1, 0,
-                -0.5, -0.5, -0.5,  0, -1, 0,
-                 0.5, -0.5,  0.5,  0, -1, 0,
-                -0.5, -0.5,  0.5,  0, -1, 0,
-                // Right face
-                 0.5, -0.5,  0.5,  1, 0, 0,
-                 0.5, -0.5, -0.5,  1, 0, 0,
-                 0.5,  0.5, -0.5,  1, 0, 0,
-                 0.5, -0.5,  0.5,  1, 0, 0,
-                 0.5,  0.5, -0.5,  1, 0, 0,
-                 0.5,  0.5,  0.5,  1, 0, 0,
-                // Left face
-                -0.5, -0.5, -0.5,  -1, 0, 0,
-                -0.5, -0.5,  0.5,  -1, 0, 0,
-                -0.5,  0.5,  0.5,  -1, 0, 0,
-                -0.5, -0.5, -0.5,  -1, 0, 0,
-                -0.5,  0.5,  0.5,  -1, 0, 0,
-                -0.5,  0.5, -0.5,  -1, 0, 0,
-            ]);
-
+        createGeometry() {
+            const cube = buildRoundedCubeGeometry(0.478, 0.088);
             this.vertexBuffer = this.device.createBuffer({
-                size: vertices.byteLength,
+                size: cube.vertices.byteLength,
                 usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
             });
-            this.device.queue.writeBuffer(this.vertexBuffer, 0, vertices);
-            this.vertexCount = 36;
+            this.device.queue.writeBuffer(this.vertexBuffer, 0, cube.vertices);
+
+            this.indexBuffer = this.device.createBuffer({
+                size: cube.indices.byteLength,
+                usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST
+            });
+            this.device.queue.writeBuffer(this.indexBuffer, 0, cube.indices);
+            this.indexCount = cube.indices.length;
+
+            const floorVerts = new Float32Array([
+                -1, 0,  1,   1, 0,  1,   1, 0, -1,
+                -1, 0,  1,   1, 0, -1,  -1, 0, -1,
+            ]);
+            this.floorVertexBuffer = this.device.createBuffer({
+                size: floorVerts.byteLength,
+                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+            });
+            this.device.queue.writeBuffer(this.floorVertexBuffer, 0, floorVerts);
+
+            const quadVerts = new Float32Array([
+                -1, -1,   1, -1,   1,  1,
+                -1, -1,   1,  1,  -1,  1,
+            ]);
+            this.particleQuadBuffer = this.device.createBuffer({
+                size: quadVerts.byteLength,
+                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+            });
+            this.device.queue.writeBuffer(this.particleQuadBuffer, 0, quadVerts);
+
+            this.particleBuffer = this.device.createBuffer({
+                size: this.maxParticles * 32,
+                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+            });
         }
 
-        updateLayers(history, level) {
+        updateLayers(history, level, isNewPuzzle = false) {
+            const nowSec = (performance.now() - this.startTime) / 1000;
+            const prevLen = this.layers.length;
             this.layers = history;
             this.level = level;
-            this.rebuildInstanceBuffer();
+            this.visibleLayerCount = null;
+            this.ghostRecords = [];
+            this.ghostCount = 0;
+
+            if (isNewPuzzle || history.length <= 1 || history.length < prevLen) {
+                this.layerBirthTimes = history.map(() => nowSec);
+                this.lastMoveTime = nowSec;
+                this.resetView();
+            } else {
+                while (this.layerBirthTimes.length < history.length) {
+                    this.layerBirthTimes.push(nowSec);
+                }
+                this.lastMoveTime = nowSec;
+
+                const newestLayerIdx = history.length - 1;
+                const newestSnap = history[newestLayerIdx];
+                const newlyCaptured = [];
+                newestSnap.board.forEach((cell, idx) => {
+                    if (cell.captured && cell.capturedStep === newestLayerIdx) newlyCaptured.push(idx);
+                });
+                const colorIdx = newestSnap.selectedColorIndex ?? 0;
+                if (newlyCaptured.length) {
+                    this.spawnCaptureBurst(newlyCaptured, newestLayerIdx, COLORS[colorIdx].rgb, 1.0);
+                }
+
+                const neededDist = this.computeIdealDistance(history.length, this.exploded);
+                if (neededDist > this.targetDistance) {
+                    this.targetDistance = neededDist;
+                }
+            }
+
+            const lastSnap = history[history.length - 1];
+            if (lastSnap && lastSnap.selectedColorIndex !== null) {
+                this.setAccentFromColorIndex(lastSnap.selectedColorIndex);
+            }
+
+            this.rebuildInstances(true);
         }
 
-        rebuildInstanceBuffer() {
+        rebuildInstances(uploadNow = true) {
             if (!this.device || this.layers.length === 0) return;
 
-            const instances = [];
-            const layerSpacing = 1.0;
-            const gridOffset = (this.level - 1) / 2;
+            const n = this.level;
+            const numLayers = this.getDisplayedLayerCount();
+            const gridOffset = (n - 1) / 2;
+            const records = [];
 
-            // Build cube instances
-            for (let layerIndex = 0; layerIndex < this.layers.length; layerIndex++) {
-                const snapshot = this.layers[layerIndex];
-                const y = layerIndex * layerSpacing;
+            const isOccupied = (l, r, c) => {
+                if (l < 0 || l >= numLayers || r < 0 || r >= n || c < 0 || c >= n) return false;
+                return this.layers[l].board[r * n + c].captured;
+            };
+
+            for (let l = 0; l < numLayers; l++) {
+                const snapshot = this.layers[l];
+                const birth = this.layerBirthTimes[l] ?? 0;
 
                 for (let i = 0; i < snapshot.board.length; i++) {
                     const cell = snapshot.board[i];
                     if (!cell.captured) continue;
 
-                    const row = Math.floor(i / this.level);
-                    const col = i % this.level;
+                    const row = Math.floor(i / n);
+                    const col = i % n;
 
-                    // Always use original color from layer 0
-                    const colorIndex = this.layers[0].board[i].colorIndex;
+                    let occ = 0;
+                    if (isOccupied(l, row, col - 1)) occ += 0.08;
+                    if (isOccupied(l, row, col + 1)) occ += 0.08;
+                    if (isOccupied(l, row - 1, col)) occ += 0.08;
+                    if (isOccupied(l, row + 1, col)) occ += 0.08;
+                    if (isOccupied(l + 1, row, col)) occ += 0.22;
+                    if (isOccupied(l - 1, row, col) || l === 0) occ += 0.10;
+                    const ao = Math.max(0.42, 1.0 - occ);
+
+                    const colorIndex = this.strataColors
+                        ? (snapshot.selectedColorIndex ?? this.layers[0].board[i].colorIndex)
+                        : this.layers[0].board[i].colorIndex;
                     const color = COLORS[colorIndex];
+                    const isNew = cell.capturedStep === l ? 1.0 : 0.0;
+                    const animDelay = (row + col) * 0.022;
 
-                    instances.push(
-                        col - gridOffset,           // x
-                        y,                          // y
-                        row - gridOffset,           // z
-                        color.rgb[0] / 255,         // r
-                        color.rgb[1] / 255,         // g
-                        color.rgb[2] / 255,         // b
-                        0.85                        // alpha
-                    );
+                    records.push({
+                        x: col - gridOffset,
+                        layer: l,
+                        z: row - gridOffset,
+                        birth,
+                        r: color.rgb[0] / 255,
+                        g: color.rgb[1] / 255,
+                        b: color.rgb[2] / 255,
+                        scale: 1.0,
+                        ao,
+                        isTop: l === numLayers - 1 ? 1.0 : 0.0,
+                        isNew,
+                        animDelay
+                    });
                 }
             }
 
-            if (instances.length === 0) return;
+            this.instanceRecords = records;
+            this.instanceCount = records.length;
+            if (uploadNow) {
+                this.uploadInstanceArray(records, 'main');
+            }
+        }
 
-            const instanceData = new Float32Array(instances);
-            this.instanceCount = instances.length / 7;
+        uploadInstanceArray(records, kind) {
+            if (!this.device || records.length === 0) return;
 
-            if (this.instanceBuffer) {
-                this.instanceBuffer.destroy();
+            const floatsPerInst = 12;
+            const byteLen = records.length * floatsPerInst * 4;
+
+            const ensureBuf = (bufProp, capProp) => {
+                if (!this[bufProp] || byteLen > this[capProp]) {
+                    if (this[bufProp]) this[bufProp].destroy();
+                    this[capProp] = Math.max(byteLen, 4096);
+                    this[bufProp] = this.device.createBuffer({
+                        size: this[capProp],
+                        usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+                    });
+                }
+                return this[bufProp];
+            };
+
+            const buffer = kind === 'main'
+                ? ensureBuf('instanceBuffer', 'instanceCapacity')
+                : kind === 'refl'
+                    ? ensureBuf('reflBuffer', 'reflCapacity')
+                    : ensureBuf('ghostBuffer', 'ghostCapacity');
+
+            const data = new Float32Array(records.length * floatsPerInst);
+            for (let i = 0; i < records.length; i++) {
+                const r = records[i];
+                const o = i * floatsPerInst;
+                data[o]      = r.x;
+                data[o + 1]  = r.layer;
+                data[o + 2]  = r.z;
+                data[o + 3]  = r.birth;
+                data[o + 4]  = r.r;
+                data[o + 5]  = r.g;
+                data[o + 6]  = r.b;
+                data[o + 7]  = r.scale;
+                data[o + 8]  = r.ao;
+                data[o + 9]  = r.isTop;
+                data[o + 10] = r.isNew;
+                data[o + 11] = r.animDelay;
+            }
+            this.device.queue.writeBuffer(buffer, 0, data);
+        }
+
+        updateParticles(dt) {
+            const count = Math.min(this.particles.length, this.maxParticles);
+            const data = new Float32Array(count * 8);
+            let alive = 0;
+
+            for (let i = this.particles.length - 1; i >= 0; i--) {
+                const p = this.particles[i];
+                p.age += dt;
+                if (p.age >= p.life) {
+                    if (p.ambient) {
+                        this.particles[i] = this.makeAmbientParticle(0);
+                    } else {
+                        this.particles.splice(i, 1);
+                    }
+                    continue;
+                }
+
+                if (p.ambient) {
+                    const swirl = dt * 0.14;
+                    const nx = p.x * Math.cos(swirl) - p.z * Math.sin(swirl);
+                    const nz = p.x * Math.sin(swirl) + p.z * Math.cos(swirl);
+                    p.x = nx;
+                    p.z = nz;
+                    p.y += p.vy * dt;
+                } else {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.z += p.vz * dt;
+                    p.vx *= Math.exp(-dt * 1.4);
+                    p.vz *= Math.exp(-dt * 1.4);
+                    p.vy *= Math.exp(-dt * 0.55);
+                }
+
+                if (alive < this.maxParticles) {
+                    const lifeFrac = p.age / p.life;
+                    const alpha = p.ambient
+                        ? Math.sin(lifeFrac * Math.PI) * 0.28
+                        : Math.sin(Math.min(1, lifeFrac * 5) * Math.PI * 0.5) * Math.pow(1 - lifeFrac, 1.5) * 0.9;
+                    const o = alive * 8;
+                    data[o]     = p.x;
+                    data[o + 1] = p.y;
+                    data[o + 2] = p.z;
+                    data[o + 3] = p.size * (p.ambient ? 1.0 : (0.5 + 0.7 * (1 - lifeFrac)));
+                    data[o + 4] = p.r;
+                    data[o + 5] = p.g;
+                    data[o + 6] = p.b;
+                    data[o + 7] = alpha;
+                    alive++;
+                }
             }
 
-            this.instanceBuffer = this.device.createBuffer({
-                size: instanceData.byteLength,
-                usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST
+            if (alive > 0 && this.particleBuffer) {
+                this.device.queue.writeBuffer(this.particleBuffer, 0, data.subarray(0, alive * 8));
+            }
+            return alive;
+        }
+
+        sortRecordsFromEye(records, eye, mirrored = false) {
+            const spacing = this.currentSpacing;
+            const twist = this.currentTwist;
+            const floorY = -0.52;
+            return records.slice().sort((a, b) => {
+                const ta = a.layer * twist, tb = b.layer * twist;
+                const ax = a.x * Math.cos(ta) - a.z * Math.sin(ta);
+                const az = a.x * Math.sin(ta) + a.z * Math.cos(ta);
+                const ay = mirrored ? 2 * floorY - a.layer * spacing : a.layer * spacing;
+
+                const bx = b.x * Math.cos(tb) - b.z * Math.sin(tb);
+                const bz = b.x * Math.sin(tb) + b.z * Math.cos(tb);
+                const by = mirrored ? 2 * floorY - b.layer * spacing : b.layer * spacing;
+
+                const da = (ax - eye[0]) ** 2 + (ay - eye[1]) ** 2 + (az - eye[2]) ** 2;
+                const db = (bx - eye[0]) ** 2 + (by - eye[1]) ** 2 + (bz - eye[2]) ** 2;
+                return db - da;
             });
-            this.device.queue.writeBuffer(this.instanceBuffer, 0, instanceData);
         }
 
         render() {
-            if (!this.initialized || !this.instanceBuffer || this.instanceCount === 0) {
-                return;
+            if (!this.initialized || this.instanceCount === 0) return;
+
+            const nowMs = performance.now();
+            const dt = Math.min(0.05, (nowMs - this.lastFrameTime) / 1000);
+            this.lastFrameTime = nowMs;
+            const elapsedSec = (nowMs - this.startTime) / 1000;
+
+            if (this.autoOrbit && !this.isDragging) {
+                this.targetTheta += dt * (this.targetWinGlow > 0.5 ? 0.34 : 0.16);
+            }
+
+            const smooth = 1 - Math.exp(-dt * 8.0);
+            const camSmooth = 1 - Math.exp(-dt * 11.5);
+
+            this.currentSpacing += ((this.exploded ? 1.42 : 0.98) - this.currentSpacing) * smooth;
+            this.currentShapeMorph += ((this.shapeMode === 'orbs' ? 1.0 : 0.0) - this.currentShapeMorph) * smooth;
+            this.currentTwist += ((this.twisted ? 0.175 : 0.0) - this.currentTwist) * smooth;
+            this.winGlow += (this.targetWinGlow - this.winGlow) * smooth;
+
+            const numLayers = Math.max(1, this.getDisplayedLayerCount());
+            this.targetCenterY = Math.max(0, (numLayers - 1) * this.currentSpacing * 0.5);
+            this.currentCenterY += (this.targetCenterY - this.currentCenterY) * smooth;
+
+            this.currentTheta += (this.targetTheta - this.currentTheta) * camSmooth;
+            this.currentPhi += (this.targetPhi - this.currentPhi) * camSmooth;
+            this.currentDistance += (this.targetDistance - this.currentDistance) * camSmooth;
+
+            for (let c = 0; c < 3; c++) {
+                this.currentAccent[c] += (this.accentColor[c] - this.currentAccent[c]) * smooth;
+            }
+
+            const currentTexture = this.context.getCurrentTexture();
+            const width = currentTexture.width;
+            const height = currentTexture.height;
+            if (width === 0 || height === 0) return;
+
+            this.ensureAttachments(width, height);
+
+            const aspect = width / height;
+            const eye = this.getCameraPosition();
+            const { viewProj, right, up } = this.getCameraMatrices(aspect, eye);
+
+            // Prepare sorted reflection instances (bottom 6 layers suffice due to vertical falloff)
+            const reflSubset = this.instanceRecords.filter(r => r.layer < 6);
+            this.reflCount = reflSubset.length;
+            if (this.reflCount > 0) {
+                const sortedRefl = this.sortRecordsFromEye(reflSubset, eye, true);
+                this.uploadInstanceArray(sortedRefl, 'refl');
+            }
+
+            if (this.materialMode === 'prism' && this.instanceRecords.length > 0) {
+                const sortedMain = this.sortRecordsFromEye(this.instanceRecords, eye, false);
+                this.uploadInstanceArray(sortedMain, 'main');
+            }
+
+            if (this.ghostCount > 0) {
+                const sortedGhost = this.sortRecordsFromEye(this.ghostRecords, eye, false);
+                this.uploadInstanceArray(sortedGhost, 'ghost');
+            }
+
+            const particleCount = this.updateParticles(dt);
+
+            const matCode = this.materialMode === 'anodized' ? 2.0 : this.materialMode === 'prism' ? 1.0 : 0.0;
+            const buildUniforms = (isRefl, isGhost) => {
+                const buf = new Float32Array(40);
+                buf.set(viewProj, 0);
+                buf[16] = right[0]; buf[17] = right[1]; buf[18] = right[2]; buf[19] = elapsedSec;
+                buf[20] = up[0];    buf[21] = up[1];    buf[22] = up[2];    buf[23] = this.lastMoveTime;
+                buf[24] = eye[0];   buf[25] = eye[1];   buf[26] = eye[2];   buf[27] = this.currentShapeMorph;
+                buf[28] = matCode;  buf[29] = this.currentSpacing; buf[30] = this.level * 0.5; buf[31] = this.winGlow;
+                buf[32] = this.currentAccent[0]; buf[33] = this.currentAccent[1]; buf[34] = this.currentAccent[2]; buf[35] = Math.max(1, numLayers - 1);
+                buf[36] = this.currentTwist; buf[37] = isRefl ? 1.0 : 0.0; buf[38] = isGhost ? 1.0 : 0.0; buf[39] = -0.52;
+                return buf;
+            };
+
+            this.device.queue.writeBuffer(this.mainUniformBuffer, 0, buildUniforms(false, false));
+            this.device.queue.writeBuffer(this.reflUniformBuffer, 0, buildUniforms(true, false));
+            if (this.ghostCount > 0) {
+                this.device.queue.writeBuffer(this.ghostUniformBuffer, 0, buildUniforms(false, true));
             }
 
             try {
-                // Update camera uniforms
-                const aspect = this.canvas.width / this.canvas.height;
-                const viewProj = this.getViewProjMatrix(aspect);
-                const cameraPos = this.getCameraPosition();
-
-                const uniformData = new Float32Array(20);
-                uniformData.set(viewProj, 0);
-                uniformData.set(cameraPos, 16);
-                this.device.queue.writeBuffer(this.uniformBuffer, 0, uniformData);
-
-                // Create depth texture matching current canvas size
-                const depthTexture = this.device.createTexture({
-                    size: [this.canvas.width, this.canvas.height],
-                    format: 'depth24plus',
-                    usage: GPUTextureUsage.RENDER_ATTACHMENT
-                });
-
                 const commandEncoder = this.device.createCommandEncoder();
-
-                const currentTexture = this.context.getCurrentTexture();
-
-                const passEncoder = commandEncoder.beginRenderPass({
+                const pass = commandEncoder.beginRenderPass({
                     colorAttachments: [{
-                        view: currentTexture.createView(),
-                        clearValue: { r: 0.02, g: 0.02, b: 0.04, a: 1.0 },
+                        view: this.msaaTexture.createView(),
+                        resolveTarget: currentTexture.createView(),
+                        clearValue: { r: 0.015, g: 0.02, b: 0.04, a: 1.0 },
                         loadOp: 'clear',
-                        storeOp: 'store'
+                        storeOp: 'discard'
                     }],
                     depthStencilAttachment: {
-                        view: depthTexture.createView(),
+                        view: this.depthTexture.createView(),
                         depthClearValue: 1.0,
                         depthLoadOp: 'clear',
-                        depthStoreOp: 'store'
+                        depthStoreOp: 'discard'
                     }
                 });
 
-                passEncoder.setPipeline(this.pipeline);
-                passEncoder.setBindGroup(0, this.bindGroup);
-                passEncoder.setVertexBuffer(0, this.vertexBuffer);
-                passEncoder.setVertexBuffer(1, this.instanceBuffer);
-                passEncoder.draw(this.vertexCount, this.instanceCount);
-                passEncoder.end();
+                // 1. Studio backdrop
+                pass.setPipeline(this.backdropPipeline);
+                pass.setBindGroup(0, this.mainBindGroup);
+                pass.draw(3);
 
+                // 2. Mirrored reflection beneath obsidian floor
+                if (this.reflCount > 0 && this.reflBuffer) {
+                    pass.setPipeline(this.reflectionPipeline);
+                    pass.setBindGroup(0, this.reflBindGroup);
+                    pass.setVertexBuffer(0, this.vertexBuffer);
+                    pass.setVertexBuffer(1, this.reflBuffer);
+                    pass.setIndexBuffer(this.indexBuffer, 'uint16');
+                    pass.drawIndexed(this.indexCount, this.reflCount);
+                }
+
+                // 3. Semi-transparent obsidian mirror floor + shockwave ripple
+                pass.setPipeline(this.floorPipeline);
+                pass.setBindGroup(0, this.mainBindGroup);
+                pass.setVertexBuffer(0, this.floorVertexBuffer);
+                pass.draw(6);
+
+                // 4. Main sculpted voxel tower
+                pass.setPipeline(this.materialMode === 'prism' ? this.translucentVoxelPipeline : this.opaqueVoxelPipeline);
+                pass.setBindGroup(0, this.mainBindGroup);
+                pass.setVertexBuffer(0, this.vertexBuffer);
+                pass.setVertexBuffer(1, this.instanceBuffer);
+                pass.setIndexBuffer(this.indexBuffer, 'uint16');
+                pass.drawIndexed(this.indexCount, this.instanceCount);
+
+                // 5. Holographic next-layer ghost preview (when hovering a color)
+                if (this.ghostCount > 0 && this.ghostBuffer) {
+                    pass.setPipeline(this.translucentVoxelPipeline);
+                    pass.setBindGroup(0, this.ghostBindGroup);
+                    pass.setVertexBuffer(0, this.vertexBuffer);
+                    pass.setVertexBuffer(1, this.ghostBuffer);
+                    pass.setIndexBuffer(this.indexBuffer, 'uint16');
+                    pass.drawIndexed(this.indexCount, this.ghostCount);
+                }
+
+                // 6. Additive luminous particles (capture sparks + studio motes)
+                if (particleCount > 0) {
+                    pass.setPipeline(this.particlePipeline);
+                    pass.setBindGroup(0, this.mainBindGroup);
+                    pass.setVertexBuffer(0, this.particleQuadBuffer);
+                    pass.setVertexBuffer(1, this.particleBuffer);
+                    pass.draw(6, particleCount);
+                }
+
+                pass.end();
                 this.device.queue.submit([commandEncoder.finish()]);
-                depthTexture.destroy();
-
             } catch (e) {
                 console.error('Render error:', e);
             }
         }
 
         getCameraPosition() {
-            const x = this.cameraDistance * Math.sin(this.cameraPhi) * Math.cos(this.cameraTheta);
-            const y = this.cameraDistance * Math.cos(this.cameraPhi);
-            const z = this.cameraDistance * Math.sin(this.cameraPhi) * Math.sin(this.cameraTheta);
+            const x = this.currentDistance * Math.sin(this.currentPhi) * Math.cos(this.currentTheta);
+            const y = this.currentCenterY + this.currentDistance * Math.cos(this.currentPhi);
+            const z = this.currentDistance * Math.sin(this.currentPhi) * Math.sin(this.currentTheta);
             return [x, y, z];
         }
 
-        getViewProjMatrix(aspect) {
-            const [camX, camY, camZ] = this.getCameraPosition();
+        getCameraMatrices(aspect, eye) {
+            const target = [0, this.currentCenterY, 0];
+            const worldUp = [0, 1, 0];
 
-            // Calculate center based on layers
-            const numLayers = this.layers ? this.layers.length : 1;
-            const centerY = (numLayers - 1) * 1.0 / 2;
-
-            // View matrix (lookAt)
-            const target = [0, centerY, 0];
-            const up = [0, 1, 0];
-
-            const zAxis = normalize([camX - target[0], camY - target[1], camZ - target[2]]);
-            const xAxis = normalize(cross(up, zAxis));
+            const zAxis = normalize([eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]]);
+            const xAxis = normalize(cross(worldUp, zAxis));
             const yAxis = cross(zAxis, xAxis);
 
-            const eye = [camX, camY, camZ];
-
-            // Column-major view matrix
             const viewMatrix = [
-                xAxis[0], xAxis[1], xAxis[2], 0,  // column 0
-                yAxis[0], yAxis[1], yAxis[2], 0,  // column 1
-                zAxis[0], zAxis[1], zAxis[2], 0,  // column 2
-                -dot(xAxis, eye), -dot(yAxis, eye), -dot(zAxis, eye), 1  // column 3
+                xAxis[0], yAxis[0], zAxis[0], 0,
+                xAxis[1], yAxis[1], zAxis[1], 0,
+                xAxis[2], yAxis[2], zAxis[2], 0,
+                -dot(xAxis, eye), -dot(yAxis, eye), -dot(zAxis, eye), 1
             ];
 
-            // Projection matrix (perspective) - column-major
-            const fov = Math.PI / 4;
-            const near = 0.1;
-            const far = 200;
+            const fov = Math.PI / 4.2;
+            const near = 0.2;
+            const far = 180;
             const f = 1 / Math.tan(fov / 2);
 
             const projMatrix = [
-                f / aspect, 0, 0, 0,  // column 0
-                0, f, 0, 0,           // column 1
-                0, 0, (far + near) / (near - far), -1,  // column 2
-                0, 0, (2 * far * near) / (near - far), 0  // column 3
+                f / aspect, 0, 0, 0,
+                0, f, 0, 0,
+                0, 0, far / (near - far), -1,
+                0, 0, (far * near) / (near - far), 0
             ];
 
-            // Multiply projection * view
-            return multiplyMat4(projMatrix, viewMatrix);
+            return {
+                viewProj: multiplyMat4(projMatrix, viewMatrix),
+                right: xAxis,
+                up: yAxis
+            };
         }
     }
 
-    // Matrix math helpers
     function normalize(v) {
-        const len = Math.sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
-        return [v[0]/len, v[1]/len, v[2]/len];
+        const len = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / len, v[1] / len, v[2] / len];
     }
 
     function cross(a, b) {
         return [
-            a[1]*b[2] - a[2]*b[1],
-            a[2]*b[0] - a[0]*b[2],
-            a[0]*b[1] - a[1]*b[0]
+            a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0]
         ];
     }
 
     function dot(a, b) {
-        return a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     }
 
-    // Column-major matrix multiplication: result = a * b
     function multiplyMat4(a, b) {
-        const result = new Array(16).fill(0);
+        const out = new Array(16).fill(0);
         for (let col = 0; col < 4; col++) {
             for (let row = 0; row < 4; row++) {
                 let sum = 0;
                 for (let k = 0; k < 4; k++) {
-                    // a[row, k] * b[k, col]
-                    // In column-major: a[k*4 + row] * b[col*4 + k]
                     sum += a[k * 4 + row] * b[col * 4 + k];
                 }
-                result[col * 4 + row] = sum;
+                out[col * 4 + row] = sum;
             }
         }
-        return result;
+        return out;
     }
 
     // ===========================================
-    // MAIN APPLICATION
+    // APPLICATION CONTROLLER
     // ===========================================
 
     let game, gameRenderer, webgpuRenderer;
-    let currentLevel = 4;
-    let animationId = null;
+    let currentLevel = 5;
+    let replayTimer = null;
 
     async function init() {
-        // Initialize game
         game = new ColoroidGame(currentLevel);
 
-        // Initialize 2D renderer
         const gameCanvas = document.getElementById('gameCanvas');
-        gameRenderer = new GameRenderer(gameCanvas, game);
-        gameRenderer.render();
+        gameRenderer = new GameRenderer(gameCanvas, game, makeMove, handleHoverColor);
 
-        // Initialize WebGPU renderer
         const vizCanvas = document.getElementById('vizCanvas');
         webgpuRenderer = new WebGPURenderer(vizCanvas);
         const webgpuOk = await webgpuRenderer.init();
 
+        setupColorPalette();
+        setupControls();
+        updateUI();
+
         if (webgpuOk) {
-            webgpuRenderer.updateLayers(game.getHistory(), currentLevel);
+            webgpuRenderer.updateLayers(game.getHistory(), currentLevel, true);
             startRenderLoop();
         }
+    }
 
-        // Setup color palette
-        setupColorPalette();
-
-        // Setup controls
-        setupControls();
-
-        // Update UI
-        updateUI();
+    function handleHoverColor(colorIndex) {
+        const hint = document.getElementById('previewHint');
+        if (colorIndex < 0 || game.isWon() || colorIndex === game.getActiveColorIndex()) {
+            webgpuRenderer.setHoverPreview(null);
+            hint.textContent = 'Hover to preview in 3D';
+            hint.classList.remove('gain-hint');
+            return;
+        }
+        const preview = game.previewMove(colorIndex);
+        webgpuRenderer.setHoverPreview(preview);
+        if (preview) {
+            hint.textContent = preview.gain > 0
+                ? `${COLORS[colorIndex].name}: +${preview.gain} cell${preview.gain === 1 ? '' : 's'}`
+                : `${COLORS[colorIndex].name}: +0 cells`;
+            hint.classList.add('gain-hint');
+        }
     }
 
     function setupColorPalette() {
@@ -1096,9 +2550,58 @@
             const btn = document.createElement('button');
             btn.className = 'color-btn';
             btn.style.backgroundColor = color.hex;
+            btn.style.setProperty('--swatch-glow', color.hex);
+            btn.setAttribute('aria-label', `${color.name} (key ${index + 1})`);
+            btn.title = `${color.name} (${index + 1})`;
+            btn.innerHTML = `<span class="key-hint">${index + 1}</span>`;
             btn.onclick = () => makeMove(index);
+            btn.onmouseenter = () => {
+                gameRenderer.setHoverColor(index);
+                handleHoverColor(index);
+            };
+            btn.onmouseleave = () => {
+                gameRenderer.setHoverColor(-1);
+                handleHoverColor(-1);
+            };
             palette.appendChild(btn);
         });
+    }
+
+    function stopReplay() {
+        if (replayTimer) {
+            clearInterval(replayTimer);
+            replayTimer = null;
+        }
+        document.getElementById('replayBtn').textContent = '▶';
+    }
+
+    function startReplay() {
+        const total = game.history.length;
+        if (total < 2) return;
+        stopReplay();
+        hideWinMessage();
+
+        let step = 1;
+        const range = document.getElementById('timelineRange');
+        const label = document.getElementById('timelineLabel');
+        const btn = document.getElementById('replayBtn');
+        btn.textContent = '❚❚';
+
+        const applyStep = (s) => {
+            range.value = s;
+            label.textContent = `${s}/${total}`;
+            webgpuRenderer.setVisibleLayerCount(s === total ? null : s, true);
+        };
+
+        applyStep(step);
+        replayTimer = setInterval(() => {
+            step++;
+            if (step > total) {
+                stopReplay();
+                return;
+            }
+            applyStep(step);
+        }, 420);
     }
 
     function setupControls() {
@@ -1106,18 +2609,84 @@
         document.getElementById('resetBtn').onclick = resetGame;
         document.getElementById('nextLevelBtn').onclick = nextLevel;
         document.getElementById('keepViewingBtn').onclick = hideWinMessage;
+        document.getElementById('replayWinBtn').onclick = startReplay;
 
         document.querySelectorAll('.level-select button').forEach(btn => {
-            btn.onclick = () => setLevel(parseInt(btn.dataset.level));
+            btn.onclick = () => setLevel(parseInt(btn.dataset.level, 10));
+        });
+
+        document.querySelectorAll('[data-material]').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('[data-material]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                webgpuRenderer.setMaterialMode(btn.dataset.material);
+            };
+        });
+
+        document.querySelectorAll('[data-shape]').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('[data-shape]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                webgpuRenderer.setShapeMode(btn.dataset.shape);
+            };
+        });
+
+        const wireToggle = (id, getInitial, onToggle) => {
+            const el = document.getElementById(id);
+            const initVal = getInitial();
+            el.classList.toggle('active', initVal);
+            el.setAttribute('aria-pressed', String(initVal));
+            el.onclick = () => {
+                const next = !el.classList.contains('active');
+                el.classList.toggle('active', next);
+                el.setAttribute('aria-pressed', String(next));
+                onToggle(next);
+            };
+        };
+
+        wireToggle('twistBtn', () => webgpuRenderer.twisted, v => webgpuRenderer.setTwisted(v));
+        wireToggle('explodeBtn', () => webgpuRenderer.exploded, v => webgpuRenderer.setExploded(v));
+        wireToggle('strataBtn', () => webgpuRenderer.strataColors, v => webgpuRenderer.setStrataColors(v));
+        wireToggle('spinBtn', () => webgpuRenderer.autoOrbit, v => webgpuRenderer.setAutoOrbit(v));
+
+        document.getElementById('resetViewBtn').onclick = () => webgpuRenderer.resetView();
+
+        document.getElementById('replayBtn').onclick = () => {
+            if (replayTimer) stopReplay(); else startReplay();
+        };
+
+        document.getElementById('timelineRange').addEventListener('input', (e) => {
+            stopReplay();
+            const val = parseInt(e.target.value, 10);
+            const total = game.history.length;
+            document.getElementById('timelineLabel').textContent = `${val}/${total}`;
+            webgpuRenderer.setVisibleLayerCount(val === total ? null : val, false);
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            const k = e.key;
+            if (k >= '1' && k <= '6') {
+                makeMove(parseInt(k, 10) - 1);
+            } else if (k === 'r' || k === 'R') {
+                resetGame();
+            } else if (k === 'n' || k === 'N') {
+                newGame();
+            }
         });
     }
 
     function makeMove(colorIndex) {
         if (game.isWon()) return;
-
+        stopReplay();
         const won = game.makeMove(colorIndex);
+        if (won === null) return;
+
+        gameRenderer.setHoverColor(-1);
+        handleHoverColor(-1);
         gameRenderer.render();
-        webgpuRenderer.updateLayers(game.getHistory(), currentLevel);
+        webgpuRenderer.updateLayers(game.getHistory(), currentLevel, false);
+        webgpuRenderer.setWon(won);
         updateUI();
 
         if (won) {
@@ -1126,19 +2695,27 @@
     }
 
     function newGame() {
+        stopReplay();
         hideWinMessage();
         game = new ColoroidGame(currentLevel);
         gameRenderer.game = game;
+        gameRenderer.setHoverColor(-1);
+        handleHoverColor(-1);
         gameRenderer.render();
-        webgpuRenderer.updateLayers(game.getHistory(), currentLevel);
+        webgpuRenderer.setWon(false);
+        webgpuRenderer.updateLayers(game.getHistory(), currentLevel, true);
         updateUI();
     }
 
     function resetGame() {
+        stopReplay();
         hideWinMessage();
         game.reset();
+        gameRenderer.setHoverColor(-1);
+        handleHoverColor(-1);
         gameRenderer.render();
-        webgpuRenderer.updateLayers(game.getHistory(), currentLevel);
+        webgpuRenderer.setWon(false);
+        webgpuRenderer.updateLayers(game.getHistory(), currentLevel, true);
         updateUI();
     }
 
@@ -1148,25 +2725,52 @@
     }
 
     function nextLevel() {
-        if (currentLevel < 8) {
-            currentLevel++;
-        }
+        if (currentLevel < 8) currentLevel++;
         newGame();
     }
 
     function updateUI() {
-        document.getElementById('levelDisplay').textContent = currentLevel;
+        const total = currentLevel * currentLevel;
+        const captured = game.board.filter(c => c.captured).length;
+        const pct = Math.round((captured / total) * 100);
+        const activeColorIndex = game.getActiveColorIndex();
+        const activeHex = COLORS[activeColorIndex].hex;
+        const layerCount = game.history.length;
+
+        document.getElementById('levelDisplay').textContent = `${currentLevel}×${currentLevel}`;
         document.getElementById('moveDisplay').textContent = game.moves;
         document.getElementById('parDisplay').textContent = game.getPar();
+        document.getElementById('capturedDisplay').textContent = `${pct}%`;
 
-        // Update level buttons
+        document.getElementById('layerBadge').textContent =
+            `LAYER ${layerCount} · ${captured}/${total}`;
+        const dot = document.getElementById('activeColorDot');
+        dot.style.background = activeHex;
+        dot.style.boxShadow = `0 0 8px ${activeHex}`;
+
+        const timelinePill = document.getElementById('timelinePill');
+        const range = document.getElementById('timelineRange');
+        timelinePill.hidden = layerCount < 2;
+        range.max = layerCount;
+        range.value = layerCount;
+        document.getElementById('timelineLabel').textContent = `${layerCount}/${layerCount}`;
+
+        document.querySelectorAll('.color-btn').forEach((btn, idx) => {
+            const isCurrent = idx === activeColorIndex;
+            btn.classList.toggle('active', isCurrent);
+            btn.disabled = isCurrent;
+        });
+
         document.querySelectorAll('.level-select button').forEach(btn => {
-            btn.classList.toggle('active', parseInt(btn.dataset.level) === currentLevel);
+            btn.classList.toggle('active', parseInt(btn.dataset.level, 10) === currentLevel);
         });
     }
 
     function showWinMessage() {
+        const par = game.getPar();
         document.getElementById('winMoves').textContent = game.moves;
+        document.getElementById('winParNote').textContent =
+            game.moves <= par ? `(par ${par} — nice!)` : `(par ${par})`;
         document.getElementById('winMessage').classList.add('show');
     }
 
@@ -1177,12 +2781,11 @@
     function startRenderLoop() {
         function loop() {
             webgpuRenderer.render();
-            animationId = requestAnimationFrame(loop);
+            requestAnimationFrame(loop);
         }
         loop();
     }
 
-    // Start the app
     init();
     </script>
 </body>
