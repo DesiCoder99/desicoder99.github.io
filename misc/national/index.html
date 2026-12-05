@@ -376,18 +376,36 @@ const TOPCODE = 250001;
 
 const val = (g, v) => { const i = VI.get(v); return i == null ? null : VALS[g][i]; };
 const moe = (g, v) => { const i = VI.get(v); return i == null ? null : MOES[g][i]; };
-const usd = n => n == null ? null : '$' + Math.round(n).toLocaleString('en-US');
+const usd = n => {
+  if (n == null) return null;
+  const r = Math.round(n);
+  return (r < 0 ? '-$' : '$') + Math.abs(r).toLocaleString('en-US');
+};
 const money = n => n == null ? '\u2014' : usd(n);
 const capped = n => n == null ? '\u2014' : (n >= TOPCODE ? '\u2265' + usd(n) : usd(n));
 const pct = (n, d = 1) => n == null ? '\u2014' : n.toFixed(d) + '%';
-const short = n => n >= 1000 ? '$' + Math.round(n / 1000) + 'k' : '$' + Math.round(n);
-const compact = n => n == null ? '\u2014'
-  : n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'
-  : n >= 1000 ? '$' + Math.round(n / 1000) + 'k' : '$' + Math.round(n);
+const short = n => {
+  const a = Math.abs(n), sign = n < 0 ? '-' : '';
+  return a >= 1000 ? sign + '$' + Math.round(a / 1000) + 'k' : sign + '$' + Math.round(a);
+};
+const compact = n => {
+  if (n == null) return '\u2014';
+  const a = Math.abs(n), sign = n < 0 ? '-' : '';
+  return a >= 1e6 ? sign + '$' + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M'
+    : a >= 1000 ? sign + '$' + Math.round(a / 1000) + 'k' : sign + '$' + Math.round(a);
+};
 
 const stateRows = G.map((g, i) => i).filter(i => G[i].sl === '040')
   .sort((a, b) => G[a].name.localeCompare(G[b].name));
 const loadedGeo = new Map();   // fips -> {w,h,outline,counties,zctas}
+const loadingGeo = new Map();  // fips -> in-flight Promise
+const LEGACY_PLID = {
+  '1600000US2148000': '1600000US2148006', // Louisville consolidated city -> metro balance
+  '1600000US2519370': '1600000US2519365', // Easthampton Town -> City
+  '1600000US2540710': '1600000US2540675', // Methuen Town -> City
+  '1600000US2501260': '1600000US2501185', // Amesbury Town -> City
+  '1600000US2573440': '1600000US2573405'  // Watertown Town -> City
+};
 const state = { mode: 'us', fips: null, sel: US, cmp: null, city: '', metric: 'median', q: '' };
 
 const METRICS = {
@@ -413,7 +431,7 @@ function computeBins(units) {
   if (vals.length < 5) { BINS = []; return; }
   const step = state.metric === 'top5' ? 25000 : 5000;
   const cuts = [0.2, 0.4, 0.6, 0.8].map(q => roundTo(vals[Math.floor(vals.length * q)], step));
-  const uniq = [...new Set(cuts)];
+  const uniq = [...new Set(cuts)].filter(v => v > 0);
   const edges = [0, ...uniq, Infinity];
   BINS = [];
   for (let i = 0; i + 1 < edges.length; i++) {
@@ -448,15 +466,15 @@ function barChart(rows, opts) {
   const max = Math.max(...rows.flatMap(r => [r.value, r.compare].filter(v => v != null)), 1);
   const fmt = opts.fmt;
   const body = rows.map((r, i) => {
-    const w = r.value == null ? 0 : Math.max(0.4, (r.value / max) * 100);
-    const mk = r.compare == null ? '' :
-      `<i class="marker" style="left:calc(${(r.compare / max) * 100}% - 1px)"></i>`;
+    const w = r.value == null || r.value <= 0 ? 0 : Math.min(100, Math.max(0.4, (r.value / max) * 100));
+    const mk = r.compare == null || r.compare < 0 ? '' :
+      `<i class="marker" style="left:calc(${Math.min(100, (r.compare / max) * 100)}% - 1px)"></i>`;
     const v = r.value == null ? '<div class="rval none">no estimate</div>'
       : `<div class="rval">${fmt(r.value)}</div>`;
     return `<div class="row" data-i="${i}" tabindex="0">
       <div class="rlabel">${r.label}</div>
       <div class="plot"><div class="grid"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><i style="left:100%"></i></div>
-      ${r.value == null ? '' : `<div class="bar${r.est ? ' est' : ''}" style="width:${w}%"></div>`}${mk}</div>
+      ${r.value == null || r.value <= 0 ? '' : `<div class="bar${r.est ? ' est' : ''}" style="width:${w}%"></div>`}${mk}</div>
       ${v}</div>`;
   }).join('');
   return `<div class="chart" style="--labelw:${opts.labelw || 150}px;--valw:${opts.valw || 104}px">${body}</div>` +
@@ -544,10 +562,16 @@ function paretoAlphaRaw(g) {
   }
   return (lo + hi) / 2;
 }
+function stateIdOf(g) {
+  if (!g) return null;
+  if (g.st) return g.st;
+  if (g.cty && g.cty.length >= 11) return '0400000US' + g.cty.slice(9, 11);
+  return null;
+}
 function paretoAlpha(g) {
   let a = paretoAlphaRaw(g);
   if (a == null) {
-    for (const up of [G[g].cty, G[g].st, '0100000US']) {
+    for (const up of [G[g].cty, stateIdOf(G[g]), '0100000US']) {
       const i = up ? idIndex.get(up) : null;
       if (i != null) { a = paretoAlphaRaw(i); if (a != null) break; }
     }
@@ -642,7 +666,7 @@ function comboFor(cityIdx) {
 /* ---------------- ranks & header ---------------- */
 function peers(g) {
   const sl = G[g].sl;
-  if (sl === '860') return G.map((x, i) => i).filter(i => G[i].sl === '860' && G[i].cty === G[g].cty);
+  if (sl === '860') return G[g].cty ? G.map((x, i) => i).filter(i => G[i].sl === '860' && G[i].cty === G[g].cty) : [];
   if (sl === '050') return G.map((x, i) => i).filter(i => G[i].sl === '050' && G[i].st === G[g].st);
   if (sl === '160') return G.map((x, i) => i).filter(i => G[i].sl === '160' && G[i].st === G[g].st);
   if (sl === '040') return stateRows;
@@ -650,7 +674,7 @@ function peers(g) {
 }
 function peerNoun(g) {
   return { '860': 'ZIPs in the county', '160': 'cities in the state',
-    '050': 'counties in the state', '040': 'states' }[G[g].sl] || 'peers';
+    '050': 'counties in the state', '040': 'states, DC & PR' }[G[g].sl] || 'peers';
 }
 function rankOf(g, varname) {
   const v = varname ? val(g, varname) : mval(g);
@@ -663,7 +687,8 @@ function refGeos() {
   if (g.sl === '860' || g.sl === 'CMB') {
     const pl = g.plid ? idIndex.get(g.plid) : null; if (pl != null) out.push(pl);
     const c = idIndex.get(g.cty); if (c != null) out.push(c);
-    if (c != null) { const st = idIndex.get(G[c].st); if (st != null) out.push(st); }
+    const stId = c != null ? G[c].st : stateIdOf(g);
+    const st = stId ? idIndex.get(stId) : null; if (st != null) out.push(st);
   } else if (g.sl === '160') {
     const st = idIndex.get(g.st); if (st != null) out.push(st);
   } else if (g.sl === '050') {
@@ -683,7 +708,13 @@ function renderHead() {
   } else if (g.sl === '860') {
     if (g.pl) bits.push(g.pl);
     const c = idIndex.get(g.cty);
-    if (c != null) bits.push(G[c].name + ', ' + (idIndex.get(G[c].st) != null ? G[idIndex.get(G[c].st)].name : ''));
+    if (c != null) {
+      const st = idIndex.get(G[c].st);
+      bits.push(G[c].name + (st != null ? ', ' + G[st].name : ''));
+    } else {
+      const stId = stateIdOf(g), st = stId ? idIndex.get(stId) : null;
+      if (st != null) bits.push(G[st].name);
+    }
     if (g.spans > 1) bits.push('spans ' + g.spans + ' counties');
     const r = rankOf(s, 'B19013_001');
     if (r != null) bits.push('higher median than ' + r + '% of ZIPs in the county');
@@ -699,13 +730,13 @@ function renderHead() {
     if (r != null) bits.push('higher median than ' + r + '% of counties in the state');
   } else if (g.sl === '040') {
     const r = rankOf(s, 'B19013_001');
-    bits.push('State');
-    if (r != null) bits.push('higher median than ' + r + '% of states');
+    bits.push(g.fips === '11' ? 'Federal district' : g.fips === '72' ? 'Territory' : 'State');
+    if (r != null) bits.push('higher median than ' + r + '% of states, DC & PR');
   } else bits.push('National benchmark');
   document.getElementById('geo-sub').textContent = bits.filter(Boolean).join(' \u00b7 ');
 
   const med = val(s, 'B19013_001'), m = moe(s, 'B19013_001');
-  document.getElementById('hero-value').textContent = capped(med);
+  document.getElementById('hero-value').textContent = g.sl === 'CMB' ? money(med) : capped(med);
   const wide = m && med && m / med > 0.15;
   document.getElementById('hero-moe').textContent = m ? '\u00b1' + usd(m) + ' (90% margin)' : '';
   document.getElementById('hero-caution').textContent = wide ? 'small sample, read with care' : '';
@@ -814,9 +845,10 @@ function renderRail() {
     list.length + ' ' + noun + where + ' \u00b7 ranked by ' + metric().label.toLowerCase();
   const pinnedRow = pinned == null ? '' : (() => {
     const v = mval(pinned);
+    const fmtVal = state.metric === 'median' ? money(v) : metric().fmt(v);
     return `<button class="geo" type="button" data-geo="${pinned}" aria-current="${pinned === state.sel}">
       <span class="geo-top"><span class="geo-name">${G[pinned].name}</span>
-      <span class="geo-val">${v == null ? '\u2014' : '~' + metric().fmt(v).replace(/^~/, '')}</span></span>
+      <span class="geo-val">${v == null ? '\u2014' : '~' + fmtVal.replace(/^~/, '')}</span></span>
       <span class="geo-sub"><span>combined ZIP footprint \u00b7 median interpolated</span></span>
     </button>`;
   })();
@@ -890,8 +922,8 @@ function renderFigures() {
   fig4.className = 'panel';
   if (!has('B19082_001')) fig4.classList.add('hidden');
   const segs = sh.map(r => {
-    const w = r.value ?? 0;
-    return `<div style="width:${w}%;background:var(--q${r.q})" data-lab="${r.label}" data-val="${pct(w)}" data-cmp="${pct(r.compare)}">
+    const w = Math.max(0, r.value ?? 0);
+    return `<div style="width:${w}%;background:var(--q${r.q})" data-lab="${r.label}" data-val="${pct(r.value)}" data-cmp="${pct(r.compare)}">
       ${w >= 10 ? `<b>${w.toFixed(1)}%</b>` : ''}</div>`;
   }).join('');
   const n4 = has('B19082_001') ? num() : 0;
@@ -1010,14 +1042,24 @@ function fitAspect() {
 }
 async function loadState(fips) {
   if (loadedGeo.has(fips)) return;
-  const d = await fetch('data/' + BASE.map.usps[fips] + '.json').then(r => r.json());
-  d.geos.forEach((g, i) => {
-    if (!idIndex.has(g.id)) {
-      idIndex.set(g.id, G.length);
-      G.push(g); VALS.push(d.values[i]); MOES.push(d.moes[i]);
-    }
-  });
-  loadedGeo.set(fips, { w: d.w, h: d.h, outline: d.outline, counties: d.counties, zctas: d.zctas });
+  if (loadingGeo.has(fips)) return loadingGeo.get(fips);
+  const usps = BASE.map.usps[fips];
+  if (!usps) throw new Error('Unknown state FIPS: ' + fips);
+  const p = (async () => {
+    const r = await fetch('data/' + usps + '.json');
+    if (!r.ok) throw new Error('Failed to load ' + usps + ' (' + r.status + ')');
+    const d = await r.json();
+    d.geos.forEach((g, i) => {
+      if (g.plid && LEGACY_PLID[g.plid]) g.plid = LEGACY_PLID[g.plid];
+      if (!idIndex.has(g.id)) {
+        idIndex.set(g.id, G.length);
+        G.push(g); VALS.push(d.values[i]); MOES.push(d.moes[i]);
+      }
+    });
+    loadedGeo.set(fips, { w: d.w, h: d.h, outline: d.outline, counties: d.counties, zctas: d.zctas });
+  })();
+  loadingGeo.set(fips, p);
+  try { await p; } finally { loadingGeo.delete(fips); }
 }
 function buildMap() {
   if (state.mode === 'us') {
@@ -1077,8 +1119,8 @@ function syncMap() {
   }
   if (state.mode === 'state' && state.city) {
     svg.querySelectorAll('.tract').forEach(p => {
-      const gi = p.dataset.geo === '' ? null : +p.dataset.geo;
-      p.classList.toggle('out', gi == null || G[gi].plid !== state.city);
+      const gi = p.dataset.geo === '' || p.dataset.geo == null ? null : +p.dataset.geo;
+      p.classList.toggle('out', gi == null || !G[gi] || G[gi].plid !== state.city);
     });
   } else svg.querySelectorAll('.tract').forEach(p => p.classList.remove('out'));
   const row = document.querySelector(`.geo[data-geo="${state.sel}"]`);
@@ -1140,15 +1182,28 @@ svg.addEventListener('pointerleave', () => {
 document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () =>
   zoomBy(b.dataset.zoom === 'in' ? 1 / 1.4 : 1.4, { x: VB.x + VB.w / 2, y: VB.y + VB.h / 2 })));
 document.getElementById('fit-reset').addEventListener('click', fitAll);
+let enterToken = 0, cmpToken = 0;
 document.getElementById('back-us').addEventListener('click', () => {
+  ++enterToken;
   state.mode = 'us'; state.fips = null; state.city = '';
   state.sel = US; render(); buildMap();
 });
 
 /* ---------------- wiring ---------------- */
 async function enterState(fips) {
+  const tok = ++enterToken;
   document.getElementById('rail-count').textContent = 'loading...';
-  await loadState(fips);
+  try {
+    await loadState(fips);
+  } catch (err) {
+    if (tok !== enterToken) return;
+    const stIdx = idIndex.get('0400000US' + fips);
+    document.getElementById('rail-count').textContent =
+      'Could not load ' + (stIdx != null ? G[stIdx].name : 'state') + ' data';
+    document.getElementById('state-sel').value = state.fips || '';
+    return;
+  }
+  if (tok !== enterToken) return;
   recountZips();
   state.mode = 'state'; state.fips = fips; state.city = '';
   state.sel = idIndex.get('0400000US' + fips);
@@ -1163,7 +1218,9 @@ function select(i) {
   state.sel = i;
   const g = G[i];
   if (g.sl === '160') state.city = g.id;
-  else if (g.sl === '860' || g.sl === 'CMB') state.city = g.plid || state.city;
+  else if (g.sl === '860' || g.sl === 'CMB') {
+    if (g.plid && idIndex.has(g.plid)) state.city = g.plid;
+  }
   render();
 }
 document.addEventListener('click', e => {
@@ -1172,7 +1229,7 @@ document.addEventListener('click', e => {
 });
 document.getElementById('state-sel').addEventListener('change', e => {
   if (e.target.value) enterState(e.target.value);
-  else { state.mode = 'us'; state.fips = null; state.city = ''; state.sel = US; render(); buildMap(); }
+  else { ++enterToken; state.mode = 'us'; state.fips = null; state.city = ''; state.sel = US; render(); buildMap(); }
 });
 document.getElementById('city-sel').addEventListener('change', e => {
   state.city = e.target.value;
@@ -1182,9 +1239,17 @@ document.getElementById('city-sel').addEventListener('change', e => {
 });
 document.getElementById('cmp-state').addEventListener('change', async e => {
   const fips = e.target.value;
+  const tok = ++cmpToken;
   if (!fips) { state.cmp = US; renderCmpPlace(''); renderHead(); renderFigures(); return; }
   document.getElementById('cmp-place').innerHTML = '<option>loading...</option>';
-  await loadState(fips);
+  try {
+    await loadState(fips);
+  } catch (err) {
+    if (tok !== cmpToken) return;
+    document.getElementById('cmp-place').innerHTML = '<option value="">failed to load</option>';
+    return;
+  }
+  if (tok !== cmpToken) return;
   recountZips();
   state.cmp = idIndex.get('0400000US' + fips);
   renderCmpPlace(fips);
