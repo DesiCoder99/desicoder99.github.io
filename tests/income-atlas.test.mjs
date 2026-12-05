@@ -157,23 +157,31 @@ test('loadState remaps legacy Louisville & MA town plids and restores CT state f
   assert.ok(getEl('geo-title').textContent.includes('06830'));
 });
 
-test('combined city ZIP footprint (CMB) omits false >= topcode when interpolated median >= $250,001', async () => {
+test('combined city ZIP footprint (CMB) omits false >= topcode when interpolated median >= $250,001, and 1-ZIP cities skip CMB', async () => {
   const { ctx } = loadAtlasContext();
   const res = await vm.runInContext(`(async () => {
     await enterState('06'); // CA
-    const atherton = idIndex.get('1600000US0603092');
-    state.city = '1600000US0603092';
-    const cmb = comboFor(atherton);
+    const atherton = idIndex.get('1600000US0603092'); // 1-ZIP city
+    const athertonCmb = comboFor(atherton);
+    const athertonIrsCta = figureIrs(2, atherton, null)?.innerHTML || '';
+
+    const sf = idIndex.get('1600000US0667000'); // multi-ZIP city
+    state.city = '1600000US0667000';
+    const cmb = comboFor(sf);
     VALS[cmb][VI.get('B19013_001')] = 285000;
     state.sel = cmb;
     renderHead();
     renderRail();
     return {
+      athertonCmb,
+      athertonIrsCta,
       hero: document.getElementById('hero-value').textContent,
       rail: document.getElementById('rail-list').innerHTML
     };
   })()`, ctx);
 
+  assert.equal(res.athertonCmb, null);
+  assert.match(res.athertonIrsCta, /Open ZIP 94027 for IRS Form 1040 totals/);
   assert.equal(res.hero, '$285,000');
   assert.doesNotMatch(res.hero, /\u2265/);
   assert.match(res.rail, /~\$285,000/);
@@ -181,12 +189,17 @@ test('combined city ZIP footprint (CMB) omits false >= topcode when interpolated
 });
 
 test('loadState deduplicates concurrent requests, handles HTTP errors, and enterState guards against races', async () => {
-  let calls = 0;
+  const urlCalls = new Map();
   const resolvers = new Map();
   const { ctx, getEl } = loadAtlasContext(url => {
-    calls++;
+    urlCalls.set(url, (urlCalls.get(url) || 0) + 1);
     if (url.includes('TX.json')) {
       return Promise.resolve({ ok: false, status: 503, json: async () => ({}) });
+    }
+    if (url.startsWith('data/irs/')) {
+      return readFile(new URL('../misc/national/' + url, import.meta.url), 'utf8')
+        .then(text => ({ ok: true, status: 200, json: async () => JSON.parse(text) }))
+        .catch(() => ({ ok: false, status: 404, json: async () => ({}) }));
     }
     return new Promise(resolve => {
       resolvers.set(url, async () => {
@@ -199,7 +212,8 @@ test('loadState deduplicates concurrent requests, handles HTTP errors, and enter
   // 1) Deduplicate concurrent loads of the same state
   const p1 = vm.runInContext(`loadState('10')`, ctx); // DE
   const p2 = vm.runInContext(`loadState('10')`, ctx);
-  assert.equal(calls, 1);
+  assert.equal(urlCalls.get('data/DE.json'), 1);
+  assert.equal(urlCalls.get('data/irs/DE.json'), 1);
   await resolvers.get('data/DE.json')();
   await Promise.all([p1, p2]);
 
@@ -216,4 +230,64 @@ test('loadState deduplicates concurrent requests, handles HTTP errors, and enter
   await resolvers.get('data/AK.json')();
   await akP;
   assert.equal(vm.runInContext(`state.fips`, ctx), '44', 'stale AK response must not overwrite RI');
+});
+
+test('IRS SOI TY 2023 state & ZIP metrics integrate cleanly, exclude capital gains, and rank state ZIPs', async () => {
+  const { ctx } = loadAtlasContext();
+  const res = await vm.runInContext(`(async () => {
+    const usAgi = Math.round(irsMeanAgi(US));
+    const usW2 = Math.round(irsMeanW2(US));
+    const usPct200 = Number(irsPct200k(US).toFixed(1));
+    const usEffTax = Number(irsEffTax(US).toFixed(1));
+
+    await enterState('06'); // CA
+    const athertonZip = idIndex.get('860Z200US94027');
+    const athW2 = Math.round(irsMeanW2(athertonZip));
+    const athAgi = Math.round(irsMeanAgi(athertonZip));
+
+    // Switching to IRS W-2 metric in state view (All cities) ranks state ZIP codes directly
+    // and selecting a ZIP from that state-wide list keeps state.city empty
+    state.city = '';
+    state.metric = 'irs_w2';
+    const units = railUnits();
+    const allZips = units.length > 1000 && units.every(i => G[i].sl === '860');
+    select(athertonZip);
+    const cityAfterZipSelect = state.city;
+
+    // Combined city ZIP footprint sums IRS totals across member ZIPs
+    const sfCity = idIndex.get('1600000US0667000');
+    const sfCmb = comboFor(sfCity);
+    const sfReturns = irsOf(sfCmb)[0];
+    const sfW2 = Math.round(irsMeanW2(sfCmb));
+
+    // Render IRS figure for Atherton ZIP & verify no capital gains text or error
+    const fig = figureIrs(2, athertonZip, idIndex.get('0400000US06'));
+
+    // Puerto Rico skips IRS fetch cleanly
+    await loadState('72');
+    const prIrs = irsOf(idIndex.get('0400000US72'));
+
+    return {
+      fields: BASE.irsMeta.fields,
+      usAgi, usW2, usPct200, usEffTax,
+      athW2, athAgi, allZips, cityAfterZipSelect, sfReturns, sfW2,
+      figHtml: fig ? fig.innerHTML : '',
+      prIrs
+    };
+  })()`, ctx);
+
+  assert.equal(res.fields.includes('capGains'), false);
+  assert.equal(res.usAgi, 96717);
+  assert.equal(res.usW2, 79282);
+  assert.equal(res.usPct200, 8.5);
+  assert.equal(res.usEffTax, 13.7);
+  assert.equal(res.athW2, 1030088);
+  assert.equal(res.athAgi, 1747457);
+  assert.equal(res.allZips, true);
+  assert.equal(res.cityAfterZipSelect, '');
+  assert(res.sfReturns > 400000);
+  assert(res.sfW2 > 140000);
+  assert.match(res.figHtml, /IRS Form 1040 cross-check/);
+  assert.match(res.figHtml, /\$1,030,088/);
+  assert.equal(res.prIrs, null);
 });
