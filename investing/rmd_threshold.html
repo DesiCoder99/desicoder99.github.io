@@ -4,365 +4,567 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RMD Threshold of Indifference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
     <style>
+        :root {
+            --bg: #0c1016;
+            --surface: #131922;
+            --surface-2: #19212c;
+            --input: #0e131b;
+            --line: rgba(255, 255, 255, 0.08);
+            --line-strong: rgba(255, 255, 255, 0.15);
+            --ink: #e8edf4;
+            --ink-2: #9ba7b7;
+            --ink-3: #6c7889;
+            --accent: #58a6ff;
+            --green: #4ade80;
+            --amber: #fbbf24;
+            --red: #f87171;
+            --purple: #c084fc;
+            --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+            --serif: 'Source Serif 4', Georgia, serif;
+            --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Monaco', 'Menlo', monospace;
-            background: #0a0a0a;
-            color: #e0e0e0;
-            padding: 20px;
-            line-height: 1.4;
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
         }
-        .container {
-            max-width: 1600px;
+        .page {
+            max-width: 1440px;
             margin: 0 auto;
-            display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 20px;
+            padding: 24px 24px 48px;
         }
-        .panel {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 4px;
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--line);
+        }
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--ink-3);
+            font-size: 12px;
+            text-decoration: none;
+            margin-bottom: 6px;
+        }
+        .back:hover { color: var(--accent); }
+        h1 {
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            line-height: 1.15;
+        }
+        .subtitle {
+            color: var(--ink-2);
+            font-size: 13.5px;
+            margin-top: 4px;
+            max-width: 68ch;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            color: var(--ink-2);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 5px 12px;
+            white-space: nowrap;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: sticky;
+            top: 20px;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
             padding: 20px;
         }
-        h1 {
-            color: #4a9eff;
-            margin-bottom: 12px;
-            font-size: 20px;
+        details.group {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
         }
-        h2 {
-            color: #4a9eff;
-            margin: 16px 0 12px 0;
-            font-size: 13px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        details.group summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
         }
-        .input-group { margin-bottom: 10px; }
+        details.group summary::-webkit-details-marker { display: none; }
+        details.group summary:hover { background: rgba(255, 255, 255, 0.02); }
+        .group-title {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: 0.01em;
+        }
+        .group-meta {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--ink-3);
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .group-chev {
+            color: var(--ink-3);
+            font-size: 11px;
+            transition: transform 0.15s ease;
+            flex-shrink: 0;
+        }
+        details.group[open] .group-chev { transform: rotate(90deg); }
+        .group-body {
+            padding: 4px 18px 18px;
+            border-top: 1px solid var(--line);
+            padding-top: 14px;
+        }
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .field { margin-bottom: 12px; }
+        .field:last-child { margin-bottom: 0; }
         label {
             display: block;
-            margin-bottom: 3px;
-            color: #a0a0a0;
-            font-size: 11px;
+            margin-bottom: 5px;
+            color: var(--ink-2);
+            font-size: 12px;
+            font-weight: 500;
         }
         input, select {
             width: 100%;
-            padding: 6px 10px;
-            background: #0a0a0a;
-            border: 1px solid #333;
-            border-radius: 3px;
-            color: #e0e0e0;
-            font-size: 12px;
-            font-family: inherit;
-        }
-        input:focus, select:focus { outline: none; border-color: #4a9eff; }
-        .note {
-            background: #1a2a1a;
-            padding: 10px;
-            border-left: 3px solid #51cf66;
-            margin-bottom: 12px;
-            font-size: 11px;
-            line-height: 1.5;
-        }
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        .stat {
-            background: #1a1a1a;
-            padding: 12px;
-            border-radius: 3px;
-            border-left: 2px solid #4a9eff;
-            border-right: 1px solid #333;
-            border-top: 1px solid #333;
-            border-bottom: 1px solid #333;
-        }
-        .stat-label {
-            color: #808080;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .stat-value {
-            font-size: 18px;
-            font-weight: 700;
-            color: #4a9eff;
-            margin-top: 4px;
-        }
-        .stat-sub {
-            font-size: 10px;
-            color: #888;
-            margin-top: 2px;
-        }
-        .warn { border-left-color: #ff6b6b; }
-        .warn .stat-value { color: #ff6b6b; }
-        .success { border-left-color: #51cf66; }
-        .success .stat-value { color: #51cf66; }
-        .amber { border-left-color: #ffd166; }
-        .amber .stat-value { color: #ffd166; }
-        .chart-container {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 4px;
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-        canvas { display: block; width: 100%; }
-        .verdict {
-            padding: 14px 16px;
-            border-radius: 4px;
-            margin-bottom: 20px;
+            padding: 8px 10px;
+            background: var(--input);
+            border: 1px solid var(--line-strong);
+            border-radius: 7px;
+            color: var(--ink);
             font-size: 13px;
-            line-height: 1.6;
+            font-family: var(--mono);
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.15s ease;
         }
+        select { font-family: var(--sans); }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .hint {
+            font-size: 11px;
+            color: var(--ink-3);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+        .main {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+        .verdict {
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.55;
+            border: 1px solid var(--line);
+        }
+        .verdict strong { font-weight: 600; }
         .verdict.below {
-            background: #0f2a14;
-            border-left: 3px solid #51cf66;
-            color: #b6e6c4;
+            background: rgba(74, 222, 128, 0.08);
+            border-color: rgba(74, 222, 128, 0.28);
+            color: #d1fae5;
         }
         .verdict.above {
-            background: #2a0f0f;
-            border-left: 3px solid #ff6b6b;
-            color: #f4c2c2;
+            background: rgba(248, 113, 113, 0.09);
+            border-color: rgba(248, 113, 113, 0.32);
+            color: #fee2e2;
         }
         .verdict.near {
-            background: #2a230f;
-            border-left: 3px solid #ffd166;
-            color: #f4dfa3;
+            background: rgba(251, 191, 36, 0.09);
+            border-color: rgba(251, 191, 36, 0.30);
+            color: #fef3c7;
+        }
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .kpi {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--ink-3);
+            letter-spacing: 0.02em;
+        }
+        .kpi-val {
+            font-family: var(--mono);
+            font-size: 21px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+            margin-top: 4px;
+        }
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--ink-3);
+            margin-top: 3px;
+        }
+        .kpi.accent .kpi-val { color: var(--accent); }
+        .kpi.success .kpi-val { color: var(--green); }
+        .kpi.warn .kpi-val { color: var(--red); }
+        .kpi.amber .kpi-val { color: var(--amber); }
+        .kpi.purple .kpi-val { color: var(--purple); }
+        .formula {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 12.5px;
+            color: var(--ink-2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 28px;
+            align-items: center;
+        }
+        .formula code {
+            font-family: var(--mono);
+            color: var(--ink);
+            background: var(--surface-2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .card-sub {
+            font-size: 12px;
+            color: var(--ink-3);
+        }
+        canvas { display: block; width: 100%; }
+        .legend {
+            display: flex;
+            gap: 18px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--ink-2);
+            flex-wrap: wrap;
+        }
+        .legend-item { display: flex; align-items: center; gap: 7px; }
+        .legend-swatch { width: 14px; height: 3px; border-radius: 2px; }
+        .legend-swatch.dashed {
+            height: 0;
+            border-top: 2px dashed;
+            background: transparent !important;
+        }
+        .table-wrap {
+            max-height: 380px;
+            overflow-y: auto;
+            border-top: 1px solid var(--line);
         }
         table {
             width: 100%;
             border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        thead th {
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            color: var(--ink-3);
             font-size: 11px;
-        }
-        th, td {
-            text-align: right;
-            padding: 6px 10px;
-            border-bottom: 1px solid #222;
-        }
-        th {
-            color: #4a9eff;
             font-weight: 600;
             text-transform: uppercase;
-            font-size: 10px;
-            letter-spacing: 0.5px;
-            border-bottom: 1px solid #333;
+            letter-spacing: 0.04em;
+            text-align: right;
+            padding: 10px 10px;
+            border-bottom: 1px solid var(--line-strong);
+        }
+        td {
+            font-family: var(--mono);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink-2);
         }
         td:first-child, th:first-child { text-align: left; }
-        tr.rmd-start td { border-top: 1px dashed #4a9eff; }
-        tr.over td { background: #2a0f0f33; }
-        .legend {
-            display: flex;
-            gap: 16px;
-            margin-top: 8px;
-            font-size: 11px;
-            flex-wrap: wrap;
+        td:first-child { color: var(--ink); font-weight: 500; }
+        tr.rmd-start td { border-top: 1.5px dashed var(--accent); }
+        tr.over td { background: rgba(248, 113, 113, 0.07); }
+        tr.over td:last-child { color: var(--red); font-weight: 500; }
+        @media (max-width: 1080px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+            .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-        .legend-item { display: flex; align-items: center; gap: 6px; }
-        .legend-box { width: 16px; height: 3px; border-radius: 1px; }
-        .formula {
-            background: #0f1520;
-            border: 1px solid #2a3a4a;
-            padding: 10px 12px;
-            border-radius: 3px;
-            font-size: 11px;
-            color: #9ec5e8;
-            margin-bottom: 12px;
-            line-height: 1.7;
-        }
-        .formula code {
-            color: #ffd166;
-            background: #1a2533;
-            padding: 1px 5px;
-            border-radius: 2px;
-        }
-        .back {
-            display: inline-block;
-            color: #888;
-            font-size: 11px;
-            text-decoration: none;
-            margin-bottom: 10px;
-        }
-        .back:hover { color: #4a9eff; }
-        @media (max-width: 1100px) {
-            .container { grid-template-columns: 1fr; }
-            .stats { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 560px) {
+            .page { padding: 16px; }
+            .kpis { grid-template-columns: 1fr; }
         }
     </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7dc12387e402485a95b9d4806838764c"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
-    <div class="container">
-        <div class="panel">
-            <a href="/" class="back">&larr; home</a>
-            <h1>RMD Threshold of Indifference</h1>
-            <div class="note">
-                All values in today's dollars (real). The "threshold" is the pre-tax balance
-                at which the forced RMD exactly equals the income you'd voluntarily withdraw
-                anyway. Above it: unwanted taxable income at higher marginal rates.
-            </div>
-
-            <h2>Today</h2>
-            <div class="input-group">
-                <label>Current Age</label>
-                <input type="number" id="currentAge" value="60" min="30" max="80">
-            </div>
-            <div class="input-group">
-                <label>Pre-Tax Balance ($, today)</label>
-                <input type="number" id="preTax" value="1500000" step="50000">
-            </div>
-            <div class="input-group">
-                <label>Post-Tax Balance ($, today)</label>
-                <input type="number" id="postTax" value="500000" step="50000">
-            </div>
-            <div class="input-group">
-                <label>Real Growth Rate on Pre-Tax (%/yr)</label>
-                <input type="number" id="realGrowth" value="4" step="0.5">
-            </div>
-
-            <h2>At RMD Age</h2>
-            <div class="input-group">
-                <label>RMD Start Age</label>
-                <select id="rmdAge">
-                    <option value="73">73</option>
-                    <option value="75" selected>75</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <label>Annual Spending Need ($, today)</label>
-                <input type="number" id="spending" value="100000" step="5000">
-            </div>
-            <div class="input-group">
-                <label>Other Income at RMD Age ($, today)</label>
-                <input type="number" id="otherIncome" value="40000" step="5000">
-                <div style="font-size:10px;color:#666;margin-top:3px;">SS + pension + annuities</div>
-            </div>
-            <div class="input-group">
-                <label>Filing Status</label>
-                <select id="filing">
-                    <option value="single">Single</option>
-                    <option value="joint" selected>Married Joint</option>
-                </select>
-            </div>
-
-            <h2>Roth Conversions</h2>
-            <div class="input-group">
-                <label>Conversion Start Age</label>
-                <input type="number" id="convStart" value="60" min="30" max="90">
-            </div>
-            <div class="input-group">
-                <label>Conversion End Age</label>
-                <input type="number" id="convEnd" value="74" min="30" max="90">
-            </div>
-            <div class="input-group">
-                <label>Fill to Top of Tax Bracket</label>
-                <select id="targetBracket">
-                    <option value="0.12">12%</option>
-                    <option value="0.22">22%</option>
-                    <option value="0.24" selected>24%</option>
-                    <option value="0.32">32%</option>
-                    <option value="0.35">35%</option>
-                </select>
-                <div id="bracketCeiling" style="font-size:10px;color:#666;margin-top:3px;"></div>
-            </div>
-            <div class="input-group">
-                <label>Other Taxable Income in Window ($/yr, today)</label>
-                <input type="number" id="otherTaxableWindow" value="20000" step="5000">
-                <div style="font-size:10px;color:#666;margin-top:3px;">SS + divs + part-time during conversion years</div>
-            </div>
-        </div>
-
+<div class="page">
+    <header class="topbar">
         <div>
+            <a href="/" class="back">&larr; Devpit</a>
+            <h1>RMD Threshold of Indifference</h1>
+            <p class="subtitle">Find the pre-tax balance where forced Required Minimum Distributions exceed what you would withdraw anyway — and see how Roth conversions reshape the trajectory.</p>
+        </div>
+        <span class="pill">Real dollars (today's purchasing power) &middot; 2025 federal brackets</span>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <details class="group" open>
+                <summary>
+                    <span class="group-title">Starting Balances</span>
+                    <span class="group-meta" id="metaBalances"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="row2">
+                        <div class="field">
+                            <label for="currentAge">Current Age</label>
+                            <input type="number" id="currentAge" value="60" min="30" max="85">
+                        </div>
+                        <div class="field">
+                            <label for="realGrowth">Real Growth (%/yr)</label>
+                            <input type="number" id="realGrowth" value="4" step="0.5">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="preTax">Pre-Tax IRA / 401(k) ($)</label>
+                        <input type="number" id="preTax" value="1500000" step="50000">
+                    </div>
+                    <div class="field">
+                        <label for="postTax">Taxable / Post-Tax ($)</label>
+                        <input type="number" id="postTax" value="500000" step="50000">
+                        <div class="hint">Used first to pay Roth conversion taxes so 100% of conversions enter Roth; falls back to grossed-up IRA withholding if depleted.</div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="group" open>
+                <summary>
+                    <span class="group-title">Spending &amp; RMD Rules</span>
+                    <span class="group-meta" id="metaRmd"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="row2">
+                        <div class="field">
+                            <label for="rmdAge">RMD Start Age</label>
+                            <select id="rmdAge">
+                                <option value="73">73</option>
+                                <option value="75" selected>75</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="filing">Filing Status</label>
+                            <select id="filing">
+                                <option value="single">Single</option>
+                                <option value="joint" selected>Married Joint</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row2">
+                        <div class="field">
+                            <label for="spending">Annual Spending ($)</label>
+                            <input type="number" id="spending" value="100000" step="5000">
+                        </div>
+                        <div class="field">
+                            <label for="otherIncome">SS / Pension ($/yr)</label>
+                            <input type="number" id="otherIncome" value="40000" step="5000">
+                        </div>
+                    </div>
+                    <div class="hint">Required Portfolio Income (RPI) = Spending &minus; Other Income at RMD age.</div>
+                </div>
+            </details>
+
+            <details class="group" open>
+                <summary>
+                    <span class="group-title">Roth Conversion Ladder</span>
+                    <span class="group-meta" id="metaConv"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="row2">
+                        <div class="field">
+                            <label for="convStart">Start Age</label>
+                            <input type="number" id="convStart" value="60" min="30" max="90">
+                        </div>
+                        <div class="field">
+                            <label for="convEnd">End Age</label>
+                            <input type="number" id="convEnd" value="74" min="30" max="90">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="targetBracket">Fill to Top of Bracket</label>
+                        <select id="targetBracket">
+                            <option value="0.12">12%</option>
+                            <option value="0.22">22%</option>
+                            <option value="0.24" selected>24%</option>
+                            <option value="0.32">32%</option>
+                            <option value="0.35">35%</option>
+                        </select>
+                        <div id="bracketCeiling" class="hint"></div>
+                    </div>
+                    <div class="field">
+                        <label for="otherTaxableWindow">Other Taxable Income in Window ($/yr)</label>
+                        <input type="number" id="otherTaxableWindow" value="20000" step="5000">
+                        <div class="hint">Dividends, part-time work, or early SS during conversion years.</div>
+                    </div>
+                </div>
+            </details>
+        </aside>
+
+        <main class="main">
             <div id="verdict" class="verdict below"></div>
-            <div class="stats">
-                <div class="stat">
-                    <div class="stat-label">Required Portfolio Income</div>
-                    <div class="stat-value" id="rpi"></div>
-                    <div class="stat-sub">spending - other income</div>
+
+            <div class="kpis">
+                <div class="kpi">
+                    <div class="kpi-label">Required Portfolio Income</div>
+                    <div class="kpi-val" id="rpi"></div>
+                    <div class="kpi-sub">spending &minus; other income</div>
                 </div>
-                <div class="stat" id="thresholdStat">
-                    <div class="stat-label">Threshold Balance</div>
-                    <div class="stat-value" id="threshold"></div>
-                    <div class="stat-sub">RPI x divisor at RMD age</div>
+                <div class="kpi accent" id="thresholdStat">
+                    <div class="kpi-label">Threshold at RMD Age</div>
+                    <div class="kpi-val" id="threshold"></div>
+                    <div class="kpi-sub">RPI &times; IRS divisor</div>
                 </div>
-                <div class="stat" id="projStat">
-                    <div class="stat-label">Projected Pre-Tax at RMD Age</div>
-                    <div class="stat-value" id="proj"></div>
-                    <div class="stat-sub" id="projSub"></div>
+                <div class="kpi" id="projStat">
+                    <div class="kpi-label">Pre-Tax at RMD Age</div>
+                    <div class="kpi-val" id="proj"></div>
+                    <div class="kpi-sub" id="projSub"></div>
                 </div>
-                <div class="stat" id="gapStat">
-                    <div class="stat-label">Gap vs Threshold</div>
-                    <div class="stat-value" id="gap"></div>
-                    <div class="stat-sub" id="gapSub"></div>
+                <div class="kpi" id="gapStat">
+                    <div class="kpi-label">Gap vs. Threshold</div>
+                    <div class="kpi-val" id="gap"></div>
+                    <div class="kpi-sub" id="gapSub"></div>
                 </div>
             </div>
 
-            <div class="stats">
-                <div class="stat">
-                    <div class="stat-label">Total Converted</div>
-                    <div class="stat-value" id="totConv" style="color:#c586c0;"></div>
-                    <div class="stat-sub" id="totConvSub"></div>
+            <div class="kpis">
+                <div class="kpi purple">
+                    <div class="kpi-label">Total Converted</div>
+                    <div class="kpi-val" id="totConv"></div>
+                    <div class="kpi-sub" id="totConvSub"></div>
                 </div>
-                <div class="stat">
-                    <div class="stat-label">Total Conversion Tax</div>
-                    <div class="stat-value" id="totConvTax" style="color:#ffd166;"></div>
-                    <div class="stat-sub" id="totConvTaxSub"></div>
+                <div class="kpi amber">
+                    <div class="kpi-label">Total Conversion Tax</div>
+                    <div class="kpi-val" id="totConvTax"></div>
+                    <div class="kpi-sub" id="totConvTaxSub"></div>
                 </div>
-                <div class="stat">
-                    <div class="stat-label">Roth at RMD Age</div>
-                    <div class="stat-value" id="rothAtRmd" style="color:#c586c0;"></div>
-                    <div class="stat-sub">tax-free, no RMD</div>
+                <div class="kpi purple">
+                    <div class="kpi-label">Roth at RMD Age</div>
+                    <div class="kpi-val" id="rothAtRmd"></div>
+                    <div class="kpi-sub">tax-free, no RMD</div>
                 </div>
-                <div class="stat">
-                    <div class="stat-label">Pre-Tax at RMD (No Conv)</div>
-                    <div class="stat-value" id="projNoConv" style="color:#888;"></div>
-                    <div class="stat-sub">counterfactual baseline</div>
+                <div class="kpi">
+                    <div class="kpi-label">Pre-Tax (No Conv)</div>
+                    <div class="kpi-val" id="projNoConv" style="color:var(--ink-2)"></div>
+                    <div class="kpi-sub" id="postTaxSub">counterfactual at RMD age</div>
                 </div>
             </div>
 
             <div class="formula">
-                <strong>RPI</strong> = Spending - Other Income = <code id="fRpi"></code><br>
-                <strong>Threshold</strong> = RPI x <code id="fDiv"></code> (divisor at age <span id="fAge"></span>) = <code id="fThr"></code><br>
-                <strong>Projected RMD at start</strong> = Pre-Tax(<span id="fAge2"></span>) / divisor = <code id="fRmd"></code>
+                <span><strong>RPI</strong> = <code id="fRpi"></code></span>
+                <span><strong>Threshold</strong> = RPI &times; <code id="fDiv"></code> (age <span id="fAge"></span>) = <code id="fThr"></code></span>
+                <span><strong>First RMD</strong> = Pre-Tax(<span id="fAge2"></span>) / divisor = <code id="fRmd"></code></span>
             </div>
 
-            <div class="chart-container">
+            <section class="card">
+                <div class="card-head">
+                    <span class="card-title">Pre-Tax vs. Indifference Threshold</span>
+                    <span class="card-sub">Red shading marks years where forced RMDs exceed your spending need</span>
+                </div>
                 <canvas id="chart" height="320"></canvas>
                 <div class="legend">
-                    <div class="legend-item"><div class="legend-box" style="background:#4a9eff;"></div>Pre-Tax Balance (with conv)</div>
-                    <div class="legend-item"><div class="legend-box" style="background:#888;"></div>Pre-Tax Balance (no conv)</div>
-                    <div class="legend-item"><div class="legend-box" style="background:#c586c0;"></div>Roth Balance</div>
-                    <div class="legend-item"><div class="legend-box" style="background:#51cf66;"></div>Threshold</div>
-                    <div class="legend-item"><div class="legend-box" style="background:#ff6b6b;"></div>Over Threshold</div>
+                    <div class="legend-item"><div class="legend-swatch" style="background:var(--accent)"></div>Pre-Tax (with conversions)</div>
+                    <div class="legend-item"><div class="legend-swatch dashed" style="border-color:var(--ink-3)"></div>Pre-Tax (no conversions, w/ RMDs)</div>
+                    <div class="legend-item"><div class="legend-swatch" style="background:var(--purple)"></div>Roth Balance</div>
+                    <div class="legend-item"><div class="legend-swatch dashed" style="border-color:var(--green)"></div>Indifference Threshold</div>
+                    <div class="legend-item"><div class="legend-swatch" style="background:var(--red)"></div>Over Threshold</div>
                 </div>
-            </div>
+            </section>
 
-            <div class="chart-container">
-                <h2 style="margin-top:0;">Year-by-Year (real $)</h2>
-                <div style="max-height:360px;overflow-y:auto;">
+            <section class="card">
+                <div class="card-head">
+                    <span class="card-title">Year-by-Year Schedule</span>
+                    <span class="card-sub">All amounts in today's real dollars</span>
+                </div>
+                <div class="table-wrap">
                     <table id="yearTable">
                         <thead>
                             <tr>
                                 <th>Age</th>
                                 <th>Pre-Tax</th>
+                                <th>Post-Tax</th>
                                 <th>Roth</th>
                                 <th>Convert</th>
                                 <th>Conv Tax</th>
                                 <th>RMD</th>
                                 <th>RPI Need</th>
-                                <th>Excess</th>
+                                <th>Excess RMD</th>
                             </tr>
                         </thead>
                         <tbody id="yearBody"></tbody>
                     </table>
                 </div>
-            </div>
-        </div>
+            </section>
+        </main>
     </div>
+</div>
 
 <script>
 const UNIFORM_LIFETIME = {
@@ -373,7 +575,7 @@ const UNIFORM_LIFETIME = {
     97: 7.8, 98: 7.3, 99: 6.8, 100: 6.4
 };
 
-// 2025 federal brackets (taxable income after std deduction)
+// 2025 federal brackets (taxable income after standard deduction)
 const BRACKETS_2025 = {
     single: [[11925,0.10],[48475,0.12],[103350,0.22],[197300,0.24],[250525,0.32],[626350,0.35],[Infinity,0.37]],
     joint:  [[23850,0.10],[96950,0.12],[206700,0.22],[394600,0.24],[501050,0.32],[751600,0.35],[Infinity,0.37]]
@@ -392,7 +594,6 @@ function taxOn(grossIncome, filing) {
 }
 
 function bracketTopGross(targetRate, filing) {
-    // Find cap where bracket rate == targetRate, then add std ded to get gross income ceiling
     for (const [cap, rate] of BRACKETS_2025[filing]) {
         if (Math.abs(rate - targetRate) < 1e-9) return cap + STD_DED_2025[filing];
     }
@@ -403,8 +604,8 @@ function fmt(n) {
     if (!isFinite(n)) return '-';
     const sign = n < 0 ? '-' : '';
     const a = Math.abs(n);
-    if (a >= 1e6) return sign + '$' + (a/1e6).toFixed(2) + 'M';
-    if (a >= 1e3) return sign + '$' + (a/1e3).toFixed(0) + 'k';
+    if (a >= 1e6) return sign + '$' + (a / 1e6).toFixed(2) + 'M';
+    if (a >= 1e3) return sign + '$' + (a / 1e3).toFixed(0) + 'k';
     return sign + '$' + Math.round(a);
 }
 
@@ -413,54 +614,69 @@ function fmtFull(n) {
     return (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString();
 }
 
-function compute() {
-    const currentAge = +document.getElementById('currentAge').value;
-    const preTaxStart = +document.getElementById('preTax').value;
-    const realGrowth = +document.getElementById('realGrowth').value / 100;
-    const rmdAge = +document.getElementById('rmdAge').value;
-    const spending = +document.getElementById('spending').value;
-    const otherIncome = +document.getElementById('otherIncome').value;
-    const filing = document.getElementById('filing').value;
-    const convStart = +document.getElementById('convStart').value;
-    const convEnd = +document.getElementById('convEnd').value;
-    const targetRate = +document.getElementById('targetBracket').value;
-    const otherTaxWin = +document.getElementById('otherTaxableWindow').value;
+// Solve conversion + tax payment cleanly:
+// 1. Pay tax from postTax first (tax-free source: 100% of grossConv enters Roth).
+// 2. Any tax shortfall paid from pre-tax IRA is itself taxable income (grossed up)
+//    so total taxable IRA distribution stays within both bracket headroom and IRA balance.
+function solveConversionYear(bal, postTax, headroom, otherTaxWin, filing) {
+    if (bal <= 0 || headroom <= 0) return { convert: 0, convTax: 0, taxFromPost: 0, taxFromPre: 0 };
+    const baseTax = taxOn(otherTaxWin, filing);
+    const maxTotalIraDist = Math.min(headroom, bal);
 
+    // Try paying all tax from postTax first
+    const fullTax = taxOn(otherTaxWin + maxTotalIraDist, filing) - baseTax;
+    if (postTax >= fullTax) {
+        return { convert: maxTotalIraDist, convTax: fullTax, taxFromPost: fullTax, taxFromPre: 0 };
+    }
+
+    // Partial or full tax paid from IRA: total IRA outflow = convert + taxFromPre <= maxTotalIraDist.
+    // All of totalIraDist is taxable; tax = taxOn(otherTaxWin + totalIraDist) - baseTax;
+    // taxFromPost = min(postTax, tax), taxFromPre = tax - taxFromPost, convert = totalIraDist - taxFromPre.
+    const totalIraDist = maxTotalIraDist;
+    const tax = taxOn(otherTaxWin + totalIraDist, filing) - baseTax;
+    const taxFromPost = Math.min(postTax, tax);
+    const taxFromPre = Math.max(0, tax - taxFromPost);
+    const convert = Math.max(0, totalIraDist - taxFromPre);
+    return { convert, convTax: tax, taxFromPost, taxFromPre };
+}
+
+function simulateSchedule(params) {
+    const { currentAge, preTaxStart, postTaxStart, realGrowth, rmdAge, rpi,
+            filing, convStart, convEnd, grossCeiling, otherTaxWin } = params;
+    const endAge = Math.max(95, currentAge + 1);
     const divisor = UNIFORM_LIFETIME[rmdAge];
-    const rpi = Math.max(0, spending - otherIncome);
-    const threshold = rpi * divisor;
-    const grossCeiling = bracketTopGross(targetRate, filing);
-    document.getElementById('bracketCeiling').textContent =
-        `top of bracket = ${fmtFull(grossCeiling)} gross income`;
-
-    // Simulate year-by-year with conversions
     const rows = [];
     let bal = preTaxStart;
+    let post = postTaxStart;
     let roth = 0;
+    let noConvBal = preTaxStart;
     let totalConverted = 0;
     let totalConvTax = 0;
+    let totalTaxFromPost = 0;
+    let totalTaxFromPre = 0;
+    let convYearsUsed = 0;
 
-    for (let age = currentAge; age <= 95; age++) {
+    for (let age = currentAge; age <= endAge; age++) {
         const isRmdYear = age >= rmdAge;
         const inConvWindow = age >= convStart && age <= convEnd && !isRmdYear;
         const div = UNIFORM_LIFETIME[age] || null;
 
-        let convert = 0, convTax = 0;
-        if (inConvWindow) {
+        let convert = 0, convTax = 0, taxFromPost = 0, taxFromPre = 0;
+        if (inConvWindow && bal > 0) {
             const headroom = Math.max(0, grossCeiling - otherTaxWin);
-            let grossConv = Math.min(headroom, Math.max(0, bal));
-            let tax = taxOn(otherTaxWin + grossConv, filing) - taxOn(otherTaxWin, filing);
-            // ensure pre-tax covers conversion + tax
-            for (let i = 0; i < 20 && grossConv + tax > bal && grossConv > 1; i++) {
-                grossConv *= 0.92;
-                tax = taxOn(otherTaxWin + grossConv, filing) - taxOn(otherTaxWin, filing);
-            }
-            convert = grossConv;
-            convTax = tax;
-            bal -= (convert + convTax);
+            const res = solveConversionYear(bal, post, headroom, otherTaxWin, filing);
+            convert = res.convert;
+            convTax = res.convTax;
+            taxFromPost = res.taxFromPost;
+            taxFromPre = res.taxFromPre;
+            if (convert > 0) convYearsUsed++;
+            bal = Math.max(0, bal - convert - taxFromPre);
+            post = Math.max(0, post - taxFromPost);
             roth += convert;
             totalConverted += convert;
             totalConvTax += convTax;
+            totalTaxFromPost += taxFromPost;
+            totalTaxFromPre += taxFromPre;
         }
 
         const rmd = isRmdYear && div ? bal / div : 0;
@@ -468,43 +684,108 @@ function compute() {
         const excess = isRmdYear ? rmd - rpi : 0;
         const thr = rpi * (div || divisor);
 
-        rows.push({ age, bal, roth, convert, convTax, rmd, rpi: isRmdYear ? rpi : 0, excess, threshold: thr, isRmdYear, inConvWindow });
+        // Honest counterfactual: no conversions, same RMD/spending rule from rmdAge onward
+        const noConvRmd = isRmdYear && div ? noConvBal / div : 0;
+        const noConvDrawn = isRmdYear ? Math.max(noConvRmd, rpi) : 0;
 
-        if (isRmdYear) bal = Math.max(0, bal - drawn);
+        rows.push({
+            age, bal, post, roth, noConvBal, convert, convTax, taxFromPost, taxFromPre,
+            rmd, rpi: isRmdYear ? rpi : 0, excess, threshold: thr, isRmdYear, inConvWindow
+        });
+
+        if (isRmdYear) {
+            bal = Math.max(0, bal - drawn);
+            noConvBal = Math.max(0, noConvBal - noConvDrawn);
+        }
         bal *= (1 + realGrowth);
+        post *= (1 + realGrowth);
         roth *= (1 + realGrowth);
+        noConvBal *= (1 + realGrowth);
     }
 
-    // Counterfactual: no conversions
-    const yearsToRmd = Math.max(0, rmdAge - currentAge);
-    const projNoConv = preTaxStart * Math.pow(1 + realGrowth, yearsToRmd);
+    return { rows, totalConverted, totalConvTax, totalTaxFromPost, totalTaxFromPre, convYearsUsed };
+}
 
-    // Find row at RMD age for headline stats
-    const rmdRow = rows.find(r => r.age === rmdAge);
-    const projAtRmd = rmdRow ? rmdRow.bal : projNoConv;
-    const rothAtRmd = rmdRow ? rmdRow.roth : 0;
+function compute() {
+    const currentAge = Math.max(30, Math.min(94, Math.round(+document.getElementById('currentAge').value || 60)));
+    const preTaxStart = Math.max(0, +document.getElementById('preTax').value || 0);
+    const postTaxStart = Math.max(0, +document.getElementById('postTax').value || 0);
+    const realGrowth = (+document.getElementById('realGrowth').value || 0) / 100;
+    const rmdAge = +document.getElementById('rmdAge').value || 75;
+    const spending = Math.max(0, +document.getElementById('spending').value || 0);
+    const otherIncome = Math.max(0, +document.getElementById('otherIncome').value || 0);
+    const filing = document.getElementById('filing').value;
+    const convStart = Math.round(+document.getElementById('convStart').value || 60);
+    const convEnd = Math.round(+document.getElementById('convEnd').value || 74);
+    const targetRate = +document.getElementById('targetBracket').value || 0.24;
+    const otherTaxWin = Math.max(0, +document.getElementById('otherTaxableWindow').value || 0);
+
+    const divisor = UNIFORM_LIFETIME[rmdAge];
+    const rpi = Math.max(0, spending - otherIncome);
+    const threshold = rpi * divisor;
+    const grossCeiling = bracketTopGross(targetRate, filing);
+    document.getElementById('bracketCeiling').textContent =
+        `Top of ${(targetRate * 100).toFixed(0)}% bracket = ${fmtFull(grossCeiling)} gross income`;
+
+    // Update collapsed-section summary pills
+    document.getElementById('metaBalances').textContent = `${fmt(preTaxStart)} pre / ${fmt(postTaxStart)} post`;
+    document.getElementById('metaRmd').textContent = `RPI ${fmt(rpi)} · RMD @ ${rmdAge}`;
+    const effConvEnd = Math.min(convEnd, rmdAge - 1);
+    const effConvStart = Math.max(convStart, currentAge);
+    document.getElementById('metaConv').textContent = effConvEnd >= effConvStart
+        ? `${(targetRate * 100).toFixed(0)}% · age ${effConvStart}-${effConvEnd}`
+        : 'none';
+
+    const sim = simulateSchedule({
+        currentAge, preTaxStart, postTaxStart, realGrowth, rmdAge, rpi,
+        filing, convStart, convEnd, grossCeiling, otherTaxWin
+    });
+    const { rows, totalConverted, totalConvTax, totalTaxFromPost, totalTaxFromPre, convYearsUsed } = sim;
+
+    const yearsToRmd = Math.max(0, rmdAge - currentAge);
+    const rmdRow = rows.find(r => r.age === rmdAge) || rows[0];
+    const projAtRmd = rmdRow.bal;
+    const projNoConv = rmdRow.noConvBal;
+    const rothAtRmd = rmdRow.roth;
+    const postAtRmd = rmdRow.post;
     const projRmd = projAtRmd / divisor;
     const gap = projAtRmd - threshold;
     const gapPct = threshold > 0 ? (gap / threshold) * 100 : 0;
+
+    // Also inspect lifetime excess RMDs (rmdAge..95) so verdict doesn't miss 80s/90s spikes
+    const rmdRows = rows.filter(r => r.isRmdYear);
+    const firstOverRow = rmdRows.find(r => r.excess > 100);
+    let peakOverRow = null;
+    for (const r of rmdRows) {
+        if (r.excess > 100 && (!peakOverRow || r.excess > peakOverRow.excess)) peakOverRow = r;
+    }
 
     document.getElementById('rpi').textContent = fmt(rpi);
     document.getElementById('threshold').textContent = fmt(threshold);
     document.getElementById('proj').textContent = fmt(projAtRmd);
     document.getElementById('projSub').textContent =
-        yearsToRmd > 0 ? `${yearsToRmd}yr @ ${(realGrowth*100).toFixed(1)}% real, after conv` : 'already at RMD age';
+        yearsToRmd > 0 ? `${yearsToRmd}yr @ ${(realGrowth * 100).toFixed(1)}% real` : 'already at RMD age';
     document.getElementById('gap').textContent = (gap >= 0 ? '+' : '') + fmt(gap);
-    document.getElementById('gapSub').textContent = (gap >= 0 ? '+' : '') + gapPct.toFixed(0) + '% vs threshold';
-    document.getElementById('gapStat').className = 'stat ' +
-        (gap > threshold * 0.1 ? 'warn' : gap < -threshold * 0.1 ? 'success' : 'amber');
+    document.getElementById('gapSub').textContent = threshold > 0
+        ? `${gap >= 0 ? '+' : ''}${gapPct.toFixed(0)}% vs threshold`
+        : 'no portfolio draw needed';
+    document.getElementById('gapStat').className = 'kpi ' +
+        (gap > threshold * 0.1 ? 'warn' : gap < -threshold * 0.1 && !peakOverRow ? 'success' : 'amber');
 
-    const convYears = Math.max(0, Math.min(convEnd, rmdAge - 1) - convStart + 1);
     const effRate = totalConverted > 0 ? totalConvTax / totalConverted : 0;
     document.getElementById('totConv').textContent = fmt(totalConverted);
-    document.getElementById('totConvSub').textContent = `over ${convYears}yr (age ${convStart}-${Math.min(convEnd, rmdAge - 1)})`;
+    document.getElementById('totConvSub').textContent = convYearsUsed > 0
+        ? `over ${convYearsUsed}yr (age ${effConvStart}-${effConvEnd})`
+        : 'no conversions in window';
     document.getElementById('totConvTax').textContent = fmt(totalConvTax);
-    document.getElementById('totConvTaxSub').textContent = `eff rate ${(effRate * 100).toFixed(1)}%`;
+    const taxSrcNote = totalConvTax > 0
+        ? (totalTaxFromPre > 1 ? (totalTaxFromPost > 1 ? 'post-tax + IRA' : 'paid from IRA') : 'paid from post-tax')
+        : 'no tax paid';
+    document.getElementById('totConvTaxSub').textContent =
+        `${(effRate * 100).toFixed(1)}% eff · ${taxSrcNote}`;
     document.getElementById('rothAtRmd').textContent = fmt(rothAtRmd);
     document.getElementById('projNoConv').textContent = fmt(projNoConv);
+    document.getElementById('postTaxSub').textContent = `post-tax at ${rmdAge}: ${fmt(postAtRmd)}`;
 
     document.getElementById('fRpi').textContent = fmtFull(rpi);
     document.getElementById('fDiv').textContent = divisor;
@@ -516,41 +797,50 @@ function compute() {
     const verdict = document.getElementById('verdict');
     const reductionPct = projNoConv > 0 ? ((projNoConv - projAtRmd) / projNoConv * 100) : 0;
     const convNote = totalConverted > 0
-        ? ` Conversions reduce pre-tax at RMD by ${fmt(projNoConv - projAtRmd)} (${reductionPct.toFixed(0)}%) at ${(effRate * 100).toFixed(1)}% effective rate.`
+        ? ` Conversions cut pre-tax at ${rmdAge} by ${fmt(projNoConv - projAtRmd)} (${reductionPct.toFixed(0)}%) at ${(effRate * 100).toFixed(1)}% effective tax.`
         : '';
-    if (gap < -threshold * 0.1) {
-        verdict.className = 'verdict below';
-        verdict.innerHTML = `<strong>Below threshold.</strong> Projected RMD (${fmt(projRmd)}/yr) is less than what you'd withdraw anyway (${fmt(rpi)}/yr).${convNote}`;
-    } else if (gap > threshold * 0.1) {
+    if (gap > threshold * 0.1) {
         verdict.className = 'verdict above';
-        verdict.innerHTML = `<strong>Above threshold by ${fmt(gap)}.</strong> Projected RMD (${fmt(projRmd)}/yr) exceeds spending need (${fmt(rpi)}/yr) by ${fmt(projRmd - rpi)}/yr.${convNote} Try a higher target bracket or wider conversion window.`;
+        const peakTxt = peakOverRow && peakOverRow.age > rmdAge
+            ? ` Excess peaks at +${fmt(peakOverRow.excess)}/yr at age ${peakOverRow.age}.` : '';
+        verdict.innerHTML = `<strong>Above threshold by ${fmt(gap)}.</strong> Projected RMD (${fmt(projRmd)}/yr) exceeds spending need (${fmt(rpi)}/yr) by ${fmt(projRmd - rpi)}/yr at age ${rmdAge}.${peakTxt}${convNote}`;
+    } else if (gap < -threshold * 0.1 && !peakOverRow) {
+        verdict.className = 'verdict below';
+        verdict.innerHTML = `<strong>Below threshold through age 95.</strong> Projected RMD (${fmt(projRmd)}/yr at ${rmdAge}) stays under your spending need (${fmt(rpi)}/yr) across the entire plan.${convNote}`;
+    } else if (gap < -threshold * 0.1 && peakOverRow) {
+        verdict.className = 'verdict near';
+        verdict.innerHTML = `<strong>Starts below threshold, crosses over at age ${firstOverRow.age}.</strong> First RMD (${fmt(projRmd)}/yr) is below spending (${fmt(rpi)}/yr), but shrinking IRS divisors push RMDs up to +${fmt(peakOverRow.excess)}/yr excess by age ${peakOverRow.age}.${convNote}`;
     } else {
         verdict.className = 'verdict near';
-        verdict.innerHTML = `<strong>Near threshold.</strong> Projected RMD (${fmt(projRmd)}/yr) is close to spending need (${fmt(rpi)}/yr).${convNote}`;
+        const peakTxt = peakOverRow ? ` Peak excess: +${fmt(peakOverRow.excess)}/yr at age ${peakOverRow.age}.` : '';
+        verdict.innerHTML = `<strong>Near threshold.</strong> Projected RMD (${fmt(projRmd)}/yr) is close to spending need (${fmt(rpi)}/yr) at age ${rmdAge}.${peakTxt}${convNote}`;
     }
 
     const tbody = document.getElementById('yearBody');
-    tbody.innerHTML = rows.filter(r => r.age >= Math.max(currentAge, Math.min(convStart, rmdAge - 2))).map(r => {
+    const startShow = Math.max(currentAge, Math.min(effConvStart, rmdAge - 2));
+    tbody.innerHTML = rows.filter(r => r.age >= startShow).map(r => {
         const cls = (r.age === rmdAge ? 'rmd-start ' : '') + (r.isRmdYear && r.excess > 0 ? 'over' : '');
         return `<tr class="${cls}">
             <td>${r.age}</td>
             <td>${fmtFull(r.bal)}</td>
+            <td>${fmtFull(r.post)}</td>
             <td>${fmtFull(r.roth)}</td>
-            <td>${r.convert > 0 ? fmtFull(r.convert) : '-'}</td>
-            <td>${r.convTax > 0 ? fmtFull(r.convTax) : '-'}</td>
-            <td>${r.isRmdYear ? fmtFull(r.rmd) : '-'}</td>
-            <td>${r.isRmdYear ? fmtFull(r.rpi) : '-'}</td>
-            <td>${r.isRmdYear ? (r.excess > 0 ? '+' : '') + fmtFull(r.excess) : '-'}</td>
+            <td>${r.convert > 0 ? fmtFull(r.convert) : '—'}</td>
+            <td>${r.convTax > 0 ? fmtFull(r.convTax) : '—'}</td>
+            <td>${r.isRmdYear ? fmtFull(r.rmd) : '—'}</td>
+            <td>${r.isRmdYear ? fmtFull(r.rpi) : '—'}</td>
+            <td>${r.isRmdYear ? (r.excess > 0 ? '+' : '') + fmtFull(r.excess) : '—'}</td>
         </tr>`;
     }).join('');
 
-    drawChart(rows, currentAge, realGrowth, preTaxStart);
+    drawChart(rows, rmdAge);
 }
 
-function drawChart(rows, currentAge, realGrowth, preTaxStart) {
+function drawChart(rows, rmdAge) {
     const canvas = document.getElementById('chart');
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth;
+    if (!w || rows.length < 2) return;
     const h = 320;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
@@ -558,131 +848,118 @@ function drawChart(rows, currentAge, realGrowth, preTaxStart) {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
 
-    const pad = { l: 70, r: 20, t: 20, b: 36 };
+    const pad = { l: 68, r: 20, t: 20, b: 34 };
     const cw = w - pad.l - pad.r;
     const ch = h - pad.t - pad.b;
 
-    // No-conv baseline (compound preTax forward)
-    const noConvBal = rows.map(r => preTaxStart * Math.pow(1 + realGrowth, r.age - currentAge));
-
     const maxY = Math.max(
-        ...rows.map(r => Math.max(r.bal, r.threshold, r.roth)),
-        ...noConvBal
-    ) * 1.05;
+        100000,
+        ...rows.map(r => Math.max(r.bal, r.threshold, r.roth, r.noConvBal))
+    ) * 1.08;
     const minAge = rows[0].age;
     const maxAge = rows[rows.length - 1].age;
+    const ageSpan = Math.max(1, maxAge - minAge);
 
-    const x = a => pad.l + (a - minAge) / (maxAge - minAge) * cw;
+    const x = a => pad.l + ((a - minAge) / ageSpan) * cw;
     const y = v => pad.t + ch - (v / maxY) * ch;
 
     // Grid
-    ctx.strokeStyle = '#222';
     ctx.lineWidth = 1;
-    ctx.fillStyle = '#666';
-    ctx.font = '10px Monaco, monospace';
+    ctx.font = '11px "IBM Plex Mono", monospace';
     for (let i = 0; i <= 5; i++) {
         const v = (maxY / 5) * i;
         const yy = y(v);
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
         ctx.beginPath();
         ctx.moveTo(pad.l, yy);
         ctx.lineTo(w - pad.r, yy);
         ctx.stroke();
+        ctx.fillStyle = '#6c7889';
         ctx.textAlign = 'right';
-        ctx.fillText(fmt(v), pad.l - 6, yy + 3);
+        ctx.fillText(fmt(v), pad.l - 10, yy + 4);
     }
-    for (let a = Math.ceil(minAge/5)*5; a <= maxAge; a += 5) {
+    for (let a = Math.ceil(minAge / 5) * 5; a <= maxAge; a += 5) {
         const xx = x(a);
+        ctx.strokeStyle = 'rgba(255,255,255,0.04)';
         ctx.beginPath();
         ctx.moveTo(xx, pad.t);
         ctx.lineTo(xx, pad.t + ch);
-        ctx.strokeStyle = '#1f1f1f';
         ctx.stroke();
+        ctx.fillStyle = '#6c7889';
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#666';
-        ctx.fillText(a, xx, h - 18);
+        ctx.fillText(a, xx, h - 12);
     }
 
-    // Fill: red where balance > threshold
-    ctx.fillStyle = 'rgba(255, 107, 107, 0.15)';
-    ctx.beginPath();
-    let started = false;
-    for (let i = 0; i < rows.length; i++) {
-        const r = rows[i];
-        if (!r.isRmdYear) continue;
-        if (r.bal <= r.threshold) {
-            if (started) { ctx.lineTo(x(r.age), y(r.threshold)); started = false; }
-            continue;
-        }
-        if (!started) { ctx.moveTo(x(r.age), y(r.threshold)); started = true; }
-        ctx.lineTo(x(r.age), y(r.bal));
+    // Shade contiguous over-threshold runs cleanly (no cross-run diagonal artifacts)
+    ctx.fillStyle = 'rgba(248, 113, 113, 0.16)';
+    let run = [];
+    const flushRun = () => {
+        if (!run.length) return;
+        ctx.beginPath();
+        ctx.moveTo(x(run[0].age), y(run[0].threshold));
+        for (const r of run) ctx.lineTo(x(r.age), y(r.bal));
+        for (let i = run.length - 1; i >= 0; i--) ctx.lineTo(x(run[i].age), y(run[i].threshold));
+        ctx.closePath();
+        ctx.fill();
+        run = [];
+    };
+    for (const r of rows) {
+        if (r.isRmdYear && r.bal > r.threshold) run.push(r);
+        else flushRun();
     }
-    if (started) {
-        const last = rows[rows.length - 1];
-        ctx.lineTo(x(last.age), y(last.threshold));
-    }
-    ctx.closePath();
-    ctx.fill();
+    flushRun();
 
-    // Threshold line (only from RMD age onward)
-    ctx.strokeStyle = '#51cf66';
+    // Threshold line (RMD age onward)
+    ctx.strokeStyle = '#4ade80';
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
     let first = true;
-    rows.forEach(r => {
-        if (!r.isRmdYear) return;
-        const px = x(r.age), py = y(r.threshold);
-        if (first) { ctx.moveTo(px, py); first = false; } else ctx.lineTo(px, py);
-    });
+    for (const r of rows) {
+        if (!r.isRmdYear) continue;
+        if (first) { ctx.moveTo(x(r.age), y(r.threshold)); first = false; }
+        else ctx.lineTo(x(r.age), y(r.threshold));
+    }
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // No-conv baseline (faded)
-    ctx.strokeStyle = '#888';
+    // No-conversion counterfactual (with honest RMDs)
+    ctx.strokeStyle = '#6c7889';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    rows.forEach((r, i) => {
-        const px = x(r.age), py = y(noConvBal[i]);
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    });
+    rows.forEach((r, i) => i ? ctx.lineTo(x(r.age), y(r.noConvBal)) : ctx.moveTo(x(r.age), y(r.noConvBal)));
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Roth line
-    ctx.strokeStyle = '#c586c0';
+    // Roth balance
+    ctx.strokeStyle = '#c084fc';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    rows.forEach((r, i) => {
-        const px = x(r.age), py = y(r.roth);
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    });
+    rows.forEach((r, i) => i ? ctx.lineTo(x(r.age), y(r.roth)) : ctx.moveTo(x(r.age), y(r.roth)));
     ctx.stroke();
 
-    // Pre-tax balance line (with conversions)
-    ctx.strokeStyle = '#4a9eff';
+    // Pre-tax balance (with conversions)
+    ctx.strokeStyle = '#58a6ff';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    rows.forEach((r, i) => {
-        const px = x(r.age), py = y(r.bal);
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    });
+    rows.forEach((r, i) => i ? ctx.lineTo(x(r.age), y(r.bal)) : ctx.moveTo(x(r.age), y(r.bal)));
     ctx.stroke();
 
     // RMD start marker
-    const rmdAge = +document.getElementById('rmdAge').value;
     if (rmdAge >= minAge && rmdAge <= maxAge) {
         const rx = x(rmdAge);
-        ctx.strokeStyle = '#888';
-        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
         ctx.beginPath();
         ctx.moveTo(rx, pad.t);
         ctx.lineTo(rx, pad.t + ch);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#888';
+        ctx.fillStyle = '#9ba7b7';
         ctx.textAlign = 'left';
-        ctx.fillText(`RMD start (${rmdAge})`, rx + 4, pad.t + 12);
+        ctx.fillText(`RMD starts (${rmdAge})`, rx + 6, pad.t + 12);
     }
 }
 

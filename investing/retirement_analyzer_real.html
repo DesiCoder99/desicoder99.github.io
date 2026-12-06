@@ -4,562 +4,684 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Retirement Path Analyzer (Real Returns)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
     <style>
+        :root {
+            --bg: #0c1016;
+            --surface: #131922;
+            --surface-2: #19212c;
+            --input: #0e131b;
+            --line: rgba(255, 255, 255, 0.08);
+            --line-strong: rgba(255, 255, 255, 0.15);
+            --ink: #e8edf4;
+            --ink-2: #9ba7b7;
+            --ink-3: #6c7889;
+            --accent: #58a6ff;
+            --green: #4ade80;
+            --amber: #fbbf24;
+            --red: #f87171;
+            --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+            --serif: 'Source Serif 4', Georgia, serif;
+            --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Monaco', 'Menlo', monospace;
-            background: #0a0a0a;
-            color: #e0e0e0;
-            padding: 20px;
-            line-height: 1.4;
-        }
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 350px 1fr;
-            gap: 20px;
-        }
-        .panel {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 4px;
-            padding: 20px;
-        }
-        h1 { 
-            color: #4a9eff;
-            margin-bottom: 20px;
-            font-size: 20px;
-        }
-        h2 {
-            color: #4a9eff;
-            margin: 16px 0 12px 0;
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
             font-size: 14px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 6px;
+            -webkit-font-smoothing: antialiased;
         }
-        .input-group {
-            margin-bottom: 12px;
+        .page {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 24px 24px 48px;
         }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--line);
+        }
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--ink-3);
+            font-size: 12px;
+            text-decoration: none;
+            margin-bottom: 6px;
+        }
+        .back:hover { color: var(--accent); }
+        h1 {
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            line-height: 1.15;
+        }
+        .subtitle {
+            color: var(--ink-2);
+            font-size: 13.5px;
+            margin-top: 4px;
+            max-width: 68ch;
+        }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .btn:hover { border-color: var(--accent); background: rgba(88, 166, 255, 0.1); }
+        .btn.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #07111e;
+            font-weight: 600;
+        }
+        .btn.primary:hover { background: #79b8ff; border-color: #79b8ff; }
+        .layout {
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        details.group {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        details.group summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 13px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+        }
+        details.group summary::-webkit-details-marker { display: none; }
+        details.group summary:hover { background: rgba(255, 255, 255, 0.02); }
+        .group-title { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+        .group-meta {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--ink-3);
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-left: auto;
+        }
+        .group-chev { color: var(--ink-3); font-size: 11px; transition: transform 0.15s ease; flex-shrink: 0; }
+        details.group[open] .group-chev { transform: rotate(90deg); }
+        .group-body {
+            padding: 14px 16px 16px;
+            border-top: 1px solid var(--line);
+        }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .input-group { margin-bottom: 11px; }
+        .input-group:last-child { margin-bottom: 0; }
         label {
             display: block;
-            margin-bottom: 3px;
-            color: #a0a0a0;
-            font-size: 11px;
+            margin-bottom: 4px;
+            color: var(--ink-2);
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .check-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 400;
+            color: var(--ink-2);
+            cursor: pointer;
+            margin-bottom: 0;
         }
         input, select {
             width: 100%;
-            padding: 6px 10px;
-            background: #0a0a0a;
-            border: 1px solid #333;
-            border-radius: 3px;
-            color: #e0e0e0;
-            font-size: 12px;
-            font-family: inherit;
+            padding: 7px 10px;
+            background: var(--input);
+            border: 1px solid var(--line-strong);
+            border-radius: 7px;
+            color: var(--ink);
+            font-size: 13px;
+            font-family: var(--mono);
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.15s ease;
         }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #4a9eff;
-        }
-        button {
-            width: 100%;
-            padding: 10px;
-            background: #4a9eff;
-            color: #fff;
-            border: none;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            margin-top: 8px;
-            font-family: inherit;
-        }
-        button:hover { background: #357abd; }
-        .chart-container {
-            position: relative;
-            background: #0a0a0a;
-            border: 1px solid #333;
-            border-radius: 4px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-        }
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        .stat {
-            background: #0a0a0a;
-            padding: 12px;
-            border-radius: 3px;
-            border-left: 2px solid #4a9eff;
-        }
-        .stat-label {
-            color: #808080;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .stat-value {
-            font-size: 20px;
-            font-weight: 700;
-            color: #4a9eff;
+        select { font-family: var(--sans); }
+        input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        .setting-note {
+            font-size: 11px;
+            color: var(--ink-3);
             margin-top: 4px;
+            line-height: 1.45;
         }
-        .warn { border-left-color: #ff6b6b; }
-        .warn .stat-value { color: #ff6b6b; }
-        .success { border-left-color: #51cf66; }
-        .success .stat-value { color: #51cf66; }
+        .strategy-desc {
+            font-size: 11.5px;
+            color: var(--ink-2);
+            background: var(--surface-2);
+            border-radius: 8px;
+            padding: 9px 11px;
+            margin-bottom: 12px;
+            line-height: 1.45;
+        }
+        .event-head, .event-row {
+            display: grid;
+            grid-template-columns: 20px 1fr 48px 66px 24px;
+            gap: 5px;
+            align-items: center;
+        }
+        .event-head {
+            font-size: 10px;
+            color: var(--ink-3);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+        .event-head span { text-align: center; }
+        .event-head span:nth-child(2) { text-align: left; }
+        .event-row { margin-bottom: 5px; }
+        .event-row input[type="text"],
+        .event-row input[type="number"] {
+            padding: 5px 6px;
+            font-size: 11.5px;
+        }
+        .event-row input[type="text"] { font-family: var(--sans); }
+        .event-row input[type="checkbox"] { justify-self: center; }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .chip-btn {
+            padding: 4px 9px;
+            font-size: 11.5px;
+            font-family: var(--sans);
+            background: var(--input);
+            border: 1px solid var(--line-strong);
+            border-radius: 999px;
+            color: var(--ink-2);
+            cursor: pointer;
+        }
+        .chip-btn:hover { border-color: var(--accent); color: var(--ink); }
+        .chip-btn.active {
+            background: rgba(88, 166, 255, 0.16);
+            border-color: var(--accent);
+            color: var(--ink);
+            font-weight: 500;
+        }
         .path-list {
-            max-height: 300px;
+            max-height: 280px;
             overflow-y: auto;
-            background: #0a0a0a;
-            border: 1px solid #333;
-            border-radius: 3px;
-            padding: 8px;
+            background: var(--input);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 6px;
         }
         .path-item {
             padding: 6px 8px;
             margin: 2px 0;
             cursor: pointer;
-            border-radius: 2px;
-            font-size: 11px;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 11.5px;
             display: flex;
             justify-content: space-between;
-        }
-        .path-item:hover {
-            background: #1a1a1a;
-        }
-        .path-item.selected {
-            background: #2a4a6a;
-            border-left: 2px solid #4a9eff;
-        }
-        .path-item.failed {
-            color: #ff6b6b;
-        }
-        .path-item.success {
-            color: #51cf66;
-        }
-        .controls {
-            display: flex;
             gap: 8px;
-            margin-bottom: 12px;
         }
-        .controls button {
-            flex: 1;
-            padding: 6px;
-            font-size: 11px;
-        }
-        .secondary {
-            background: #333;
-        }
-        .secondary:hover {
-            background: #444;
-        }
-        .legend {
+        .path-item:hover { background: rgba(255, 255, 255, 0.04); }
+        .path-item.selected { background: rgba(88, 166, 255, 0.14); }
+        .path-item.failed { color: var(--red); }
+        .path-item.success { color: #9be9b7; }
+        .main {
             display: flex;
-            gap: 16px;
-            margin-top: 12px;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .stat {
+            background: var(--surface);
+            padding: 15px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+        }
+        .stat-label {
+            color: var(--ink-3);
             font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+        .stat-value {
+            font-family: var(--mono);
+            font-size: 22px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            margin-top: 4px;
+            line-height: 1.2;
+        }
+        .stat-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+        .warn .stat-value { color: var(--red); }
+        .success .stat-value { color: var(--green); }
+        .chart-container {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .chart-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
         }
-        .legend-item {
+        .chart-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .chart-sub { font-size: 12px; color: var(--ink-3); }
+        canvas { display: block; width: 100%; }
+        .legend {
             display: flex;
-            align-items: center;
-            gap: 6px;
+            gap: 18px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--ink-2);
+            flex-wrap: wrap;
         }
-        .legend-box {
-            width: 16px;
-            height: 3px;
-            border-radius: 1px;
-        }
-        .note {
-            background: #1a2a1a;
-            padding: 10px;
-            border-left: 3px solid #51cf66;
-            margin-bottom: 12px;
-            font-size: 11px;
-            line-height: 1.5;
-        }
-        @media (max-width: 1200px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-            .stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
+        .legend-item { display: flex; align-items: center; gap: 7px; }
+        .legend-box { width: 14px; height: 3px; border-radius: 2px; }
+        .legend-box.band { height: 10px; border-radius: 2px; }
         .modal-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
+            inset: 0;
+            background: rgba(5, 8, 13, 0.78);
+            backdrop-filter: blur(4px);
             z-index: 1000;
             justify-content: center;
             align-items: center;
+            padding: 16px;
         }
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
         .modal {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 6px;
+            background: var(--surface);
+            border: 1px solid var(--line-strong);
+            border-radius: 14px;
             padding: 24px;
-            width: 400px;
-            max-width: 90%;
+            width: 440px;
+            max-width: 100%;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
         }
         .modal h2 {
-            margin-top: 0;
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 600;
             margin-bottom: 16px;
-            border-bottom: none;
+            color: var(--ink);
         }
         .modal-buttons {
             display: flex;
+            justify-content: flex-end;
             gap: 10px;
             margin-top: 20px;
         }
-        .modal-buttons button {
-            flex: 1;
-            margin-top: 0;
+        @media (max-width: 1100px) {
+            .layout { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-        .setting-note {
-            font-size: 10px;
-            color: #666;
-            margin-top: 4px;
-        }
-        .event-head, .event-row {
-            display: grid;
-            grid-template-columns: 20px 1fr 42px 62px 26px;
-            gap: 4px;
-            align-items: center;
-        }
-        .event-head {
-            font-size: 9px;
-            color: #808080;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
-        }
-        .event-head span { text-align: center; }
-        .event-head span:nth-child(2) { text-align: left; }
-        .event-row { margin-bottom: 4px; }
-        .event-row input[type="text"],
-        .event-row input[type="number"] {
-            padding: 4px 6px;
-            font-size: 11px;
-        }
-        .event-row input[type="checkbox"] {
-            width: auto;
-            justify-self: center;
-        }
-        .info-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #333;
-            color: #888;
-            font-size: 11px;
-            cursor: help;
-            margin-left: 6px;
-            position: relative;
-            vertical-align: middle;
-        }
-        .info-icon:hover {
-            background: #4a9eff;
-            color: #fff;
-        }
-        .info-icon .tooltip {
-            display: none;
-            position: absolute;
-            bottom: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #222;
-            border: 1px solid #444;
-            border-radius: 4px;
-            padding: 10px 12px;
-            width: 280px;
-            font-size: 11px;
-            line-height: 1.5;
-            color: #ccc;
-            z-index: 100;
-            margin-bottom: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        }
-        .info-icon .tooltip::after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            border: 6px solid transparent;
-            border-top-color: #444;
-        }
-        .info-icon:hover .tooltip {
-            display: block;
-        }
-        .tooltip-title {
-            color: #4a9eff;
-            font-weight: 600;
-            margin-bottom: 6px;
+        @media (max-width: 560px) {
+            .page { padding: 16px; }
         }
     </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7dc12387e402485a95b9d4806838764c"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
-    <div class="container">
-        <div class="panel">
-            <h1>Retirement Path Analyzer</h1>
-            
-            <div class="note">
-                All values in REAL (inflation-adjusted) terms <br>
-                Disclaimer: This is a simplified model for educational purposes only, not investing advice DYOR.
-            </div>
-            
-            <h2>Portfolio</h2>
-            <div class="input-group">
-                <label>Starting Value ($)</label>
-                <input type="number" id="portfolio" value="1000000" step="100000" oninput="updateStrategyInputs()">
-            </div>
-            <div class="input-group">
-                <label>Start Age</label>
-                <input type="number" id="startAge" value="50" min="30" max="70">
-            </div>
-            <div class="input-group">
-                <label>Years</label>
-                <input type="number" id="years" value="40" min="10" max="60">
-            </div>
-            
-            <h2>Strategy</h2>
-            <div class="input-group">
-                <label>
-                    Withdrawal Method
-                    <span class="info-icon" id="strategyInfo">?
-                        <span class="tooltip" id="strategyTooltip">
-                            <div class="tooltip-title">Guardrails + Common Sense</div>
-                            <div>Uses 5-year moving average as baseline. Adjusts when portfolio crosses ±20% of baseline. Health score raises spending when portfolio can sustain 1.5x years remaining. Panic cut when WR too high.</div>
-                        </span>
-                    </span>
-                </label>
-                <select id="strategy" onchange="updateStrategyInputs()">
-                    <option value="constant">Constant Dollar</option>
-                    <option value="percent">Portfolio %</option>
-                    <option value="guardrails">Guardrails</option>
-                    <option value="gk">Guyton-Klinger</option>
-                    <option value="gk_panic">GK + Panic Threshold</option>
-                    <option value="gr_commonsense" selected>Guardrails + Common Sense</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <label id="withdrawalLabel">Annual Spending ($/yr, real)</label>
-                <input type="number" id="withdrawal" value="60000" step="5000" oninput="updateStrategyInputs()">
-            </div>
-            <div class="input-group">
-                <label>Floor ($/yr, real)</label>
-                <input type="number" id="floor" value="40000" step="5000">
-            </div>
-            
-            <div id="guardrailsInputs" style="display: none;">
-                <h2>Guardrails</h2>
-                <div class="input-group">
-                    <label>Portfolio Trigger (±%)</label>
-                    <input type="number" id="portTrigger" value="20" min="5" max="50">
-                </div>
-                <div class="input-group">
-                    <label>Spending Adjust (±%)</label>
-                    <input type="number" id="spendAdjust" value="10" min="5" max="30">
-                </div>
-                <div class="input-group">
-                    <label>
-                        <input type="checkbox" id="grAbsFloor" checked style="width: auto; margin-right: 5px;">
-                        Absolute guardrail floor
-                    </label>
-                    <div class="setting-note">Also test the portfolio against the balance needed to sustain current spending at the initial rate. Without this, the 5-year moving-average baseline drifts down with a slow decline and the cut never fires. Uncheck for v1 behavior.</div>
-                </div>
-                <div class="input-group">
-                    <label>
-                        <input type="checkbox" id="grCutPriority" checked style="width: auto; margin-right: 5px;">
-                        Guardrail cut overrides health score
-                    </label>
-                    <div class="setting-note">v1 took max(guardrail, health). Health sits at 1.0 when idle, so max(0.9, 1.0) discarded every cut and the downside guardrail never fired at all. Uncheck for v1 behavior.</div>
-                </div>
-            </div>
-            
-            <div id="gkInputs" style="display: none;">
-                <h2>Guyton-Klinger</h2>
-                <div class="input-group">
-                    <label>Upper Limit (%)</label>
-                    <input type="number" id="gkUpper" value="20" min="10" max="30">
-                </div>
-                <div class="input-group">
-                    <label>Lower Limit (%)</label>
-                    <input type="number" id="gkLower" value="15" min="10" max="25">
-                </div>
-                <div class="input-group">
-                    <label>Suspend Cuts in Final N Years</label>
-                    <input type="number" id="gkCprFinalYears" value="15" min="0" max="30">
-                    <div class="setting-note">Guyton-Klinger suspends the capital preservation rule near the end of the plan, when a high withdrawal rate is no longer a threat. Set to 0 for v1 behavior.</div>
-                </div>
-            </div>
-            
-            <h2>Additional Cash Flows</h2>
-            <div class="input-group">
-                <label>Social Security / Pension ($/yr)</label>
-                <input type="number" id="income" value="20000" step="5000">
-            </div>
-            <div class="input-group">
-                <label>
-                    <input type="checkbox" id="incomeInflationAdjusted" checked style="width: auto; margin-right: 5px;">
-                    Adjust for inflation (real dollars)
-                </label>
-            </div>
-            <div class="input-group">
-                <label>Income Start Age</label>
-                <input type="number" id="incomeStartAge" value="65" min="50" max="75">
-            </div>
-            <div class="input-group">
-                <label>Mortgage / Debt ($/yr)</label>
-                <input type="number" id="debt" value="10000" step="5000">
-            </div>
-            <div class="input-group">
-                <label>
-                    <input type="checkbox" id="debtInflationAdjusted" style="width: auto; margin-right: 5px;">
-                    Adjust for inflation (real dollars)
-                </label>
-            </div>
-            <div class="input-group">
-                <label>Debt End Age</label>
-                <input type="number" id="debtEndAge" value="70" min="50" max="90">
-            </div>
-
-            <h2>Life Events</h2>
-            <div class="setting-note" style="margin-bottom: 8px;">
-                Recurring cashflow changes starting at a given age. Positive = money in
-                (second SS claim, mortgage paid off). Negative = new recurring expense.
-                "R" = real dollars; unchecked decays at the inflation rate.
-            </div>
-            <div class="event-head">
-                <span>On</span><span>Label</span><span>Age</span><span>$/mo</span><span>R</span>
-            </div>
-            <div id="eventRows"></div>
-
-            <h2>Market (Real Returns)</h2>
-            <div class="input-group">
-                <label>Return Model</label>
-                <select id="returnModel" onchange="updateReturnModelInputs()">
-                    <option value="montecarlo">Monte Carlo</option>
-                    <option value="bootstrap">Historical Bootstrap (1928-2023)</option>
-                </select>
-            </div>
-            <div id="monteCarloInputs">
-                <div class="input-group">
-                    <label>Expected Real Return (%)</label>
-                    <input type="number" id="expReturn" value="5.0" step="0.1">
-                </div>
-                <div class="input-group">
-                    <label>Volatility (%)</label>
-                    <input type="number" id="volatility" value="10" step="1">
-                </div>
-                <div class="input-group">
-                    <label>Autocorrelation</label>
-                    <input type="number" id="autocorr" value="-0.1" step="0.05" min="-0.5" max="0.5">
-                    <div class="setting-note">0 = i.i.d., positive = momentum, negative = mean reversion</div>
-                </div>
-            </div>
-            <div id="bootstrapInputs" style="display: none;">
-                <div class="input-group">
-                    <label>Block Size (years)</label>
-                    <input type="number" id="blockSize" value="7" min="1" max="20">
-                    <div class="setting-note">Contiguous years sampled together to preserve market cycles</div>
-                </div>
-            </div>
-            
-            <h2>Simulation</h2>
-            <div class="input-group">
-                <label>Paths</label>
-                <select id="numPaths">
-                    <option value="50">50 (fast)</option>
-                    <option value="100" selected>100 (balanced)</option>
-                    <option value="200">200 (detailed)</option>
-                    <option value="500">500 (comprehensive)</option>
-                </select>
-            </div>
-
-            <button onclick="runSimulation()">Run Simulation</button>
-            <button class="secondary" onclick="openSettings()">Advanced Settings</button>
-            <button onclick="saveToURL()" style="background: #845ef7;">Save Config to URL</button>
-            <button class="secondary" onclick="exportToCSV()">Export Selected to CSV</button>
-            
-            <h2>Path Selection</h2>
-            <div class="controls">
-                <button class="secondary" onclick="showAll()">All</button>
-                <button class="secondary" onclick="showFailed()">Failed</button>
-                <button class="secondary" onclick="showSuccess()">Success</button>
-                <button class="secondary" onclick="showMedian()">Median</button>
-            </div>
-            <div class="controls">
-                <button class="secondary" onclick="showQoLFailed()">QoL Failed</button>
-                <button class="secondary" onclick="showDepleted()">Depleted</button>
-            </div>
-            
-            <div class="path-list" id="pathList"></div>
-        </div>
-        
+<div class="page">
+    <header class="topbar">
         <div>
+            <a href="/" class="back">&larr; Devpit</a>
+            <h1>Retirement Path Analyzer</h1>
+            <p class="subtitle">Explore dynamic withdrawal strategies, spending guardrails, and exact failure trajectories in real (inflation-adjusted) dollars. Educational model — no taxes or fees.</p>
+        </div>
+        <div class="top-actions">
+            <button class="btn" type="button" onclick="openSettings()">Advanced</button>
+            <button class="btn" type="button" onclick="saveToURL()">Copy Link</button>
+            <button class="btn" type="button" onclick="exportToCSV()">Export CSV</button>
+            <button class="btn primary" type="button" onclick="runSimulation()">Run Simulation</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <details class="group" open>
+                <summary>
+                    <span class="group-title">Portfolio &amp; Strategy</span>
+                    <span class="group-meta" id="metaCore"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="input-group">
+                        <label for="portfolio">Starting Portfolio ($)</label>
+                        <input type="number" id="portfolio" value="1000000" step="100000" oninput="updateStrategyInputs()">
+                    </div>
+                    <div class="row2">
+                        <div class="input-group">
+                            <label for="startAge">Start Age</label>
+                            <input type="number" id="startAge" value="50" min="30" max="80" oninput="updateSummaries()">
+                        </div>
+                        <div class="input-group">
+                            <label for="years">Horizon (Years)</label>
+                            <input type="number" id="years" value="40" min="10" max="60" oninput="updateSummaries()">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="strategy">Withdrawal Strategy</label>
+                        <select id="strategy" onchange="updateStrategyInputs()">
+                            <option value="constant">Constant Dollar</option>
+                            <option value="percent">Portfolio %</option>
+                            <option value="guardrails">Guardrails</option>
+                            <option value="gk">Guyton-Klinger</option>
+                            <option value="gk_panic">GK + Panic Threshold</option>
+                            <option value="gr_commonsense" selected>Guardrails + Common Sense</option>
+                        </select>
+                    </div>
+                    <div class="strategy-desc" id="strategyDesc"></div>
+                    <div class="row2">
+                        <div class="input-group">
+                            <label id="withdrawalLabel" for="withdrawal">Annual Spending ($/yr)</label>
+                            <input type="number" id="withdrawal" value="60000" step="5000" oninput="updateStrategyInputs()">
+                        </div>
+                        <div class="input-group">
+                            <label for="floor">Spending Floor ($/yr)</label>
+                            <input type="number" id="floor" value="40000" step="5000" oninput="updateSummaries()">
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="group" id="rulesGroup">
+                <summary>
+                    <span class="group-title">Strategy Rules</span>
+                    <span class="group-meta" id="metaRules"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div id="guardrailsInputs" style="display: none;">
+                        <div class="row2">
+                            <div class="input-group">
+                                <label for="portTrigger">Portfolio Trigger (&plusmn;%)</label>
+                                <input type="number" id="portTrigger" value="20" min="5" max="50" oninput="updateSummaries()">
+                            </div>
+                            <div class="input-group">
+                                <label for="spendAdjust">Spending Adjust (&plusmn;%)</label>
+                                <input type="number" id="spendAdjust" value="10" min="5" max="30" oninput="updateSummaries()">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label class="check-label">
+                                <input type="checkbox" id="grAbsFloor" checked>
+                                Absolute guardrail floor
+                            </label>
+                            <div class="setting-note">Tests portfolio against balance needed at initial net rate so a slow drift still triggers cuts.</div>
+                        </div>
+                        <div class="input-group">
+                            <label class="check-label">
+                                <input type="checkbox" id="grCutPriority" checked>
+                                Guardrail cut overrides health score
+                            </label>
+                            <div class="setting-note">Prevents idle health score (1.0) from canceling downside cuts.</div>
+                        </div>
+                    </div>
+
+                    <div id="gkInputs" style="display: none;">
+                        <div class="row2">
+                            <div class="input-group">
+                                <label for="gkUpper">Upper Limit (%)</label>
+                                <input type="number" id="gkUpper" value="20" min="10" max="30" oninput="updateSummaries()">
+                            </div>
+                            <div class="input-group">
+                                <label for="gkLower">Lower Limit (%)</label>
+                                <input type="number" id="gkLower" value="15" min="10" max="25" oninput="updateSummaries()">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="gkCprFinalYears">Suspend Cuts in Final N Years</label>
+                            <input type="number" id="gkCprFinalYears" value="15" min="0" max="30" oninput="updateSummaries()">
+                            <div class="setting-note">Suspends capital preservation cuts late in retirement when a high withdrawal rate is safe.</div>
+                        </div>
+                    </div>
+
+                    <div id="noExtraRules" class="setting-note" style="display: none;">
+                        No extra rule parameters for this strategy.
+                    </div>
+                </div>
+            </details>
+
+            <details class="group">
+                <summary>
+                    <span class="group-title">Cash Flows &amp; Debt</span>
+                    <span class="group-meta" id="metaFlows"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="row2">
+                        <div class="input-group">
+                            <label for="income">SS / Pension ($/yr)</label>
+                            <input type="number" id="income" value="20000" step="5000" oninput="updateSummaries()">
+                        </div>
+                        <div class="input-group">
+                            <label for="incomeStartAge">Income Start Age</label>
+                            <input type="number" id="incomeStartAge" value="65" min="50" max="75" oninput="updateSummaries()">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="check-label">
+                            <input type="checkbox" id="incomeInflationAdjusted" checked>
+                            Income adjusts for inflation (real $)
+                        </label>
+                    </div>
+                    <div class="row2">
+                        <div class="input-group">
+                            <label for="debt">Mortgage / Debt ($/yr)</label>
+                            <input type="number" id="debt" value="10000" step="5000" oninput="updateSummaries()">
+                        </div>
+                        <div class="input-group">
+                            <label for="debtEndAge">Debt End Age</label>
+                            <input type="number" id="debtEndAge" value="70" min="50" max="90" oninput="updateSummaries()">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="check-label">
+                            <input type="checkbox" id="debtInflationAdjusted">
+                            Debt adjusts for inflation (real $)
+                        </label>
+                    </div>
+                </div>
+            </details>
+
+            <details class="group">
+                <summary>
+                    <span class="group-title">Life Events</span>
+                    <span class="group-meta" id="metaEvents"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="setting-note" style="margin-bottom: 10px;">
+                        Recurring monthly cashflow changes starting at Age (+ = inflow, &minus; = expense). "R" = real dollars; unchecked decays from today at the inflation rate.
+                    </div>
+                    <div class="event-head">
+                        <span>On</span><span>Label</span><span>Age</span><span>$/mo</span><span>R</span>
+                    </div>
+                    <div id="eventRows"></div>
+                </div>
+            </details>
+
+            <details class="group">
+                <summary>
+                    <span class="group-title">Market &amp; Simulation</span>
+                    <span class="group-meta" id="metaMarket"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="input-group">
+                        <label for="returnModel">Return Model</label>
+                        <select id="returnModel" onchange="updateReturnModelInputs()">
+                            <option value="montecarlo">Monte Carlo (AR(1) Real)</option>
+                            <option value="bootstrap">Historical Bootstrap (S&amp;P 500, 1928-2023)</option>
+                        </select>
+                    </div>
+                    <div id="monteCarloInputs">
+                        <div class="row2">
+                            <div class="input-group">
+                                <label for="expReturn">Real Return (%)</label>
+                                <input type="number" id="expReturn" value="5.0" step="0.1" oninput="updateSummaries()">
+                            </div>
+                            <div class="input-group">
+                                <label for="volatility">Volatility (%)</label>
+                                <input type="number" id="volatility" value="10" step="1" oninput="updateSummaries()">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="autocorr">Autocorrelation</label>
+                            <input type="number" id="autocorr" value="-0.1" step="0.05" min="-0.5" max="0.5" oninput="updateSummaries()">
+                            <div class="setting-note">0 = i.i.d., positive = momentum, negative = mean reversion</div>
+                        </div>
+                    </div>
+                    <div id="bootstrapInputs" style="display: none;">
+                        <div class="input-group">
+                            <label for="blockSize">Block Size (Years)</label>
+                            <input type="number" id="blockSize" value="7" min="1" max="20" oninput="updateSummaries()">
+                            <div class="setting-note">Samples contiguous S&amp;P 500 real return blocks (8.15% arith / 19.5% vol).</div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="numPaths">Simulated Paths</label>
+                        <select id="numPaths" onchange="updateSummaries()">
+                            <option value="50">50 (fast)</option>
+                            <option value="100">100 (quick)</option>
+                            <option value="200" selected>200 (balanced)</option>
+                            <option value="500">500 (detailed)</option>
+                            <option value="1000">1,000 (high precision)</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+
+            <details class="group" open>
+                <summary>
+                    <span class="group-title">Path Inspector</span>
+                    <span class="group-meta" id="metaPaths">click paths to isolate</span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="filter-bar" id="filterBar">
+                        <button class="chip-btn active" type="button" data-filter="all" onclick="showAll()">All</button>
+                        <button class="chip-btn" type="button" data-filter="failed" onclick="showFailed()">Failed</button>
+                        <button class="chip-btn" type="button" data-filter="qol" onclick="showQoLFailed()">QoL Failed</button>
+                        <button class="chip-btn" type="button" data-filter="depleted" onclick="showDepleted()">Depleted</button>
+                        <button class="chip-btn" type="button" data-filter="success" onclick="showSuccess()">Success</button>
+                        <button class="chip-btn" type="button" data-filter="median" onclick="showMedian()">Median</button>
+                    </div>
+                    <div class="path-list" id="pathList"></div>
+                </div>
+            </details>
+        </aside>
+
+        <main class="main">
             <div class="stats">
                 <div class="stat" id="successStat">
                     <div class="stat-label">Success Rate</div>
                     <div class="stat-value">--</div>
+                    <div class="stat-sub" id="successSub"></div>
                 </div>
                 <div class="stat">
-                    <div class="stat-label">Median Final</div>
+                    <div class="stat-label">Median Final Portfolio</div>
                     <div class="stat-value" id="medianFinal">--</div>
+                    <div class="stat-sub" id="p10Sub"></div>
                 </div>
                 <div class="stat">
                     <div class="stat-label">Worst Case</div>
                     <div class="stat-value" id="worstCase">--</div>
+                    <div class="stat-sub">minimum ending balance</div>
                 </div>
                 <div class="stat">
                     <div class="stat-label">Best Case</div>
                     <div class="stat-value" id="bestCase">--</div>
+                    <div class="stat-sub">maximum ending balance</div>
                 </div>
             </div>
-            
-            <div class="chart-container">
-                <h2 style="margin-top: 0;">Portfolio Value Over Time (Real $)</h2>
-                <canvas id="portfolioChart" width="1200" height="500"></canvas>
+
+            <section class="chart-container">
+                <div class="chart-head">
+                    <div class="chart-title">Portfolio Value Over Time</div>
+                    <div class="chart-sub">Real dollars &middot; P10–P90 band, median trajectory, and failed paths highlighted</div>
+                </div>
+                <canvas id="portfolioChart" height="360"></canvas>
                 <div class="legend" id="portfolioLegend"></div>
-            </div>
-            
-            <div class="chart-container">
-                <h2 style="margin-top: 0;">Annual Withdrawal (Real $)</h2>
-                <canvas id="withdrawalChart" width="1200" height="400"></canvas>
+            </section>
+
+            <section class="chart-container">
+                <div class="chart-head">
+                    <div class="chart-title">Annual Spending (Withdrawal)</div>
+                    <div class="chart-sub">Real $/yr discretionary spending after guardrails &amp; panic rules</div>
+                </div>
+                <canvas id="withdrawalChart" height="290"></canvas>
                 <div class="legend" id="withdrawalLegend"></div>
-            </div>
-            
-            <div class="chart-container">
-                <h2 style="margin-top: 0;">Withdrawal Rate (% of Portfolio)</h2>
-                <canvas id="rateChart" width="1200" height="400"></canvas>
-            </div>
-            
-            <div class="chart-container">
-                <h2 style="margin-top: 0;">Withdrawal Distribution (All Paths, All Years)</h2>
-                <canvas id="histogramChart" width="1200" height="400"></canvas>
-            </div>
-        </div>
+            </section>
+
+            <section class="chart-container">
+                <div class="chart-head">
+                    <div class="chart-title">Net Portfolio Withdrawal Rate</div>
+                    <div class="chart-sub">Beginning-of-year net draw (spending + debt &minus; income) / portfolio</div>
+                </div>
+                <canvas id="rateChart" height="270"></canvas>
+            </section>
+
+            <section class="chart-container">
+                <div class="chart-head">
+                    <div class="chart-title">Spending Distribution</div>
+                    <div class="chart-sub">All years across currently selected paths</div>
+                </div>
+                <canvas id="histogramChart" height="260"></canvas>
+            </section>
+        </main>
     </div>
+</div>
 
     <!-- Settings Modal -->
     <div class="modal-overlay" id="settingsModal">
@@ -567,40 +689,40 @@
             <h2>Advanced Settings</h2>
 
             <div class="input-group">
-                <label>Assumed Inflation Rate (%)</label>
+                <label for="inflationRate">Assumed Inflation Rate (%)</label>
                 <input type="number" id="inflationRate" value="3.0" step="0.1" min="0" max="10">
-                <div class="setting-note">Used to discount nominal (non-inflation-adjusted) income and debt over time</div>
+                <div class="setting-note">Used to discount fixed-nominal income, debt, and life events over time from today.</div>
             </div>
 
             <div class="input-group">
-                <label>Spending Ceiling ($/yr)</label>
+                <label for="spendingCeiling">Spending Ceiling ($/yr)</label>
                 <input type="number" id="spendingCeiling" value="500000" step="50000" min="0">
-                <div class="setting-note">Maximum annual withdrawal to prevent runaway spending. Set to 0 for no ceiling.</div>
+                <div class="setting-note">Maximum annual spending cap (0 = uncapped).</div>
             </div>
 
             <div class="input-group">
-                <label>Panic Cut Threshold (%)</label>
-                <input type="number" id="panicThreshold" value="10" step="0.5" min="5" max="15">
-                <div class="setting-note">Withdrawal rate that triggers a 15% spending cut (Guardrails+CommonSense only)</div>
+                <label for="panicThreshold">Panic Cut Threshold (%)</label>
+                <input type="number" id="panicThreshold" value="10" step="0.5" min="5" max="20">
+                <div class="setting-note">Net withdrawal rate that triggers an emergency 15% cut (Guardrails+CS and GK+Panic).</div>
             </div>
 
             <div class="input-group">
-                <label>
-                    <input type="checkbox" id="panicFloorRelease" checked style="width: auto; margin-right: 5px;">
+                <label class="check-label">
+                    <input type="checkbox" id="panicFloorRelease" checked>
                     Release panic floor on recovery
                 </label>
-                <div class="setting-note">A panic cut pins the spending floor to the reduced amount. This restores the original floor once the withdrawal rate recovers to 80% of the threshold. Uncheck for v1 behavior (floor stays pinned for the rest of the run).</div>
+                <div class="setting-note">Restores the original spending floor once net WR drops below 80% of the panic threshold.</div>
             </div>
 
             <div class="input-group">
-                <label>Random Seed</label>
+                <label for="rngSeed">Random Seed</label>
                 <input type="number" id="rngSeed" value="" placeholder="blank = random each run">
-                <div class="setting-note">Fix the seed to get an identical return sequence across runs. Required for meaningful A/B against the v1 page.</div>
+                <div class="setting-note">Set a fixed integer seed to reproduce identical return paths across runs.</div>
             </div>
 
             <div class="modal-buttons">
-                <button class="secondary" onclick="closeSettings()">Cancel</button>
-                <button onclick="saveSettings()">Save</button>
+                <button class="btn" type="button" onclick="closeSettings()">Cancel</button>
+                <button class="btn primary" type="button" onclick="saveSettings()">Save &amp; Run</button>
             </div>
         </div>
     </div>
@@ -609,109 +731,23 @@
         // S&P 500 Real Total Returns (inflation-adjusted), 1928-2023
         // Source: NYU Stern, Robert Shiller data
         const HISTORICAL_RETURNS = [
-            0.3942,   // 1928
-            -0.1466,  // 1929
-            -0.2644,  // 1930
-            -0.4384,  // 1931
-            -0.0864,  // 1932
-            0.4998,   // 1933
-            -0.0544,  // 1934
-            0.4367,   // 1935
-            0.3192,   // 1936
-            -0.3534,  // 1937
-            0.2928,   // 1938
-            -0.0590,  // 1939
-            -0.1067,  // 1940
-            -0.1277,  // 1941
-            0.1317,   // 1942
-            0.2221,   // 1943
-            0.1653,   // 1944
-            0.3444,   // 1945
-            -0.1170,  // 1946
-            -0.0021,  // 1947
-            -0.0046,  // 1948
-            0.1030,   // 1949
-            0.2506,   // 1950
-            0.1678,   // 1951
-            0.1143,   // 1952
-            0.0144,   // 1953
-            0.5256,   // 1954
-            0.2584,   // 1955
-            0.0348,   // 1956
-            -0.1349,  // 1957
-            0.3968,   // 1958
-            0.0848,   // 1959
-            -0.0143,  // 1960
-            0.2361,   // 1961
-            -0.1081,  // 1962
-            0.2089,   // 1963
-            0.1448,   // 1964
-            0.0906,   // 1965
-            -0.1285,  // 1966
-            0.2009,   // 1967
-            0.0679,   // 1968
-            -0.1218,  // 1969
-            -0.0012,  // 1970
-            0.1080,   // 1971
-            0.1557,   // 1972
-            -0.2337,  // 1973
-            -0.3617,  // 1974
-            0.3149,   // 1975
-            0.1915,   // 1976
-            -0.1153,  // 1977
-            -0.0007,  // 1978
-            0.0586,   // 1979
-            0.2034,   // 1980
-            -0.0985,  // 1981
-            0.1476,   // 1982
-            0.1727,   // 1983
-            0.0144,   // 1984
-            0.2633,   // 1985
-            0.1462,   // 1986
-            0.0203,   // 1987
-            0.1240,   // 1988
-            0.2725,   // 1989
-            -0.0656,  // 1990
-            0.2631,   // 1991
-            0.0446,   // 1992
-            0.0706,   // 1993
-            -0.0154,  // 1994
-            0.3320,   // 1995
-            0.2026,   // 1996
-            0.3101,   // 1997
-            0.2667,   // 1998
-            0.1879,   // 1999
-            -0.1214,  // 2000
-            -0.1304,  // 2001
-            -0.2337,  // 2002
-            0.2618,   // 2003
-            0.0749,   // 2004
-            0.0161,   // 2005
-            0.1317,   // 2006
-            0.0140,   // 2007
-            -0.3849,  // 2008
-            0.2345,   // 2009
-            0.1278,   // 2010
-            -0.0003,  // 2011
-            0.1374,   // 2012
-            0.2997,   // 2013
-            0.1039,   // 2014
-            0.0073,   // 2015
-            0.0954,   // 2016
-            0.1942,   // 2017
-            -0.0623,  // 2018
-            0.2861,   // 2019
-            0.1588,   // 2020
-            0.2125,   // 2021
-            -0.2416,  // 2022
-            0.2226    // 2023
+            0.3942, -0.1466, -0.2644, -0.4384, -0.0864, 0.4998, -0.0544, 0.4367,
+            0.3192, -0.3534, 0.2928, -0.0590, -0.1067, -0.1277, 0.1317, 0.2221,
+            0.1653, 0.3444, -0.1170, -0.0021, -0.0046, 0.1030, 0.2506, 0.1678,
+            0.1143, 0.0144, 0.5256, 0.2584, 0.0348, -0.1349, 0.3968, 0.0848,
+            -0.0143, 0.2361, -0.1081, 0.2089, 0.1448, 0.0906, -0.1285, 0.2009,
+            0.0679, -0.1218, -0.0012, 0.1080, 0.1557, -0.2337, -0.3617, 0.3149,
+            0.1915, -0.1153, -0.0007, 0.0586, 0.2034, -0.0985, 0.1476, 0.1727,
+            0.0144, 0.2633, 0.1462, 0.0203, 0.1240, 0.2725, -0.0656, 0.2631,
+            0.0446, 0.0706, -0.0154, 0.3320, 0.2026, 0.3101, 0.2667, 0.1879,
+            -0.1214, -0.1304, -0.2337, 0.2618, 0.0749, 0.0161, 0.1317, 0.0140,
+            -0.3849, 0.2345, 0.1278, -0.0003, 0.1374, 0.2997, 0.1039, 0.0073,
+            0.0954, 0.1942, -0.0623, 0.2861, 0.1588, 0.2125, -0.2416, 0.2226
         ];
-        const HISTORICAL_YEARS = { start: 1928, end: 2023 };
 
         let simulationResults = null;
         let selectedPaths = new Set();
-        
-        // Seedable PRNG so a run can be reproduced exactly (needed to A/B against v1)
+
         function mulberry32(seed) {
             let a = seed >>> 0;
             return function() {
@@ -725,98 +761,64 @@
         let rand = Math.random;
 
         function randn() {
-            let u1 = rand();
-            let u2 = rand();
+            const u1 = Math.max(1e-12, 1 - rand());
+            const u2 = rand();
             return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
         }
 
-        // Generate return sequence based on selected model
+        // Generate real annual return sequence (single draw per year, stationary Year-0 AR(1))
         function generateReturns(inputs) {
             const { years, returnModel, expReturn, volatility, autocorr, blockSize } = inputs;
             const returns = [];
 
             if (returnModel === 'bootstrap') {
-                // Historical block bootstrap
-                let yearIndex = 0;
+                const blk = Math.max(1, Math.min(HISTORICAL_RETURNS.length, blockSize || 7));
                 while (returns.length < years) {
-                    // Pick a random starting point (circular - can wrap around)
                     const startIdx = Math.floor(rand() * HISTORICAL_RETURNS.length);
-
-                    // Sample a block of consecutive years
-                    for (let i = 0; i < blockSize && returns.length < years; i++) {
-                        const idx = (startIdx + i) % HISTORICAL_RETURNS.length;
-                        returns.push(HISTORICAL_RETURNS[idx]);
+                    for (let i = 0; i < blk && returns.length < years; i++) {
+                        returns.push(HISTORICAL_RETURNS[(startIdx + i) % HISTORICAL_RETURNS.length]);
                     }
                 }
             } else {
-                // Monte Carlo with optional autocorrelation (AR(1) model)
-                let prevReturn = expReturn; // Start at expected return
-
+                const rho = Math.max(-0.9, Math.min(0.9, autocorr || 0));
+                const innov = volatility * Math.sqrt(1 - rho * rho);
+                let prevReturn = expReturn;
                 for (let i = 0; i < years; i++) {
-                    const shock = volatility * randn();
-                    let realReturn;
-
-                    if (autocorr === 0) {
-                        // Standard i.i.d.
-                        realReturn = expReturn + shock;
-                    } else {
-                        // AR(1): return = (1-rho)*mean + rho*prev + shock
-                        // Adjusted volatility to maintain same unconditional variance
-                        const adjustedVol = volatility * Math.sqrt(1 - autocorr * autocorr);
-                        realReturn = expReturn * (1 - autocorr) + autocorr * prevReturn + adjustedVol * randn();
-                    }
-
-                    returns.push(realReturn);
-                    prevReturn = realReturn;
+                    const z = randn();
+                    const realReturn = (i === 0 || rho === 0)
+                        ? expReturn + volatility * z
+                        : expReturn + rho * (prevReturn - expReturn) + innov * z;
+                    const clamped = Math.max(-0.95, realReturn);
+                    returns.push(clamped);
+                    prevReturn = clamped;
                 }
             }
-
             return returns;
         }
-        
-        function fmt(val, decimals = 0) {
-            if (!val && val !== 0) return '--';
-            return val.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-        }
-        
+
         function fmtM(val) {
-            if (!val && val !== 0) return '--';
-            return '$' + (val / 1e6).toFixed(2) + 'M';
+            if (val == null || !isFinite(val)) return '--';
+            const sign = val < 0 ? '-' : '';
+            const a = Math.abs(val);
+            if (a >= 1e6) return sign + '$' + (a / 1e6).toFixed(2) + 'M';
+            return sign + '$' + Math.round(a / 1e3) + 'K';
         }
-        
+
         function fmtK(val) {
-            if (!val && val !== 0) return '--';
-            return '$' + (val / 1e3).toFixed(0) + 'K';
+            if (val == null || !isFinite(val)) return '--';
+            const sign = val < 0 ? '-' : '';
+            return sign + '$' + Math.round(Math.abs(val) / 1e3) + 'K';
         }
-        
+
         const STRATEGY_INFO = {
-            constant: {
-                title: 'Constant Dollar',
-                desc: 'Withdraw a fixed amount (in real dollars) every year regardless of portfolio performance. Simple but inflexible - doesn\'t adapt to market conditions.'
-            },
-            percent: {
-                title: 'Portfolio Percentage',
-                desc: 'Withdraw a fixed percentage of current portfolio value each year. Spending varies with market - high in good years, low in bad years. Never depletes but can be volatile.'
-            },
-            guardrails: {
-                title: 'Guardrails',
-                desc: 'Starts with base withdrawal. If portfolio rises/falls beyond trigger % from initial, spending adjusts by ±X%. Adjusts every year the condition is met.'
-            },
-            gk: {
-                title: 'Guyton-Klinger',
-                desc: 'Rate-based rules: Preservation (cut 10% if WR too high), Prosperity (raise 10% if WR too low), Freeze (no raise after down year). Classic dynamic strategy from retirement research.'
-            },
-            gk_panic: {
-                title: 'GK + Panic Threshold',
-                desc: 'Guyton-Klinger rules plus emergency panic cut. If withdrawal rate exceeds threshold (default 10%) with >10 years remaining, triggers 15% cut that bypasses floor. Adds downside protection.'
-            },
-            gr_commonsense: {
-                title: 'Guardrails + Common Sense',
-                desc: 'Guardrails using 5-year moving average baseline. Health score allows raises when portfolio can sustain 1.5x years remaining. Panic cut (15%) when WR too high. Adaptive and responsive.'
-            }
+            constant: 'Fixed real dollar spending every year regardless of portfolio performance. Simple benchmark, no downside adaptation.',
+            percent: 'Withdraws a fixed percentage of current portfolio value each year. Never depletes, but spending swings with the market.',
+            guardrails: 'Adjusts base spending by ±X% whenever the portfolio moves beyond ±trigger% from its initial value.',
+            gk: 'Guyton-Klinger: cuts 10% if net WR breaches upper guardrail (suspended in final N years), raises 10% if net WR drops below lower guardrail.',
+            gk_panic: 'Guyton-Klinger plus an emergency 15% panic cut (bypassing floor) if net WR hits the panic threshold with >10 years left.',
+            gr_commonsense: '5-year moving average + absolute floor guardrails, health-score raises when funded for 1.5x remaining years, and 15% panic cut on high net WR.'
         };
 
-        // Scheduled cashflow changes. All start disabled so defaults match v1 exactly.
         const DEFAULT_EVENTS = [
             { enabled: false, label: 'Spouse SS',    age: 67, monthly: 1600, real: true  },
             { enabled: false, label: 'Mortgage off', age: 70, monthly: 2000, real: false },
@@ -829,10 +831,10 @@
         function buildEventRows() {
             document.getElementById('eventRows').innerHTML = DEFAULT_EVENTS.map((e, i) => `
                 <div class="event-row">
-                    <input type="checkbox" id="ev${i}on"${e.enabled ? ' checked' : ''}>
+                    <input type="checkbox" id="ev${i}on"${e.enabled ? ' checked' : ''} onchange="updateSummaries()">
                     <input type="text" id="ev${i}label" value="${e.label}" placeholder="event ${i + 1}">
                     <input type="number" id="ev${i}age" value="${e.age}" min="30" max="110">
-                    <input type="number" id="ev${i}amt" value="${e.monthly}" step="100">
+                    <input type="number" id="ev${i}amt" value="${e.monthly}" step="100" oninput="updateSummaries()">
                     <input type="checkbox" id="ev${i}real"${e.real ? ' checked' : ''}>
                 </div>
             `).join('');
@@ -842,17 +844,32 @@
             return DEFAULT_EVENTS.map((_, i) => ({
                 enabled: document.getElementById(`ev${i}on`).checked,
                 label: document.getElementById(`ev${i}label`).value,
-                startAge: parseInt(document.getElementById(`ev${i}age`).value) || 0,
+                startAge: parseInt(document.getElementById(`ev${i}age`).value, 10) || 0,
                 monthly: parseFloat(document.getElementById(`ev${i}amt`).value) || 0,
                 real: document.getElementById(`ev${i}real`).checked
             }));
         }
 
-        function updateStrategyTooltip() {
-            const strategy = document.getElementById('strategy').value;
-            const info = STRATEGY_INFO[strategy];
-            const tooltip = document.getElementById('strategyTooltip');
-            tooltip.innerHTML = `<div class="tooltip-title">${info.title}</div><div>${info.desc}</div>`;
+        function updateSummaries() {
+            const inp = getInputs();
+            const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+            set('metaCore', `${fmtM(inp.portfolio)} · ${fmtK(inp.withdrawal)}/yr · ${inp.years}y`);
+            if (inp.strategy === 'guardrails' || inp.strategy === 'gr_commonsense') {
+                set('metaRules', `±${Math.round(inp.portTrigger * 100)}% → ±${Math.round(inp.spendAdjust * 100)}%`);
+            } else if (inp.strategy === 'gk' || inp.strategy === 'gk_panic') {
+                set('metaRules', `+${Math.round(inp.gkUpper * 100)}% / -${Math.round(inp.gkLower * 100)}%`);
+            } else {
+                set('metaRules', 'none');
+            }
+            const flowBits = [];
+            if (inp.income > 0) flowBits.push(`SS ${fmtK(inp.income)} @ ${inp.incomeStartAge}`);
+            if (inp.debt > 0) flowBits.push(`Debt ${fmtK(inp.debt)} → ${inp.debtEndAge}`);
+            set('metaFlows', flowBits.join(' · ') || 'none');
+            const activeEv = inp.events.filter(e => e.enabled).length;
+            set('metaEvents', activeEv ? `${activeEv} active` : 'none');
+            set('metaMarket', inp.returnModel === 'bootstrap'
+                ? `Bootstrap ${inp.blockSize}y · ${inp.numPaths} paths`
+                : `${(inp.expReturn * 100).toFixed(1)}% / ${Math.round(inp.volatility * 100)}% · ${inp.numPaths} paths`);
         }
 
         function updateStrategyInputs() {
@@ -861,58 +878,39 @@
             const showGK = strategy === 'gk' || strategy === 'gk_panic';
             document.getElementById('guardrailsInputs').style.display = showGuardrails ? 'block' : 'none';
             document.getElementById('gkInputs').style.display = showGK ? 'block' : 'none';
+            document.getElementById('noExtraRules').style.display = (!showGuardrails && !showGK) ? 'block' : 'none';
+            document.getElementById('strategyDesc').textContent = STRATEGY_INFO[strategy] || '';
 
-            // Update withdrawal label based on strategy
             const withdrawalLabel = document.getElementById('withdrawalLabel');
-            const withdrawalInput = document.getElementById('withdrawal');
-            const portfolioInput = document.getElementById('portfolio');
-
-            if (withdrawalLabel && withdrawalInput && portfolioInput) {
-                const portfolio = parseFloat(portfolioInput.value) || 1000000;
-                const withdrawal = parseFloat(withdrawalInput.value) || 60000;
-
-                if (strategy === 'percent') {
-                    const rate = (withdrawal / portfolio * 100).toFixed(2);
-                    const annualAmount = (withdrawal / 1000).toFixed(0);
-                    withdrawalLabel.innerHTML = `Withdrawal Rate (% of portfolio)<br><span style="font-size: 10px; color: #666;">Current: ${rate}% = $${annualAmount}K/yr from initial portfolio</span>`;
-                } else {
-                    withdrawalLabel.textContent = 'Annual Spending ($/yr, real)';
-                }
+            const portfolio = parseFloat(document.getElementById('portfolio').value) || 1000000;
+            const withdrawal = parseFloat(document.getElementById('withdrawal').value) || 60000;
+            if (strategy === 'percent') {
+                const rate = (withdrawal / portfolio * 100).toFixed(2);
+                withdrawalLabel.textContent = `Initial Spend (${rate}% rate)`;
+            } else {
+                withdrawalLabel.textContent = 'Annual Spending ($/yr)';
             }
-
-            updateStrategyTooltip();
+            updateSummaries();
         }
 
         function updateReturnModelInputs() {
             const model = document.getElementById('returnModel').value;
             document.getElementById('monteCarloInputs').style.display = model === 'montecarlo' ? 'block' : 'none';
             document.getElementById('bootstrapInputs').style.display = model === 'bootstrap' ? 'block' : 'none';
+            updateSummaries();
         }
 
-        function openSettings() {
-            document.getElementById('settingsModal').classList.add('active');
-        }
+        function openSettings() { document.getElementById('settingsModal').classList.add('active'); }
+        function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
+        function saveSettings() { closeSettings(); runSimulation(); }
 
-        function closeSettings() {
-            document.getElementById('settingsModal').classList.remove('active');
-        }
-
-        function saveSettings() {
-            closeSettings();
-        }
-
-        // Close modal on overlay click
-        document.addEventListener('click', function(e) {
-            if (e.target.id === 'settingsModal') {
-                closeSettings();
-            }
+        document.addEventListener('click', e => {
+            if (e.target.id === 'settingsModal') closeSettings();
         });
-        
+
         function saveToURL() {
             const inputs = getInputs();
             const params = new URLSearchParams();
-            
-            // Save all parameters
             params.set('portfolio', inputs.portfolio);
             params.set('startAge', inputs.startAge);
             params.set('years', inputs.years);
@@ -928,178 +926,145 @@
             params.set('volatility', inputs.volatility * 100);
             params.set('autocorr', inputs.autocorr);
             params.set('blockSize', inputs.blockSize);
+            params.set('numPaths', inputs.numPaths);
             params.set('income', inputs.income);
             params.set('incomeStartAge', inputs.incomeStartAge);
             params.set('incomeInflAdj', inputs.incomeInflationAdjusted ? '1' : '0');
             params.set('debt', inputs.debt);
             params.set('debtEndAge', inputs.debtEndAge);
             params.set('debtInflAdj', inputs.debtInflationAdjusted ? '1' : '0');
-            // Advanced settings
             params.set('inflation', inputs.inflationRate * 100);
             params.set('ceiling', inputs.spendingCeiling);
             params.set('panicThresh', inputs.panicThreshold * 100);
-            // Rule fixes + events
             params.set('gkCprFinal', inputs.gkCprFinalYears);
             params.set('grAbsFloor', inputs.grAbsFloor ? '1' : '0');
             params.set('grCutPriority', inputs.grCutPriority ? '1' : '0');
             params.set('panicRelease', inputs.panicFloorRelease ? '1' : '0');
             if (inputs.seed !== null) params.set('seed', inputs.seed);
-            const activeEvents = inputs.events
-                .map((e, i) => ({ e, i }))
-                .filter(({ e }) => e.enabled);
+            const activeEvents = inputs.events.map((e, i) => ({ e, i })).filter(({ e }) => e.enabled);
             if (activeEvents.length) {
                 params.set('events', activeEvents
-                    .map(({ e, i }) => [i, e.startAge, e.monthly, e.real ? 1 : 0,
-                                        encodeURIComponent(e.label)].join('~'))
+                    .map(({ e, i }) => [i, e.startAge, e.monthly, e.real ? 1 : 0, encodeURIComponent(e.label)].join('~'))
                     .join('!'));
             }
-
-            const url = window.location.pathname + '?' + params.toString();
-            
-            // Copy to clipboard
-            navigator.clipboard.writeText(window.location.origin + url).then(() => {
-                alert('Configuration URL copied to clipboard!');
-            }).catch(() => {
-                // Fallback: show in prompt
-                prompt('Copy this URL:', window.location.origin + url);
-            });
+            const url = window.location.origin + window.location.pathname + '?' + params.toString();
+            navigator.clipboard?.writeText(url).then(
+                () => alert('Configuration URL copied to clipboard!'),
+                () => prompt('Copy this URL:', url)
+            ) || prompt('Copy this URL:', url);
         }
-        
+
         function loadFromURL() {
             const params = new URLSearchParams(window.location.search);
-            
-            if (params.has('portfolio')) {
-                document.getElementById('portfolio').value = params.get('portfolio');
-                document.getElementById('startAge').value = params.get('startAge');
-                document.getElementById('years').value = params.get('years');
-                document.getElementById('strategy').value = params.get('strategy');
-                document.getElementById('withdrawal').value = params.get('withdrawal');
-                document.getElementById('floor').value = params.get('floor');
-                document.getElementById('portTrigger').value = params.get('portTrigger');
-                document.getElementById('spendAdjust').value = params.get('spendAdjust');
-                document.getElementById('gkUpper').value = params.get('gkUpper');
-                document.getElementById('gkLower').value = params.get('gkLower');
-                if (params.has('returnModel')) {
-                    document.getElementById('returnModel').value = params.get('returnModel');
-                }
-                document.getElementById('expReturn').value = params.get('expReturn');
-                document.getElementById('volatility').value = params.get('volatility');
-                if (params.has('autocorr')) {
-                    document.getElementById('autocorr').value = params.get('autocorr');
-                }
-                if (params.has('blockSize')) {
-                    document.getElementById('blockSize').value = params.get('blockSize');
-                }
-                document.getElementById('income').value = params.get('income');
-                document.getElementById('incomeStartAge').value = params.get('incomeStartAge');
-                document.getElementById('incomeInflationAdjusted').checked = params.get('incomeInflAdj') === '1';
-                document.getElementById('debt').value = params.get('debt');
-                document.getElementById('debtEndAge').value = params.get('debtEndAge');
-                document.getElementById('debtInflationAdjusted').checked = params.get('debtInflAdj') === '1';
-                // Advanced settings
-                if (params.has('inflation')) {
-                    document.getElementById('inflationRate').value = params.get('inflation');
-                }
-                if (params.has('ceiling')) {
-                    document.getElementById('spendingCeiling').value = params.get('ceiling');
-                }
-                if (params.has('panicThresh')) {
-                    document.getElementById('panicThreshold').value = params.get('panicThresh');
-                }
-                if (params.has('gkCprFinal')) {
-                    document.getElementById('gkCprFinalYears').value = params.get('gkCprFinal');
-                }
-                if (params.has('grAbsFloor')) {
-                    document.getElementById('grAbsFloor').checked = params.get('grAbsFloor') === '1';
-                }
-                if (params.has('grCutPriority')) {
-                    document.getElementById('grCutPriority').checked = params.get('grCutPriority') === '1';
-                }
-                if (params.has('panicRelease')) {
-                    document.getElementById('panicFloorRelease').checked = params.get('panicRelease') === '1';
-                }
-                if (params.has('seed')) {
-                    document.getElementById('rngSeed').value = params.get('seed');
-                }
-                if (params.has('events')) {
-                    params.get('events').split('!').forEach(chunk => {
-                        const [i, age, amt, real, label] = chunk.split('~');
-                        if (!document.getElementById(`ev${i}on`)) return;
-                        document.getElementById(`ev${i}on`).checked = true;
-                        document.getElementById(`ev${i}age`).value = age;
-                        document.getElementById(`ev${i}amt`).value = amt;
-                        document.getElementById(`ev${i}real`).checked = real === '1';
-                        document.getElementById(`ev${i}label`).value = decodeURIComponent(label || '');
-                    });
-                }
+            const setVal = (key, id = key) => { if (params.has(key)) document.getElementById(id).value = params.get(key); };
+            const setChk = (key, id = key) => { if (params.has(key)) document.getElementById(id).checked = params.get(key) === '1'; };
 
-                updateStrategyInputs();
-                updateReturnModelInputs();
+            ['portfolio','startAge','years','strategy','withdrawal','floor','portTrigger','spendAdjust',
+             'gkUpper','gkLower','returnModel','expReturn','volatility','autocorr','blockSize','numPaths',
+             'income','incomeStartAge','debt','debtEndAge'].forEach(k => setVal(k));
+            setChk('incomeInflAdj', 'incomeInflationAdjusted');
+            setChk('debtInflAdj', 'debtInflationAdjusted');
+            setVal('inflation', 'inflationRate');
+            setVal('ceiling', 'spendingCeiling');
+            setVal('panicThresh', 'panicThreshold');
+            setVal('gkCprFinal', 'gkCprFinalYears');
+            setChk('grAbsFloor');
+            setChk('grCutPriority');
+            setChk('panicRelease', 'panicFloorRelease');
+            setVal('seed', 'rngSeed');
+            if (params.has('events')) {
+                params.get('events').split('!').forEach(chunk => {
+                    const [i, age, amt, real, label] = chunk.split('~');
+                    if (!document.getElementById(`ev${i}on`)) return;
+                    document.getElementById(`ev${i}on`).checked = true;
+                    document.getElementById(`ev${i}age`).value = age;
+                    document.getElementById(`ev${i}amt`).value = amt;
+                    document.getElementById(`ev${i}real`).checked = real === '1';
+                    document.getElementById(`ev${i}label`).value = decodeURIComponent(label || '');
+                });
             }
+            updateStrategyInputs();
+            updateReturnModelInputs();
         }
 
         function getInputs() {
+            const num = (id, def = 0) => { const v = parseFloat(document.getElementById(id).value); return Number.isFinite(v) ? v : def; };
+            const rawSeed = document.getElementById('rngSeed').value.trim();
+            const parsedSeed = rawSeed === '' ? null : parseInt(rawSeed, 10);
             return {
-                portfolio: parseFloat(document.getElementById('portfolio').value),
-                startAge: parseInt(document.getElementById('startAge').value),
-                years: parseInt(document.getElementById('years').value),
+                portfolio: Math.max(1, num('portfolio', 1000000)),
+                startAge: Math.max(18, Math.min(100, Math.round(num('startAge', 50)))),
+                years: Math.max(1, Math.min(80, Math.round(num('years', 40)))),
                 strategy: document.getElementById('strategy').value,
-                withdrawal: parseFloat(document.getElementById('withdrawal').value),
-                floor: parseFloat(document.getElementById('floor').value),
-                portTrigger: parseFloat(document.getElementById('portTrigger').value) / 100,
-                spendAdjust: parseFloat(document.getElementById('spendAdjust').value) / 100,
-                gkUpper: parseFloat(document.getElementById('gkUpper').value) / 100,
-                gkLower: parseFloat(document.getElementById('gkLower').value) / 100,
-                gkCprFinalYears: parseInt(document.getElementById('gkCprFinalYears').value) || 0,
+                withdrawal: Math.max(0, num('withdrawal', 60000)),
+                floor: Math.max(0, num('floor', 40000)),
+                portTrigger: Math.max(0.01, num('portTrigger', 20) / 100),
+                spendAdjust: Math.max(0.01, num('spendAdjust', 10) / 100),
+                gkUpper: Math.max(0.01, num('gkUpper', 20) / 100),
+                gkLower: Math.max(0.01, num('gkLower', 15) / 100),
+                gkCprFinalYears: Math.max(0, Math.round(num('gkCprFinalYears', 15))),
                 grAbsFloor: document.getElementById('grAbsFloor').checked,
                 grCutPriority: document.getElementById('grCutPriority').checked,
                 events: readEvents(),
-                // Return model settings
                 returnModel: document.getElementById('returnModel').value,
-                expReturn: parseFloat(document.getElementById('expReturn').value) / 100,
-                volatility: parseFloat(document.getElementById('volatility').value) / 100,
-                autocorr: parseFloat(document.getElementById('autocorr').value),
-                blockSize: parseInt(document.getElementById('blockSize').value),
-                numPaths: parseInt(document.getElementById('numPaths').value),
-                income: parseFloat(document.getElementById('income').value),
-                incomeStartAge: parseInt(document.getElementById('incomeStartAge').value),
+                expReturn: num('expReturn', 5.0) / 100,
+                volatility: Math.max(0, num('volatility', 10) / 100),
+                autocorr: Math.max(-0.9, Math.min(0.9, num('autocorr', -0.1))),
+                blockSize: Math.max(1, Math.min(HISTORICAL_RETURNS.length, Math.round(num('blockSize', 7)))),
+                numPaths: Math.max(10, Math.min(2000, Math.round(num('numPaths', 200)))),
+                income: Math.max(0, num('income', 20000)),
+                incomeStartAge: Math.round(num('incomeStartAge', 65)),
                 incomeInflationAdjusted: document.getElementById('incomeInflationAdjusted').checked,
-                debt: parseFloat(document.getElementById('debt').value),
-                debtEndAge: parseInt(document.getElementById('debtEndAge').value),
+                debt: Math.max(0, num('debt', 10000)),
+                debtEndAge: Math.round(num('debtEndAge', 70)),
                 debtInflationAdjusted: document.getElementById('debtInflationAdjusted').checked,
-                // Advanced settings
-                inflationRate: parseFloat(document.getElementById('inflationRate').value) / 100,
-                spendingCeiling: parseFloat(document.getElementById('spendingCeiling').value),
-                panicThreshold: parseFloat(document.getElementById('panicThreshold').value) / 100,
+                inflationRate: Math.max(0, num('inflationRate', 3.0) / 100),
+                spendingCeiling: Math.max(0, num('spendingCeiling', 500000)),
+                panicThreshold: Math.max(0.01, num('panicThreshold', 10) / 100),
                 panicFloorRelease: document.getElementById('panicFloorRelease').checked,
-                seed: document.getElementById('rngSeed').value.trim() === ''
-                    ? null
-                    : (parseInt(document.getElementById('rngSeed').value, 10) || 0)
+                seed: Number.isFinite(parsedSeed) ? parsedSeed : null
             };
         }
-        
-        // Simulation in REAL terms (like ficalc)
-        // - Returns are REAL (already inflation-adjusted)
-        // - Withdrawals are in REAL dollars (constant purchasing power)
+
+        // Fixed non-discretionary cash flows for a given simulation year (1-indexed).
+        // All nominal cash flows discount from TODAY (year - 1) into today's real dollars.
+        function cashFlowsAtYear(inputs, year) {
+            const currentAge = inputs.startAge + year - 1;
+            const inflFactor = Math.pow(1 + inputs.inflationRate, year - 1);
+
+            let annualIncome = 0;
+            if (currentAge >= inputs.incomeStartAge && inputs.income > 0) {
+                annualIncome = inputs.incomeInflationAdjusted ? inputs.income : inputs.income / inflFactor;
+            }
+
+            let annualDebt = 0;
+            if (currentAge < inputs.debtEndAge && inputs.debt > 0) {
+                annualDebt = inputs.debtInflationAdjusted ? inputs.debt : inputs.debt / inflFactor;
+            }
+
+            let eventDelta = 0;
+            for (const ev of inputs.events) {
+                if (!ev.enabled || !ev.monthly || currentAge < ev.startAge) continue;
+                const annual = ev.monthly * 12;
+                eventDelta += ev.real ? annual : annual / inflFactor;
+            }
+            return { annualIncome, annualDebt, eventDelta, fixedNet: annualDebt - annualIncome - eventDelta };
+        }
+
         function simulatePath(inputs, pathId) {
-            const { portfolio, years, expReturn, volatility, withdrawal, floor, strategy, startAge,
-                    income, incomeStartAge, incomeInflationAdjusted,
-                    debt, debtEndAge, debtInflationAdjusted,
-                    inflationRate, spendingCeiling, panicThreshold,
-                    events, panicFloorRelease } = inputs;
-
-            // Withdrawal rate must recover to this fraction of the panic threshold before
-            // the pinned floor is released. Hysteresis, to stop the floor chattering.
+            const { portfolio, years, withdrawal, floor, strategy,
+                    spendingCeiling, panicThreshold, panicFloorRelease } = inputs;
             const PANIC_RELEASE_RATIO = 0.8;
-
-            // Pre-generate all returns for this path
             const generatedReturns = generateReturns(inputs);
+            const yr1Flows = cashFlowsAtYear(inputs, 1);
+            const initialNetDraw = Math.max(0, withdrawal + yr1Flows.fixedNet);
+            const initialNetRate = initialNetDraw > 0 ? initialNetDraw / portfolio : withdrawal / portfolio;
 
             let portfolioValue = portfolio;
             let prevWithdrawal = withdrawal;
-            let grZone = 'normal'; // Track guardrails zone: 'normal', 'high', 'low'
-            let currentFloor = floor; // Dynamic floor that can be raised by panic cuts
-            let qolFailureYear = null; // Track when QoL failure occurred
+            let grZone = 'normal';
+            let currentFloor = floor;
+            let qolFailureYear = null;
 
             const history = {
                 portfolioValues: [portfolioValue],
@@ -1108,69 +1073,25 @@
                 returns: [0],
                 meta: []
             };
-            
+
             for (let year = 1; year <= years; year++) {
                 const isFirstYear = year === 1;
                 const prevReturn = isFirstYear ? 0 : history.returns[year - 1];
-                const currentAge = startAge + year - 1;
-                
-                // Income (e.g., Social Security)
-                // If inflation-adjusted: stays constant in real terms
-                // If NOT inflation-adjusted: declines in real terms (fixed nominal amount)
-                let annualIncome = 0;
-                if (currentAge >= incomeStartAge && income > 0) {
-                    if (incomeInflationAdjusted) {
-                        annualIncome = income; // Real dollars - constant purchasing power
-                    } else {
-                        // Nominal dollars - loses purchasing power over time
-                        // Discount by inflation rate compounded
-                        const yearsFromStart = currentAge - incomeStartAge;
-                        annualIncome = income / Math.pow(1 + inflationRate, yearsFromStart);
-                    }
-                }
-                
-                // Debt/mortgage
-                // If inflation-adjusted: stays constant in real terms
-                // If NOT inflation-adjusted: declines in real terms (fixed nominal payment like typical mortgage)
-                let annualDebt = 0;
-                if (currentAge < debtEndAge && debt > 0) {
-                    if (debtInflationAdjusted) {
-                        annualDebt = debt; // Real dollars - constant purchasing power
-                    } else {
-                        // Nominal dollars - loses purchasing power over time (typical mortgage)
-                        // Discount by inflation rate compounded
-                        const yearsFromStart = year - 1;
-                        annualDebt = debt / Math.pow(1 + inflationRate, yearsFromStart);
-                    }
-                }
-                
-                // Scheduled life events: recurring cashflow changes from startAge onward.
-                // Positive = money in (reduces the portfolio draw), negative = new expense.
-                let eventDelta = 0;
-                for (const ev of events) {
-                    if (!ev.enabled || !ev.monthly || currentAge < ev.startAge) continue;
-                    const annual = ev.monthly * 12;
-                    eventDelta += ev.real
-                        ? annual
-                        : annual / Math.pow(1 + inflationRate, currentAge - ev.startAge);
-                }
+                const startPortfolio = portfolioValue;
+                const { annualIncome, annualDebt, eventDelta, fixedNet } = cashFlowsAtYear(inputs, year);
 
-                // Step 1: Calculate withdrawal (in real dollars - constant over time unless strategy adjusts)
                 let withdrawalAmount = 0;
                 let meta = {};
-                
+
                 if (strategy === 'constant') {
                     withdrawalAmount = withdrawal;
                     meta.method = 'constant';
-                    
                 } else if (strategy === 'percent') {
-                    const rate = withdrawal / inputs.portfolio;
-                    withdrawalAmount = portfolioValue * rate;
+                    const rate = withdrawal / portfolio;
+                    withdrawalAmount = startPortfolio * rate;
                     meta.method = 'percent';
-                    
                 } else if (strategy === 'guardrails') {
-                    const ratio = portfolioValue / inputs.portfolio;
-                    
+                    const ratio = startPortfolio / portfolio;
                     let multiplier = 1.0;
                     if (ratio > 1 + inputs.portTrigger) {
                         multiplier = 1 + inputs.spendAdjust;
@@ -1179,75 +1100,56 @@
                         multiplier = 1 - inputs.spendAdjust;
                         meta.triggered = 'cut';
                     }
-                    
                     withdrawalAmount = withdrawal * multiplier;
                     meta.method = 'guardrails';
                     meta.ratio = ratio;
-                    
                 } else if (strategy === 'gr_commonsense') {
-                    // Threshold-crossing guardrails with moving baseline + health score
                     const baseAmount = isFirstYear ? withdrawal : prevWithdrawal;
-
-                    // Calculate 5-year moving average baseline
                     const lookbackYears = 5;
                     const startIdx = Math.max(0, year - lookbackYears);
-                    let baselineSum = 0;
-                    let baselineCount = 0;
+                    let baselineSum = 0, baselineCount = 0;
                     for (let i = startIdx; i < year; i++) {
                         baselineSum += history.portfolioValues[i];
                         baselineCount++;
                     }
-                    const baseline = baselineCount > 0 ? baselineSum / baselineCount : inputs.portfolio;
-                    const maRatio = portfolioValue / baseline;
+                    const baseline = baselineCount > 0 ? baselineSum / baselineCount : portfolio;
+                    const maRatio = startPortfolio / baseline;
 
-                    // The moving-average baseline drifts down with the portfolio, so a slow
-                    // steady decline keeps maRatio near 1 and never trips the cut. Test also
-                    // against an absolute baseline: the balance needed to sustain current
-                    // spending at the initial withdrawal rate. Taking the min means a cut
-                    // fires if either test says low, and a raise needs both to say high.
-                    const targetRate = withdrawal / inputs.portfolio;
-                    const absBaseline = targetRate > 0 ? baseAmount / targetRate : baseline;
-                    const absRatio = portfolioValue / absBaseline;
+                    // Evaluate absolute baseline & health score against ACTUAL net portfolio draw
+                    const netBaseDraw = Math.max(0, baseAmount + fixedNet);
+                    const absBaseline = (initialNetRate > 0 && netBaseDraw > 0) ? netBaseDraw / initialNetRate : 0;
+                    const absRatio = absBaseline > 0 ? startPortfolio / absBaseline : Infinity;
                     const ratio = inputs.grAbsFloor ? Math.min(maRatio, absRatio) : maRatio;
 
-                    // Guardrail check: threshold-crossing zones
                     let newZone = 'normal';
-                    if (ratio > 1 + inputs.portTrigger) {
-                        newZone = 'high';
-                    } else if (ratio < 1 - inputs.portTrigger) {
-                        newZone = 'low';
-                    }
+                    if (ratio > 1 + inputs.portTrigger) newZone = 'high';
+                    else if (ratio < 1 - inputs.portTrigger) newZone = 'low';
 
                     let guardrailMultiplier = 1.0;
                     if (newZone !== grZone) {
-                        if (newZone === 'high' && grZone !== 'high') {
+                        if (newZone === 'high') {
                             guardrailMultiplier = 1 + inputs.spendAdjust;
                             meta.guardrailTriggered = 'raise';
-                        } else if (newZone === 'low' && grZone !== 'low') {
+                        } else if (newZone === 'low') {
                             guardrailMultiplier = 1 - inputs.spendAdjust;
                             meta.guardrailTriggered = 'cut';
-                        } else if (newZone === 'normal') {
+                        } else {
                             meta.guardrailTriggered = 'return_normal';
                         }
                         grZone = newZone;
                     }
 
-                    // Health score check: can portfolio sustain 1.5x retirement years remaining?
-                    const yearsLeftInRetirement = inputs.years - (year - 1);
-                    const yearsRemainingAtCurrentRate = portfolioValue / baseAmount;
+                    const yearsLeftInRetirement = years - (year - 1);
+                    const yearsRemainingAtCurrentRate = netBaseDraw > 0 ? startPortfolio / netBaseDraw : Infinity;
                     const healthRatio = yearsRemainingAtCurrentRate / yearsLeftInRetirement;
 
                     let healthMultiplier = 1.0;
                     if (healthRatio > 1.5) {
-                        healthMultiplier = 1 + inputs.spendAdjust; // Same as guardrail raise
+                        healthMultiplier = 1 + inputs.spendAdjust;
                         meta.healthTriggered = true;
                         meta.healthRatio = healthRatio;
                     }
 
-                    // Health score may only ever ADD a raise. Taking an unconditional max
-                    // discards every cut, because healthMultiplier sits at 1.0 whenever it
-                    // has not triggered and max(0.9, 1.0) is 1.0 - which left the downside
-                    // guardrail permanently dead.
                     const multiplier = (inputs.grCutPriority && guardrailMultiplier < 1)
                         ? guardrailMultiplier
                         : Math.max(guardrailMultiplier, healthMultiplier);
@@ -1255,187 +1157,113 @@
                     withdrawalAmount = baseAmount * multiplier;
                     meta.method = 'gr_commonsense';
                     meta.ratio = ratio;
-                    meta.maRatio = maRatio;
-                    meta.absRatio = absRatio;
-                    meta.absBaseline = absBaseline;
-                    meta.baseline = baseline;
                     meta.zone = newZone;
-                    meta.baseAmount = baseAmount;
-                    meta.guardrailMultiplier = guardrailMultiplier;
-                    meta.healthMultiplier = healthMultiplier;
-                    meta.finalMultiplier = multiplier;
-
                 } else if (strategy === 'gk' || strategy === 'gk_panic') {
                     let baseAmount = isFirstYear ? withdrawal : prevWithdrawal;
-
-                    const currentRate = baseAmount / portfolioValue;
-                    const initialRate = withdrawal / inputs.portfolio;
-
-                    // GK suspends the capital preservation rule over the final stretch of the
-                    // plan, where a high withdrawal rate against a short horizon is not a threat.
+                    const netBaseDraw = Math.max(0, baseAmount + fixedNet);
+                    const currentRate = netBaseDraw / startPortfolio;
                     const yearsLeftInPlan = years - year + 1;
                     const cprSuspended = yearsLeftInPlan <= inputs.gkCprFinalYears;
                     meta.cprSuspended = cprSuspended;
 
-                    if (!cprSuspended && currentRate > initialRate * (1 + inputs.gkUpper)) {
+                    if (!cprSuspended && initialNetRate > 0 && currentRate > initialNetRate * (1 + inputs.gkUpper)) {
                         baseAmount *= 0.90;
                         meta.rule = 'preservation';
-                    }
-                    else if (currentRate < initialRate * (1 - inputs.gkLower)) {
+                    } else if (initialNetRate > 0 && currentRate < initialNetRate * (1 - inputs.gkLower)) {
                         baseAmount *= 1.10;
                         meta.rule = 'prosperity';
-                    }
-                    else if (!isFirstYear && prevReturn < 0) {
+                    } else if (!isFirstYear && prevReturn < 0) {
                         meta.rule = 'freeze';
                     } else {
                         meta.rule = 'normal';
                     }
-
                     withdrawalAmount = baseAmount;
-                    meta.method = strategy; // 'gk' or 'gk_panic'
+                    meta.method = strategy;
                     meta.currentRate = currentRate;
-                    meta.initialRate = initialRate;
                 }
-                
-                // Panic rule: Check WR threshold BEFORE floor (for strategies with panic feature)
-                // Triggers 15% cut when WR >= threshold and >10 years remaining
+
+                // Panic cut: evaluated against ACTUAL net portfolio withdrawal rate
                 let panicCut = false;
                 const hasPanicFeature = strategy === 'gr_commonsense' || strategy === 'gk_panic';
                 if (hasPanicFeature) {
                     const yearsRemaining = years - year;
-                    const currentWR = withdrawalAmount / portfolioValue;
+                    const netWR = Math.max(0, withdrawalAmount + fixedNet) / startPortfolio;
 
-                    if (currentWR >= panicThreshold && yearsRemaining > 10) {
-                        const beforeCut = withdrawalAmount;
-                        withdrawalAmount *= 0.85; // 15% cut (more severe than normal adjustments)
+                    if (netWR >= panicThreshold && yearsRemaining > 10) {
+                        withdrawalAmount *= 0.85;
                         panicCut = true;
-
-                        // Raise the floor to post-panic level to prevent further cuts
-                        // Recovery happens naturally via guardrails when portfolio improves
-                        // IMPORTANT: Always set floor to panic cut amount, even if below original floor
                         currentFloor = withdrawalAmount;
-                        meta.floorRaised = true;
-                        meta.newFloor = currentFloor;
-
                         meta.panicTriggered = true;
-                        meta.wrBeforeCut = currentWR;
-                        meta.amountBeforeCut = beforeCut;
-                        meta.amountAfterCut = withdrawalAmount;
-                        meta.currentFloor = currentFloor;
-                    } else if (currentWR >= panicThreshold) {
-                        meta.highWrTolerated = true; // Near end of retirement, allow high WR
+                        meta.wrBeforeCut = netWR;
                     } else if (panicFloorRelease && currentFloor !== floor &&
-                               currentWR < panicThreshold * PANIC_RELEASE_RATIO) {
-                        // Portfolio has recovered - unpin the floor so spending is supported
-                        // at the original standard of living again.
+                               netWR < panicThreshold * PANIC_RELEASE_RATIO) {
                         currentFloor = floor;
                         meta.panicFloorReleased = true;
                     }
+                    meta.wr = netWR;
+                }
 
-                    meta.wr = currentWR;
-                    meta.yearsRemaining = yearsRemaining;
-                }
-                
-                // Apply floor ONLY if NOT a panic cut
                 if (currentFloor > 0 && !panicCut) {
-                    const beforeFloor = withdrawalAmount;
                     withdrawalAmount = Math.max(currentFloor, withdrawalAmount);
-                    if (strategy === 'gr_commonsense' && withdrawalAmount > beforeFloor) {
-                        meta.floorApplied = true;
-                    }
-                } else if (panicCut && currentFloor > 0) {
-                    meta.floorBypassed = true;
-                    meta.belowFloor = withdrawalAmount < currentFloor;
                 }
-                
-                // Apply ceiling for ALL strategies (prevent runaway spending)
                 if (spendingCeiling > 0 && withdrawalAmount > spendingCeiling) {
-                    meta.ceilingApplied = true;
                     withdrawalAmount = spendingCeiling;
                 }
 
-                // Quality of life check: if spending drops below half of floor, mark as failure
-                // But continue simulation to see full trajectory
                 if (floor > 0 && withdrawalAmount < floor * 0.5 && qolFailureYear === null) {
                     qolFailureYear = year;
                     meta.qualityOfLifeFailure = true;
-                    meta.spendingBelowHalfFloor = true;
                 }
 
                 prevWithdrawal = withdrawalAmount;
-                
-                // Net withdrawal = spending + debt - income (all in real dollars)
-                const netWithdrawal = withdrawalAmount + annualDebt - annualIncome - eventDelta;
+
+                const netWithdrawal = withdrawalAmount + fixedNet;
+                const beginNetWR = startPortfolio > 0 ? Math.max(0, netWithdrawal) / startPortfolio : 1;
                 meta.income = annualIncome;
                 meta.debt = annualDebt;
                 meta.eventDelta = eventDelta;
                 meta.netWithdrawal = netWithdrawal;
-                
-                // Step 2: Subtract net withdrawal
-                portfolioValue = portfolioValue - netWithdrawal;
-                
+
+                portfolioValue = startPortfolio - netWithdrawal;
                 if (portfolioValue <= 0) {
                     history.portfolioValues.push(0);
                     history.withdrawals.push(withdrawalAmount);
-                    history.rates.push(1);
+                    history.rates.push(Math.min(1, beginNetWR));
                     history.returns.push(0);
                     history.meta.push(meta);
-                    
-                    return {
-                        pathId,
-                        success: false,
-                        depletionYear: year,
-                        history,
-                        finalValue: 0
-                    };
+                    return { pathId, success: false, depletionYear: year, history, finalValue: 0 };
                 }
-                
-                // Step 3: Apply REAL market return (from pre-generated sequence)
+
                 const realReturn = generatedReturns[year - 1];
-                portfolioValue = portfolioValue * (1 + realReturn);
-                portfolioValue = Math.max(0, portfolioValue);
-                
-                // Record
+                portfolioValue = Math.max(0, portfolioValue * (1 + realReturn));
+
                 history.portfolioValues.push(portfolioValue);
                 history.withdrawals.push(withdrawalAmount);
-                history.rates.push(withdrawalAmount / portfolioValue);
+                history.rates.push(beginNetWR);
                 history.returns.push(realReturn);
                 history.meta.push(meta);
             }
-            
-            // Check if this path had QoL failure (even if portfolio didn't deplete)
-            if (qolFailureYear !== null) {
-                return {
-                    pathId,
-                    success: false,
-                    depletionYear: qolFailureYear,
-                    failureReason: 'quality_of_life',
-                    history,
-                    finalValue: portfolioValue
-                };
-            }
 
-            return {
-                pathId,
-                success: true,
-                depletionYear: null,
-                history,
-                finalValue: portfolioValue
-            };
+            if (qolFailureYear !== null) {
+                return { pathId, success: false, depletionYear: qolFailureYear, failureReason: 'quality_of_life', history, finalValue: portfolioValue };
+            }
+            return { pathId, success: true, depletionYear: null, history, finalValue: portfolioValue };
         }
-        
+
+        function setActiveFilter(name) {
+            document.querySelectorAll('#filterBar .chip-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.filter === name);
+            });
+        }
+
         function runSimulation() {
             const inputs = getInputs();
+            updateSummaries();
             rand = inputs.seed === null ? Math.random : mulberry32(inputs.seed);
             const paths = [];
-            
-            for (let i = 0; i < inputs.numPaths; i++) {
-                paths.push(simulatePath(inputs, i));
-            }
-            
+            for (let i = 0; i < inputs.numPaths; i++) paths.push(simulatePath(inputs, i));
             simulationResults = { inputs, paths };
-            
-            // Analysis
+
             const successes = paths.filter(p => p.success).length;
             const successRate = successes / paths.length;
             const qolFailures = paths.filter(p => !p.success && p.failureReason === 'quality_of_life').length;
@@ -1443,604 +1271,500 @@
 
             const finalValues = paths.map(p => p.finalValue).sort((a, b) => a - b);
             const median = finalValues[Math.floor(finalValues.length / 2)];
+            const p10 = finalValues[Math.floor(finalValues.length * 0.1)];
             const worst = finalValues[0];
             const best = finalValues[finalValues.length - 1];
 
-            // Update stats
             const successStat = document.getElementById('successStat');
             successStat.className = 'stat ' + (successRate >= 0.9 ? 'success' : 'warn');
-            let successText = (successRate * 100).toFixed(1) + '%';
-            if (qolFailures > 0 || depletions > 0) {
-                successText += `<br><span style="font-size: 10px; color: #888;">${qolFailures} QoL, ${depletions} depleted</span>`;
-            }
-            successStat.querySelector('.stat-value').innerHTML = successText;
-            
+            successStat.querySelector('.stat-value').textContent = (successRate * 100).toFixed(1) + '%';
+            document.getElementById('successSub').textContent =
+                (qolFailures || depletions)
+                    ? `${depletions} depleted · ${qolFailures} QoL (<50% floor)`
+                    : `all ${paths.length} paths survived`;
             document.getElementById('medianFinal').textContent = fmtM(median);
+            document.getElementById('p10Sub').textContent = `10th pctl: ${fmtM(p10)}`;
             document.getElementById('worstCase').textContent = fmtM(worst);
             document.getElementById('bestCase').textContent = fmtM(best);
-            
-            // Populate path list
+
             updatePathList();
-            
-            // Default: show all paths
             showAll();
         }
-        
+
         function updatePathList() {
             const list = document.getElementById('pathList');
             const { paths } = simulationResults;
-            
             list.innerHTML = '';
             paths.forEach((path, i) => {
                 const div = document.createElement('div');
                 div.className = 'path-item ' + (path.success ? 'success' : 'failed');
                 div.onclick = () => togglePath(i);
-                
                 const status = path.success ? '✓' : '✗';
-                
-                // Check if panic ever triggered
-                let panicCount = 0;
-                if (path.history.meta) {
-                    panicCount = path.history.meta.filter(m => m.panicTriggered).length;
-                }
-                
-                let info;
-                if (path.success) {
-                    info = `Final: ${fmtM(path.finalValue)}${panicCount > 0 ? ` [${panicCount} panic]` : ''}`;
-                } else {
-                    const reason = path.failureReason === 'quality_of_life' ? 'QoL' : 'depleted';
-                    info = `Failed yr ${path.depletionYear} (${reason})${panicCount > 0 ? ` [${panicCount} panic]` : ''}`;
-                }
-                
-                div.innerHTML = `<span>${status} Path ${i + 1}</span><span>${info}</span>`;
+                const panicCount = path.history.meta.filter(m => m.panicTriggered).length;
+                const info = path.success
+                    ? `${fmtM(path.finalValue)}${panicCount ? ` · ${panicCount}p` : ''}`
+                    : `yr ${path.depletionYear} (${path.failureReason === 'quality_of_life' ? 'QoL' : 'depleted'})`;
+                div.innerHTML = `<span>${status} #${i + 1}</span><span>${info}</span>`;
                 list.appendChild(div);
             });
         }
-        
+
         function togglePath(pathId) {
-            if (selectedPaths.has(pathId)) {
-                selectedPaths.delete(pathId);
-            } else {
-                selectedPaths.add(pathId);
-            }
+            if (selectedPaths.has(pathId)) selectedPaths.delete(pathId);
+            else selectedPaths.add(pathId);
+            setActiveFilter('');
             updatePathListSelection();
             drawCharts();
         }
-        
+
         function updatePathListSelection() {
-            const items = document.querySelectorAll('.path-item');
-            items.forEach((item, i) => {
-                if (selectedPaths.has(i)) {
-                    item.classList.add('selected');
-                } else {
-                    item.classList.remove('selected');
-                }
+            document.querySelectorAll('.path-item').forEach((item, i) => {
+                item.classList.toggle('selected', selectedPaths.has(i));
             });
-        }
-        
-        function showAll() {
-            selectedPaths.clear();
-            for (let i = 0; i < simulationResults.paths.length; i++) {
-                selectedPaths.add(i);
+            const meta = document.getElementById('metaPaths');
+            if (meta && simulationResults) {
+                meta.textContent = `${selectedPaths.size} of ${simulationResults.paths.length} shown`;
             }
-            updatePathListSelection();
-            drawCharts();
         }
-        
-        function showFailed() {
+
+        function selectFilter(name, pred) {
             selectedPaths.clear();
-            simulationResults.paths.forEach((path, i) => {
-                if (!path.success) selectedPaths.add(i);
+            const items = document.querySelectorAll('.path-item');
+            simulationResults.paths.forEach((p, i) => {
+                const match = pred(p, i);
+                if (match) selectedPaths.add(i);
+                if (items[i]) items[i].style.display = (name === 'all' || name === 'median' || match) ? '' : 'none';
             });
+            setActiveFilter(name);
             updatePathListSelection();
             drawCharts();
         }
-        
-        function showSuccess() {
-            selectedPaths.clear();
-            simulationResults.paths.forEach((path, i) => {
-                if (path.success) selectedPaths.add(i);
-            });
-            updatePathListSelection();
-            drawCharts();
-        }
-        
+
+        function showAll() { selectFilter('all', () => true); }
+        function showFailed() { selectFilter('failed', p => !p.success); }
+        function showSuccess() { selectFilter('success', p => p.success); }
+        function showQoLFailed() { selectFilter('qol', p => !p.success && p.failureReason === 'quality_of_life'); }
+        function showDepleted() { selectFilter('depleted', p => !p.success && p.failureReason !== 'quality_of_life'); }
         function showMedian() {
             const { paths } = simulationResults;
             const sorted = [...paths].sort((a, b) => a.finalValue - b.finalValue);
-            const medianPath = sorted[Math.floor(sorted.length / 2)];
-            const medianId = paths.indexOf(medianPath);
-
-            selectedPaths.clear();
-            selectedPaths.add(medianId);
-            updatePathListSelection();
-            drawCharts();
+            const medianId = paths.indexOf(sorted[Math.floor(sorted.length / 2)]);
+            selectFilter('median', (_, i) => i === medianId);
         }
 
-        function showQoLFailed() {
-            selectedPaths.clear();
-            simulationResults.paths.forEach((path, i) => {
-                if (!path.success && path.failureReason === 'quality_of_life') {
-                    selectedPaths.add(i);
-                }
-            });
-            updatePathListSelection();
-            drawCharts();
+        function prepCanvas(id, logicalH) {
+            const canvas = document.getElementById(id);
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.clientWidth || 800;
+            canvas.width = w * dpr;
+            canvas.height = logicalH * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, logicalH);
+            return { ctx, w, h: logicalH };
         }
 
-        function showDepleted() {
-            selectedPaths.clear();
-            simulationResults.paths.forEach((path, i) => {
-                if (!path.success && path.failureReason !== 'quality_of_life') {
-                    selectedPaths.add(i);
-                }
-            });
-            updatePathListSelection();
-            drawCharts();
+        function drawEmpty(ctx, w, h, msg) {
+            ctx.fillStyle = '#6c7889';
+            ctx.font = '13px "IBM Plex Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(msg, w / 2, h / 2);
         }
-        
+
+        function percentileSeries(paths, getter, len) {
+            const p10 = [], p50 = [], p90 = [];
+            for (let t = 0; t < len; t++) {
+                const vals = paths.map(p => getter(p, t)).filter(v => v != null && isFinite(v)).sort((a, b) => a - b);
+                if (!vals.length) { p10.push(0); p50.push(0); p90.push(0); continue; }
+                p10.push(vals[Math.floor((vals.length - 1) * 0.1)]);
+                p50.push(vals[Math.floor((vals.length - 1) * 0.5)]);
+                p90.push(vals[Math.floor((vals.length - 1) * 0.9)]);
+            }
+            return { p10, p50, p90 };
+        }
+
         function drawCharts() {
-            if (!simulationResults || selectedPaths.size === 0) return;
-            
+            if (!simulationResults) return;
             drawPortfolioChart();
             drawWithdrawalChart();
             drawRateChart();
             drawHistogramChart();
         }
-        
+
         function drawPortfolioChart() {
-            const canvas = document.getElementById('portfolioChart');
-            const ctx = canvas.getContext('2d');
+            const { ctx, w, h } = prepCanvas('portfolioChart', 360);
             const { inputs, paths } = simulationResults;
-            
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const selectedPathData = Array.from(selectedPaths).map(id => paths[id]);
-            
-            let maxVal = inputs.portfolio;
-            selectedPathData.forEach(path => {
-                const max = Math.max(...path.history.portfolioValues);
-                if (max > maxVal) maxVal = max;
-            });
-            
-            const padding = 60;
-            const width = canvas.width - padding * 2;
-            const height = canvas.height - padding * 2;
-            
+            const selected = Array.from(selectedPaths).map(id => paths[id]);
+            if (!selected.length) return drawEmpty(ctx, w, h, 'No paths match this filter.');
+
+            let maxVal = inputs.portfolio * 1.1;
+            for (const p of selected) maxVal = Math.max(maxVal, ...p.history.portfolioValues);
+            maxVal *= 1.05;
+
+            const pad = { l: 68, r: 20, t: 18, b: 32 };
+            const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+            const x = i => pad.l + (i / inputs.years) * cw;
+            const y = v => pad.t + ch - (v / maxVal) * ch;
+
             // Grid
-            ctx.strokeStyle = '#222';
-            ctx.lineWidth = 1;
-            
+            ctx.font = '11px "IBM Plex Mono", monospace';
             for (let i = 0; i <= 5; i++) {
-                const y = padding + (height / 5) * i;
-                ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(padding + width, y);
-                ctx.stroke();
-                
-                const val = maxVal * (1 - i / 5);
-                ctx.fillStyle = '#666';
-                ctx.font = '11px Monaco';
-                ctx.textAlign = 'right';
-                ctx.fillText(fmtM(val), padding - 10, y + 4);
+                const gy = pad.t + (ch / 5) * i;
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'right';
+                ctx.fillText(fmtM(maxVal * (1 - i / 5)), pad.l - 10, gy + 4);
             }
-            
             for (let i = 0; i <= 8; i++) {
-                const x = padding + (width / 8) * i;
-                ctx.beginPath();
-                ctx.moveTo(x, padding);
-                ctx.lineTo(x, padding + height);
-                ctx.stroke();
-                
-                const year = inputs.startAge + (inputs.years / 8) * i;
-                ctx.fillStyle = '#666';
-                ctx.font = '11px Monaco';
-                ctx.textAlign = 'center';
-                ctx.fillText(Math.round(year), x, padding + height + 20);
+                const gx = pad.l + (cw / 8) * i;
+                ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+                ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ch); ctx.stroke();
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'center';
+                ctx.fillText(Math.round(inputs.startAge + (inputs.years / 8) * i), gx, h - 10);
             }
-            
-            // Initial value line
-            const initialY = padding + height - (inputs.portfolio / maxVal) * height;
-            ctx.strokeStyle = '#444';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 5]);
-            ctx.beginPath();
-            ctx.moveTo(padding, initialY);
-            ctx.lineTo(padding + width, initialY);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            
-            // Draw paths
-            selectedPathData.forEach((path, idx) => {
-                const color = path.success 
-                    ? `hsla(${120 + idx * 137}, 70%, 60%, 0.6)`
-                    : `hsla(${0 + idx * 137}, 70%, 60%, 0.8)`;
-                
-                ctx.strokeStyle = color;
-                ctx.lineWidth = path.success ? 1.5 : 2;
-                
+
+            const focused = selected.length <= 5;
+
+            // P10-P90 confidence ribbon when viewing a cloud of paths
+            if (!focused) {
+                const bands = percentileSeries(selected, (p, t) => p.history.portfolioValues[t] ?? 0, inputs.years + 1);
+                ctx.fillStyle = 'rgba(88, 166, 255, 0.11)';
                 ctx.beginPath();
-                path.history.portfolioValues.forEach((val, i) => {
-                    const x = padding + (i / inputs.years) * width;
-                    const y = padding + height - (val / maxVal) * height;
-                    
-                    if (i === 0) {
-                        ctx.moveTo(x, y);
-                    } else {
-                        ctx.lineTo(x, y);
-                    }
-                });
-                ctx.stroke();
-                
-                // Mark depletion
-                if (!path.success) {
-                    const x = padding + (path.depletionYear / inputs.years) * width;
-                    const y = padding + height;
-                    ctx.fillStyle = color;
+                bands.p90.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+                for (let i = bands.p10.length - 1; i >= 0; i--) ctx.lineTo(x(i), y(bands.p10[i]));
+                ctx.closePath();
+                ctx.fill();
+
+                // Faint success paths underneath
+                ctx.strokeStyle = 'rgba(88, 166, 255, 0.13)';
+                ctx.lineWidth = 1;
+                for (const p of selected) {
+                    if (!p.success) continue;
                     ctx.beginPath();
-                    ctx.arc(x, y, 4, 0, Math.PI * 2);
-                    ctx.fill();
+                    p.history.portfolioValues.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+                    ctx.stroke();
                 }
-            });
-            
-            const legend = document.getElementById('portfolioLegend');
-            legend.innerHTML = `
-                <div class="legend-item">
-                    <div class="legend-box" style="background: #666;"></div>
-                    <span>Initial: ${fmtM(inputs.portfolio)}</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-box" style="background: #51cf66;"></div>
-                    <span>Success paths</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-box" style="background: #ff6b6b;"></div>
-                    <span>Failed paths</span>
-                </div>
-            `;
+
+                // Highlight failed paths clearly so failure modes stand out
+                ctx.strokeStyle = 'rgba(248, 113, 113, 0.72)';
+                ctx.lineWidth = 1.6;
+                for (const p of selected) {
+                    if (p.success) continue;
+                    ctx.beginPath();
+                    p.history.portfolioValues.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+                    ctx.stroke();
+                    const fx = x(p.depletionYear);
+                    const fy = y(p.history.portfolioValues[p.depletionYear] ?? 0);
+                    ctx.fillStyle = '#f87171';
+                    ctx.beginPath(); ctx.arc(fx, fy, 3.2, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // Crisp median curve on top
+                ctx.strokeStyle = '#58a6ff';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                bands.p50.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+                ctx.stroke();
+            } else {
+                selected.forEach(p => {
+                    ctx.strokeStyle = p.success ? '#4ade80' : '#f87171';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    p.history.portfolioValues.forEach((v, i) => i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)));
+                    ctx.stroke();
+                    if (!p.success) {
+                        const fx = x(p.depletionYear);
+                        const fy = y(p.history.portfolioValues[p.depletionYear] ?? 0);
+                        ctx.fillStyle = '#f87171';
+                        ctx.beginPath(); ctx.arc(fx, fy, 4.5, 0, Math.PI * 2); ctx.fill();
+                    }
+                });
+            }
+
+            // Initial portfolio reference line
+            const iy = y(inputs.portfolio);
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.moveTo(pad.l, iy); ctx.lineTo(w - pad.r, iy); ctx.stroke();
+            ctx.setLineDash([]);
+
+            document.getElementById('portfolioLegend').innerHTML = `
+                <div class="legend-item"><div class="legend-box" style="background:var(--accent)"></div>Median (P50)</div>
+                <div class="legend-item"><div class="legend-box band" style="background:rgba(88,166,255,0.28)"></div>P10–P90 range</div>
+                <div class="legend-item"><div class="legend-box" style="background:var(--red)"></div>Failed paths</div>
+                <div class="legend-item"><div class="legend-box" style="background:rgba(255,255,255,0.35)"></div>Initial ${fmtM(inputs.portfolio)}</div>`;
         }
-        
+
         function drawWithdrawalChart() {
-            const canvas = document.getElementById('withdrawalChart');
-            const ctx = canvas.getContext('2d');
+            const { ctx, w, h } = prepCanvas('withdrawalChart', 290);
             const { inputs, paths } = simulationResults;
-            
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const selectedPathData = Array.from(selectedPaths).map(id => paths[id]);
-            
-            let maxVal = inputs.withdrawal * 1.5;
-            selectedPathData.forEach(path => {
-                const max = Math.max(...path.history.withdrawals);
-                if (max > maxVal) maxVal = max;
-            });
-            
-            const padding = 60;
-            const width = canvas.width - padding * 2;
-            const height = canvas.height - padding * 2;
-            
-            // Grid
-            ctx.strokeStyle = '#222';
-            ctx.lineWidth = 1;
-            
+            const selected = Array.from(selectedPaths).map(id => paths[id]);
+            if (!selected.length) return drawEmpty(ctx, w, h, 'No paths match this filter.');
+
+            let maxVal = Math.max(inputs.withdrawal * 1.4, inputs.floor * 1.4, 10000);
+            for (const p of selected) maxVal = Math.max(maxVal, ...p.history.withdrawals);
+            maxVal *= 1.05;
+
+            const pad = { l: 68, r: 20, t: 16, b: 30 };
+            const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+            const x = i => pad.l + (i / inputs.years) * cw;
+            const y = v => pad.t + ch - (v / maxVal) * ch;
+
+            ctx.font = '11px "IBM Plex Mono", monospace';
             for (let i = 0; i <= 4; i++) {
-                const y = padding + (height / 4) * i;
-                ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(padding + width, y);
-                ctx.stroke();
-                
-                const val = maxVal * (1 - i / 4);
-                ctx.fillStyle = '#666';
-                ctx.font = '11px Monaco';
-                ctx.textAlign = 'right';
-                ctx.fillText(fmtK(val), padding - 10, y + 4);
+                const gy = pad.t + (ch / 4) * i;
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'right';
+                ctx.fillText(fmtK(maxVal * (1 - i / 4)), pad.l - 10, gy + 4);
             }
-            
             for (let i = 0; i <= 8; i++) {
-                const x = padding + (width / 8) * i;
-                ctx.beginPath();
-                ctx.moveTo(x, padding);
-                ctx.lineTo(x, padding + height);
-                ctx.stroke();
+                const gx = pad.l + (cw / 8) * i;
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'center';
+                ctx.fillText(Math.round(inputs.startAge + (inputs.years / 8) * i), gx, h - 10);
             }
-            
-            // Base withdrawal line
-            const baseY = padding + height - (inputs.withdrawal / maxVal) * height;
-            ctx.strokeStyle = '#444';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 5]);
-            ctx.beginPath();
-            ctx.moveTo(padding, baseY);
-            ctx.lineTo(padding + width, baseY);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            
-            // Draw paths
-            selectedPathData.forEach((path, idx) => {
-                const color = path.success 
-                    ? `hsla(${120 + idx * 137}, 70%, 60%, 0.6)`
-                    : `hsla(${0 + idx * 137}, 70%, 60%, 0.8)`;
-                
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1.5;
-                
+
+            const focused = selected.length <= 5;
+            if (!focused) {
+                const bands = percentileSeries(selected, (p, t) => t === 0 ? null : p.history.withdrawals[t], inputs.years + 1);
+                ctx.fillStyle = 'rgba(74, 222, 128, 0.11)';
                 ctx.beginPath();
-                path.history.withdrawals.forEach((val, i) => {
-                    if (i === 0) return;
-                    const x = padding + (i / inputs.years) * width;
-                    const y = padding + height - (val / maxVal) * height;
-                    
-                    if (i === 1) {
-                        ctx.moveTo(x, y);
-                    } else {
-                        ctx.lineTo(x, y);
-                    }
-                });
+                for (let i = 1; i <= inputs.years; i++) i === 1 ? ctx.moveTo(x(i), y(bands.p90[i])) : ctx.lineTo(x(i), y(bands.p90[i]));
+                for (let i = inputs.years; i >= 1; i--) ctx.lineTo(x(i), y(bands.p10[i]));
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(248, 113, 113, 0.55)';
+                ctx.lineWidth = 1.3;
+                for (const p of selected) {
+                    if (p.success) continue;
+                    ctx.beginPath();
+                    p.history.withdrawals.forEach((v, i) => { if (i > 0) i === 1 ? ctx.moveTo(x(i), y(v)) : ctx.lineTo(x(i), y(v)); });
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = '#4ade80';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let i = 1; i <= inputs.years; i++) i === 1 ? ctx.moveTo(x(i), y(bands.p50[i])) : ctx.lineTo(x(i), y(bands.p50[i]));
                 ctx.stroke();
-            });
-            
-            const legend = document.getElementById('withdrawalLegend');
-            legend.innerHTML = `
-                <div class="legend-item">
-                    <div class="legend-box" style="background: #666;"></div>
-                    <span>Base: ${fmtK(inputs.withdrawal)}/yr (real)</span>
-                </div>
-            `;
+            } else {
+                selected.forEach(p => {
+                    ctx.strokeStyle = p.success ? '#4ade80' : '#f87171';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    p.history.withdrawals.forEach((v, i) => { if (i > 0) i === 1 ? ctx.moveTo(x(i), y(v)) : ctx.lineTo(x(i), y(v)); });
+                    ctx.stroke();
+                });
+            }
+
+            // Base & Floor lines
+            const drawRef = (val, color) => {
+                if (val <= 0 || val > maxVal) return;
+                const ry = y(val);
+                ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash([5, 5]);
+                ctx.beginPath(); ctx.moveTo(pad.l, ry); ctx.lineTo(w - pad.r, ry); ctx.stroke();
+                ctx.setLineDash([]);
+            };
+            drawRef(inputs.withdrawal, 'rgba(255,255,255,0.28)');
+            drawRef(inputs.floor, 'rgba(251, 191, 36, 0.45)');
+
+            document.getElementById('withdrawalLegend').innerHTML = `
+                <div class="legend-item"><div class="legend-box" style="background:var(--green)"></div>Median spending</div>
+                <div class="legend-item"><div class="legend-box" style="background:var(--red)"></div>Failed paths</div>
+                <div class="legend-item"><div class="legend-box" style="background:rgba(255,255,255,0.35)"></div>Base ${fmtK(inputs.withdrawal)}/yr</div>
+                ${inputs.floor > 0 ? `<div class="legend-item"><div class="legend-box" style="background:var(--amber)"></div>Floor ${fmtK(inputs.floor)}/yr</div>` : ''}`;
         }
-        
+
         function drawRateChart() {
-            const canvas = document.getElementById('rateChart');
-            const ctx = canvas.getContext('2d');
+            const { ctx, w, h } = prepCanvas('rateChart', 270);
             const { inputs, paths } = simulationResults;
-            
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const selectedPathData = Array.from(selectedPaths).map(id => paths[id]);
-            
+            const selected = Array.from(selectedPaths).map(id => paths[id]);
+            if (!selected.length) return drawEmpty(ctx, w, h, 'No paths match this filter.');
+
             const maxVal = 0.20;
-            
-            const padding = 60;
-            const width = canvas.width - padding * 2;
-            const height = canvas.height - padding * 2;
-            
-            // Grid
-            ctx.strokeStyle = '#222';
-            ctx.lineWidth = 1;
-            
+            const pad = { l: 68, r: 20, t: 16, b: 30 };
+            const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+            const x = i => pad.l + (i / inputs.years) * cw;
+            const y = v => pad.t + ch - (Math.min(maxVal, Math.max(0, v)) / maxVal) * ch;
+
+            ctx.font = '11px "IBM Plex Mono", monospace';
             for (let i = 0; i <= 4; i++) {
-                const y = padding + (height / 4) * i;
-                ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(padding + width, y);
-                ctx.stroke();
-                
-                const val = maxVal * (1 - i / 4);
-                ctx.fillStyle = '#666';
-                ctx.font = '11px Monaco';
-                ctx.textAlign = 'right';
-                ctx.fillText((val * 100).toFixed(0) + '%', padding - 10, y + 4);
+                const gy = pad.t + (ch / 4) * i;
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'right';
+                ctx.fillText((maxVal * (1 - i / 4) * 100).toFixed(0) + '%', pad.l - 10, gy + 4);
             }
-            
             for (let i = 0; i <= 8; i++) {
-                const x = padding + (width / 8) * i;
-                ctx.beginPath();
-                ctx.moveTo(x, padding);
-                ctx.lineTo(x, padding + height);
-                ctx.stroke();
+                const gx = pad.l + (cw / 8) * i;
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'center';
+                ctx.fillText(Math.round(inputs.startAge + (inputs.years / 8) * i), gx, h - 10);
             }
-            
-            // Initial rate line
-            const initialRate = inputs.withdrawal / inputs.portfolio;
-            const initialY = padding + height - (initialRate / maxVal) * height;
-            ctx.strokeStyle = '#444';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 5]);
-            ctx.beginPath();
-            ctx.moveTo(padding, initialY);
-            ctx.lineTo(padding + width, initialY);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            
-            // Draw paths
-            selectedPathData.forEach((path, idx) => {
-                const color = path.success 
-                    ? `hsla(${120 + idx * 137}, 70%, 60%, 0.6)`
-                    : `hsla(${0 + idx * 137}, 70%, 60%, 0.8)`;
-                
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1.5;
-                
+
+            const focused = selected.length <= 5;
+            if (!focused) {
+                const bands = percentileSeries(selected, (p, t) => t === 0 ? null : p.history.rates[t], inputs.years + 1);
+                ctx.fillStyle = 'rgba(88, 166, 255, 0.11)';
                 ctx.beginPath();
-                path.history.rates.forEach((val, i) => {
-                    if (i === 0) return;
-                    const x = padding + (i / inputs.years) * width;
-                    const rate = Math.min(val, maxVal);
-                    const y = padding + height - (rate / maxVal) * height;
-                    
-                    if (i === 1) {
-                        ctx.moveTo(x, y);
-                    } else {
-                        ctx.lineTo(x, y);
-                    }
-                });
+                for (let i = 1; i <= inputs.years; i++) i === 1 ? ctx.moveTo(x(i), y(bands.p90[i])) : ctx.lineTo(x(i), y(bands.p90[i]));
+                for (let i = inputs.years; i >= 1; i--) ctx.lineTo(x(i), y(bands.p10[i]));
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(248, 113, 113, 0.6)';
+                ctx.lineWidth = 1.3;
+                for (const p of selected) {
+                    if (p.success) continue;
+                    ctx.beginPath();
+                    p.history.rates.forEach((v, i) => { if (i > 0) i === 1 ? ctx.moveTo(x(i), y(v)) : ctx.lineTo(x(i), y(v)); });
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = '#58a6ff';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                for (let i = 1; i <= inputs.years; i++) i === 1 ? ctx.moveTo(x(i), y(bands.p50[i])) : ctx.lineTo(x(i), y(bands.p50[i]));
                 ctx.stroke();
-            });
-        }
-        
-        function drawHistogramChart() {
-            const canvas = document.getElementById('histogramChart');
-            const ctx = canvas.getContext('2d');
-            const { inputs, paths } = simulationResults;
-            
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const selectedPathData = Array.from(selectedPaths).map(id => paths[id]);
-            
-            // Collect ALL withdrawal amounts from ALL years of selected paths
-            const allWithdrawals = [];
-            selectedPathData.forEach(path => {
-                path.history.withdrawals.forEach((w, i) => {
-                    if (i > 0) allWithdrawals.push(w); // skip year 0
+            } else {
+                selected.forEach(p => {
+                    ctx.strokeStyle = p.success ? '#4ade80' : '#f87171';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    p.history.rates.forEach((v, i) => { if (i > 0) i === 1 ? ctx.moveTo(x(i), y(v)) : ctx.lineTo(x(i), y(v)); });
+                    ctx.stroke();
                 });
-            });
-            
-            if (allWithdrawals.length === 0) return;
-            
-            // Create bins
-            const minW = Math.min(...allWithdrawals);
-            const maxW = Math.max(...allWithdrawals);
+            }
+
+            // Panic threshold reference line
+            if (inputs.panicThreshold <= maxVal && (inputs.strategy === 'gr_commonsense' || inputs.strategy === 'gk_panic')) {
+                const py = y(inputs.panicThreshold);
+                ctx.strokeStyle = 'rgba(248, 113, 113, 0.45)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#f87171'; ctx.textAlign = 'right';
+                ctx.fillText(`panic ${(inputs.panicThreshold * 100).toFixed(1)}%`, w - pad.r - 4, py - 5);
+            }
+        }
+
+        function drawHistogramChart() {
+            const { ctx, w, h } = prepCanvas('histogramChart', 260);
+            const { inputs, paths } = simulationResults;
+            const selected = Array.from(selectedPaths).map(id => paths[id]);
+            const allWithdrawals = [];
+            for (const p of selected) {
+                for (let i = 1; i < p.history.withdrawals.length; i++) allWithdrawals.push(p.history.withdrawals[i]);
+            }
+            if (!allWithdrawals.length) return drawEmpty(ctx, w, h, 'No spending observations for this filter.');
+
+            let minW = Math.min(...allWithdrawals);
+            let maxW = Math.max(...allWithdrawals);
+            if (maxW - minW < 1) {
+                const padAmt = Math.max(5000, minW * 0.15);
+                minW = Math.max(0, minW - padAmt);
+                maxW = maxW + padAmt;
+            }
             const numBins = 30;
             const binSize = (maxW - minW) / numBins;
-            
             const bins = new Array(numBins).fill(0);
-            allWithdrawals.forEach(w => {
-                const binIndex = Math.min(Math.floor((w - minW) / binSize), numBins - 1);
-                bins[binIndex]++;
-            });
-            
-            const maxCount = Math.max(...bins);
-            
-            const padding = 60;
-            const width = canvas.width - padding * 2;
-            const height = canvas.height - padding * 2;
-            
-            // Grid
-            ctx.strokeStyle = '#222';
-            ctx.lineWidth = 1;
-            
+            for (const v of allWithdrawals) {
+                const bi = Math.max(0, Math.min(numBins - 1, Math.floor((v - minW) / binSize)));
+                bins[bi]++;
+            }
+            const maxCount = Math.max(...bins, 1);
+
+            const pad = { l: 68, r: 20, t: 22, b: 32 };
+            const cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+
+            ctx.font = '11px "IBM Plex Mono", monospace';
             for (let i = 0; i <= 4; i++) {
-                const y = padding + (height / 4) * i;
-                ctx.beginPath();
-                ctx.moveTo(padding, y);
-                ctx.lineTo(padding + width, y);
-                ctx.stroke();
-                
-                const count = maxCount * (1 - i / 4);
-                ctx.fillStyle = '#666';
-                ctx.font = '11px Monaco';
-                ctx.textAlign = 'right';
-                ctx.fillText(Math.round(count), padding - 10, y + 4);
+                const gy = pad.t + (ch / 4) * i;
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(w - pad.r, gy); ctx.stroke();
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'right';
+                ctx.fillText(Math.round(maxCount * (1 - i / 4)), pad.l - 10, gy + 4);
             }
-            
-            // Draw bars
-            const barWidth = width / numBins;
+
+            const barW = cw / numBins;
             bins.forEach((count, i) => {
-                if (count === 0) return;
-                
-                const x = padding + i * barWidth;
-                const barHeight = (count / maxCount) * height;
-                const y = padding + height - barHeight;
-                
-                ctx.fillStyle = '#4a9eff';
-                ctx.fillRect(x, y, barWidth - 2, barHeight);
+                if (!count) return;
+                const bx = pad.l + i * barW;
+                const bh = (count / maxCount) * ch;
+                ctx.fillStyle = 'rgba(88, 166, 255, 0.78)';
+                ctx.fillRect(bx + 1, pad.t + ch - bh, Math.max(2, barW - 2), bh);
             });
-            
-            // X-axis labels
+
             for (let i = 0; i <= 5; i++) {
-                const x = padding + (width / 5) * i;
-                const val = minW + ((maxW - minW) / 5) * i;
-                
-                ctx.fillStyle = '#666';
-                ctx.font = '11px Monaco';
-                ctx.textAlign = 'center';
-                ctx.fillText(fmtK(val), x, padding + height + 20);
+                const gx = pad.l + (cw / 5) * i;
+                ctx.fillStyle = '#6c7889'; ctx.textAlign = 'center';
+                ctx.fillText(fmtK(minW + ((maxW - minW) / 5) * i), gx, h - 10);
             }
-            
-            // Draw floor and base lines
-            if (inputs.floor > 0 && inputs.floor >= minW && inputs.floor <= maxW) {
-                const floorX = padding + ((inputs.floor - minW) / (maxW - minW)) * width;
-                ctx.strokeStyle = '#ff6b6b';
-                ctx.lineWidth = 2;
-                ctx.setLineDash([5, 5]);
-                ctx.beginPath();
-                ctx.moveTo(floorX, padding);
-                ctx.lineTo(floorX, padding + height);
-                ctx.stroke();
+
+            const drawV = (val, color) => {
+                if (val <= 0 || val < minW || val > maxW) return;
+                const vx = pad.l + ((val - minW) / (maxW - minW)) * cw;
+                ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(vx, pad.t); ctx.lineTo(vx, pad.t + ch); ctx.stroke();
                 ctx.setLineDash([]);
-            }
-            
-            const baseX = padding + ((inputs.withdrawal - minW) / (maxW - minW)) * width;
-            ctx.strokeStyle = '#51cf66';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 5]);
-            ctx.beginPath();
-            ctx.moveTo(baseX, padding);
-            ctx.lineTo(baseX, padding + height);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            
-            // Labels
-            ctx.fillStyle = '#666';
-            ctx.font = '10px Monaco';
-            ctx.textAlign = 'left';
-            ctx.fillText(`n=${allWithdrawals.length} observations`, padding, padding - 10);
+            };
+            drawV(inputs.floor, '#fbbf24');
+            drawV(inputs.withdrawal, '#4ade80');
+
+            ctx.fillStyle = '#6c7889'; ctx.textAlign = 'left';
+            ctx.fillText(`n = ${allWithdrawals.length.toLocaleString()} path-years`, pad.l, pad.t - 7);
         }
-        
+
         function exportToCSV() {
             if (!simulationResults || selectedPaths.size === 0) {
                 alert('Please run a simulation and select paths to export.');
                 return;
             }
-
             const { inputs, paths } = simulationResults;
             const selectedPathData = Array.from(selectedPaths).map(id => ({ id, path: paths[id] }));
-
-            // Build CSV header
             let csv = 'Year,Age';
             selectedPathData.forEach(({ id }, index) => {
-                if (index > 0) csv += ','; // Separator column between paths
+                if (index > 0) csv += ',';
                 csv += `,Path${id + 1}_Portfolio,Path${id + 1}_Withdrawal,Path${id + 1}_Income,Path${id + 1}_Debt,Path${id + 1}_NetWithdrawal,Path${id + 1}_Rate,Path${id + 1}_Return`;
             });
             csv += '\n';
-
-            // Build CSV rows
             for (let year = 0; year <= inputs.years; year++) {
                 const age = inputs.startAge + year;
                 let row = `${year},${age}`;
-
                 selectedPathData.forEach(({ path }, index) => {
-                    if (index > 0) row += ','; // Separator column between paths
-
+                    if (index > 0) row += ',';
                     const portfolio = path.history.portfolioValues[year] || 0;
                     const withdrawal = path.history.withdrawals[year] || 0;
                     const rate = path.history.rates[year] || 0;
                     const returnVal = path.history.returns[year] || 0;
-
-                    // Get metadata for this year (contains income, debt, netWithdrawal)
                     const meta = path.history.meta[year - 1] || {};
-                    const income = meta.income || 0;
-                    const debt = meta.debt || 0;
-                    const netWithdrawal = meta.netWithdrawal || 0;
-
-                    row += `,${portfolio.toFixed(2)},${withdrawal.toFixed(2)},${income.toFixed(2)},${debt.toFixed(2)},${netWithdrawal.toFixed(2)},${(rate * 100).toFixed(4)},${(returnVal * 100).toFixed(4)}`;
+                    row += `,${portfolio.toFixed(2)},${withdrawal.toFixed(2)},${(meta.income || 0).toFixed(2)},${(meta.debt || 0).toFixed(2)},${(meta.netWithdrawal || 0).toFixed(2)},${(rate * 100).toFixed(4)},${(returnVal * 100).toFixed(4)}`;
                 });
-
                 csv += row + '\n';
             }
-
-            // Download CSV file
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             const url = URL.createObjectURL(blob);
-
             const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
             link.setAttribute('href', url);
             link.setAttribute('download', `retirement_sim_${timestamp}.csv`);
             link.style.visibility = 'hidden';
-
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         }
 
-        // Initialize on page load
+        window.addEventListener('resize', () => { if (simulationResults) drawCharts(); });
+
         window.addEventListener('DOMContentLoaded', function() {
             buildEventRows();
             loadFromURL();
             updateStrategyInputs();
             updateReturnModelInputs();
-            updateStrategyTooltip();
+            runSimulation();
         });
     </script>
 </body>

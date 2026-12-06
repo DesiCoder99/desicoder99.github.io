@@ -4,262 +4,451 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bucket Guardrails Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
     <style>
+        :root {
+            --bg: #0c1016;
+            --surface: #131922;
+            --surface-2: #19212c;
+            --input: #0e131b;
+            --line: rgba(255, 255, 255, 0.08);
+            --line-strong: rgba(255, 255, 255, 0.15);
+            --ink: #e8edf4;
+            --ink-2: #9ba7b7;
+            --ink-3: #6c7889;
+            --accent: #58a6ff;
+            --green: #4ade80;
+            --amber: #fbbf24;
+            --red: #f87171;
+            --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+            --serif: 'Source Serif 4', Georgia, serif;
+            --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Monaco', 'Menlo', monospace;
-            background: #0a0a0a;
-            color: #e0e0e0;
-            padding: 20px;
-            line-height: 1.4;
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
         }
-        .container {
-            max-width: 1500px;
+        .page {
+            max-width: 1440px;
             margin: 0 auto;
+            padding: 24px 24px 48px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--line);
+        }
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--ink-3);
+            font-size: 12px;
+            text-decoration: none;
+            margin-bottom: 6px;
+        }
+        .back:hover { color: var(--accent); }
+        h1 {
+            font-family: var(--serif);
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            line-height: 1.15;
+        }
+        .subtitle {
+            color: var(--ink-2);
+            font-size: 13.5px;
+            margin-top: 4px;
+            max-width: 68ch;
+        }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pill {
+            font-size: 11.5px;
+            color: var(--ink-2);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 5px 12px;
+        }
+        .btn {
+            padding: 7px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .btn:hover { border-color: var(--accent); background: rgba(88, 166, 255, 0.1); }
+        .layout {
             display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 20px;
+            grid-template-columns: 356px minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
         }
-        .panel {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 4px;
-            padding: 20px;
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: sticky;
+            top: 20px;
         }
-        h1 { color: #4a9eff; margin-bottom: 12px; font-size: 20px; }
-        h2 {
-            color: #4a9eff;
-            margin: 16px 0 12px 0;
-            font-size: 13px;
-            border-bottom: 1px solid #333;
-            padding-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+        details.group {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
         }
-        .input-group { margin-bottom: 10px; }
-        .input-group.inactive { opacity: 0.4; }
+        details.group summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 13px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+        }
+        details.group summary::-webkit-details-marker { display: none; }
+        details.group summary:hover { background: rgba(255, 255, 255, 0.02); }
+        .group-title { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+        .group-meta {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--ink-3);
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-left: auto;
+        }
+        .group-chev { color: var(--ink-3); font-size: 11px; transition: transform 0.15s ease; flex-shrink: 0; }
+        details.group[open] .group-chev { transform: rotate(90deg); }
+        .group-body {
+            padding: 14px 16px 16px;
+            border-top: 1px solid var(--line);
+        }
+        .input-group { margin-bottom: 11px; }
+        .input-group:last-child { margin-bottom: 0; }
+        .input-group.inactive { opacity: 0.38; }
         .input-group.inactive input { cursor: not-allowed; }
         .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         label {
             display: block;
-            margin-bottom: 3px;
-            color: #a0a0a0;
-            font-size: 11px;
+            margin-bottom: 4px;
+            color: var(--ink-2);
+            font-size: 12px;
+            font-weight: 500;
         }
         input, select {
             width: 100%;
-            padding: 6px 10px;
-            background: #0a0a0a;
-            border: 1px solid #333;
-            border-radius: 3px;
-            color: #e0e0e0;
-            font-size: 12px;
-            font-family: inherit;
+            padding: 7px 10px;
+            background: var(--input);
+            border: 1px solid var(--line-strong);
+            border-radius: 7px;
+            color: var(--ink);
+            font-size: 13px;
+            font-family: var(--mono);
+            font-variant-numeric: tabular-nums;
+            transition: border-color 0.15s ease;
         }
-        input[type="checkbox"] { width: auto; }
-        input:focus { outline: none; border-color: #4a9eff; }
-        .check-group { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-        .check-group label { margin: 0; }
-        button {
-            width: 100%;
-            padding: 10px;
-            margin-top: 10px;
-            background: #1a2a3a;
-            border: 1px solid #4a9eff;
-            border-radius: 3px;
-            color: #4a9eff;
-            font-family: inherit;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        button:hover { background: #24364a; }
-        .note {
-            background: #1a2a1a;
-            padding: 10px;
-            border-left: 3px solid #51cf66;
-            margin-bottom: 12px;
-            font-size: 11px;
-            line-height: 1.5;
+        select { font-family: var(--sans); }
+        input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        .check-group { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+        .check-group label { margin: 0; font-size: 12px; font-weight: 400; color: var(--ink-2); cursor: pointer; }
+        .main {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
         }
         .verdict {
-            padding: 14px 16px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-            font-size: 13px;
-            line-height: 1.6;
-            border: 1px solid #333;
-            border-left-width: 3px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.55;
+            border: 1px solid var(--line);
         }
-        .verdict.pass { border-left-color: #51cf66; background: #14201a; }
-        .verdict.fail { border-left-color: #ff6b6b; background: #251316; }
+        .verdict.pass {
+            background: rgba(74, 222, 128, 0.08);
+            border-color: rgba(74, 222, 128, 0.28);
+            color: #d1fae5;
+        }
+        .verdict.fail {
+            background: rgba(248, 113, 113, 0.09);
+            border-color: rgba(248, 113, 113, 0.32);
+            color: #fee2e2;
+        }
         .stats {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
         }
         .stat {
-            background: #1a1a1a;
-            padding: 12px;
-            border-radius: 3px;
-            border: 1px solid #333;
-            border-left: 2px solid #4a9eff;
+            background: var(--surface);
+            padding: 15px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
         }
         .stat-label {
-            color: #808080;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: var(--ink-3);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
         }
-        .stat-value { font-size: 18px; font-weight: 700; color: #4a9eff; margin-top: 4px; }
-        .stat-sub { font-size: 10px; color: #888; margin-top: 2px; }
-        .warn { border-left-color: #ff6b6b; }
-        .warn .stat-value { color: #ff6b6b; }
-        .success { border-left-color: #51cf66; }
-        .success .stat-value { color: #51cf66; }
-        .amber { border-left-color: #ffd166; }
-        .amber .stat-value { color: #ffd166; }
+        .stat-value {
+            font-family: var(--mono);
+            font-size: 20px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            margin-top: 4px;
+        }
+        .stat-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+        .warn .stat-value { color: var(--red); }
+        .success .stat-value { color: var(--green); }
+        .amber .stat-value { color: var(--amber); }
         .chart-container {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 4px;
-            padding: 16px;
-            margin-bottom: 20px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 20px;
         }
-        .chart-title { font-size: 12px; color: #a0a0a0; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .chart-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .chart-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+        .chart-sub { font-size: 12px; color: var(--ink-3); }
         canvas { display: block; width: 100%; }
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 7px; }
         .chip {
-            background: #251316;
-            border: 1px solid #5a2a2a;
-            color: #ff9b9b;
-            border-radius: 3px;
-            padding: 3px 8px;
-            font-size: 10px;
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.28);
+            color: #fecaca;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-family: var(--mono);
+            font-size: 11.5px;
         }
-        .method { font-size: 10px; color: #777; line-height: 1.6; margin-top: 16px; }
-        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+        .chip.ok {
+            background: rgba(74, 222, 128, 0.08);
+            border-color: rgba(74, 222, 128, 0.28);
+            color: #bbf7d0;
+        }
+        .method {
+            font-size: 12px;
+            color: var(--ink-3);
+            line-height: 1.65;
+            padding: 14px 18px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+        @media (max-width: 1040px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; }
+        }
+        @media (max-width: 680px) {
+            .page { padding: 16px; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
     </style>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7dc12387e402485a95b9d4806838764c"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
-    <div class="container">
-        <div class="panel">
+<div class="page">
+    <header class="topbar">
+        <div>
+            <a href="/" class="back">&larr; Devpit</a>
             <h1>Bucket Guardrails</h1>
-            <div class="note">
-                Three time-segmented buckets + spending guardrails, stress-tested with
-                Monte Carlo (block bootstrap or normal AR(1)) or rolling real S&amp;P 500
-                history (1928-2023). All amounts in today's dollars.
-            </div>
-
-            <h2>Plan</h2>
-            <div class="row2">
-                <div class="input-group"><label>Current age</label><input type="number" id="curAge" value="50"></div>
-                <div class="input-group"><label>Plan to age</label><input type="number" id="endAge" value="95"></div>
-            </div>
-            <div class="input-group"><label>Portfolio today ($)</label><input type="number" id="corpus" value="2000000" step="50000"></div>
-
-            <h2>Spending (real $/yr)</h2>
-            <div class="input-group"><label>Early spending</label><input type="number" id="spendEarly" value="120000" step="5000"></div>
-            <div class="row2">
-                <div class="input-group"><label>Step-down age</label><input type="number" id="stepAge" value="67"></div>
-                <div class="input-group"><label>After step-down</label><input type="number" id="spendLate" value="100000" step="5000"></div>
-            </div>
-
-            <h2>Income &amp; Mortgage</h2>
-            <div class="row2">
-                <div class="input-group"><label>Social Security $/yr</label><input type="number" id="ss" value="43200" step="1000"></div>
-                <div class="input-group"><label>SS start age</label><input type="number" id="ssAge" value="67"></div>
-            </div>
-            <div class="row2">
-                <div class="input-group"><label>Mortgage $/yr</label><input type="number" id="mort" value="0" step="5000"></div>
-                <div class="input-group"><label>Paid off at age</label><input type="number" id="mortEndAge" value="65"></div>
-            </div>
-            <div class="check-group">
-                <input type="checkbox" id="mortNominal" checked>
-                <label for="mortNominal">Fixed-nominal payment (real cost decays with inflation)</label>
-            </div>
-
-            <h2>Buckets</h2>
-            <div class="row2">
-                <div class="input-group"><label>Bucket 1 years (cash/TIPS)</label><input type="number" id="b1Years" value="5"></div>
-                <div class="input-group"><label>Bucket 1 real return %</label><input type="number" id="b1Ret" value="2" step="0.25"></div>
-            </div>
-            <div class="row2">
-                <div class="input-group"><label>Bucket 2 equity %</label><input type="number" id="b2Eq" value="60" step="5"></div>
-                <div class="input-group"><label>Bucket 2 sizing rate %</label><input type="number" id="b2Disc" value="4" step="0.25"></div>
-            </div>
-
-            <h2>Guardrails</h2>
-            <div class="row2">
-                <div class="input-group"><label>Cut 1: below % of corpus</label><input type="number" id="gr1Thresh" value="70" step="5"></div>
-                <div class="input-group"><label>Cut 1: reduce spend %</label><input type="number" id="gr1Cut" value="12.5" step="2.5"></div>
-            </div>
-            <div class="row2">
-                <div class="input-group"><label>Cut 2: below % of corpus</label><input type="number" id="gr2Thresh" value="50" step="5"></div>
-                <div class="input-group"><label>Cut 2: reduce spend %</label><input type="number" id="gr2Cut" value="25" step="5"></div>
-            </div>
-
-            <h2>Return Model</h2>
-            <div class="input-group">
-                <label>Equity return source</label>
-                <select id="retModel">
-                    <option value="bootstrap" selected>Monte Carlo: block bootstrap of history</option>
-                    <option value="hist">Historical windows (1928-2023, deterministic)</option>
-                    <option value="normal">Monte Carlo: normal + autocorrelation</option>
-                </select>
-            </div>
-            <div class="row2">
-                <div class="input-group"><label>MC paths</label><input type="number" id="mcPaths" value="1000" step="100"></div>
-                <div class="input-group"><label>Seed (blank = random)</label><input type="number" id="seed" value="42"></div>
-            </div>
-            <div class="row2">
-                <div class="input-group"><label>Expected real return %</label><input type="number" id="expRet" value="6.5" step="0.5"></div>
-                <div class="input-group"><label>Volatility %</label><input type="number" id="vol" value="18" step="1"></div>
-            </div>
-            <div class="row2">
-                <div class="input-group"><label>Autocorrelation</label><input type="number" id="autocorr" value="0" step="0.05"></div>
-                <div class="input-group"><label>Bootstrap block (yrs)</label><input type="number" id="blockSize" value="10" step="1"></div>
-            </div>
-
-            <h2>Target</h2>
-            <div class="input-group"><label>Acceptable failure rate %</label><input type="number" id="targetFail" value="10" step="1"></div>
-
-            <button id="saveUrl">Save Config to URL</button>
-            <div class="method">
-                Guardrail cuts apply to base spending only, never the mortgage. Bucket 1 is sized as the
-                present value of the first N years of net need; bucket 2 bridges to the SS start age;
-                bucket 3 (100% equities) gets the remainder. Buckets are spent in time order; a depleted
-                bucket falls through to the next. Inflation 2.5% for the nominal-mortgage decay.
-                No taxes or fees. Overlapping historical windows are not independent samples.
-                Monte Carlo modes: block bootstrap resamples blocks of actual history (keeps fat tails
-                and momentum, breaks long-cycle ordering); normal AR(1) draws from a normal distribution
-                with optional year-over-year autocorrelation (thin tails; expected return, volatility and
-                autocorrelation apply to this mode only). The same seeded paths are reused across the
-                corpus solver and the chart sweep.
-            </div>
+            <p class="subtitle">Three time-segmented buckets with dynamic spending guardrails — stress-tested across S&amp;P 500 history (1928–2023) and Monte Carlo to solve for the corpus you actually need.</p>
         </div>
+        <div class="top-actions">
+            <span class="pill">Real dollars &middot; No taxes/fees</span>
+            <button id="saveUrl" class="btn" type="button">Copy Config Link</button>
+        </div>
+    </header>
 
-        <div class="panel">
+    <div class="layout">
+        <aside class="sidebar">
+            <details class="group" open>
+                <summary>
+                    <span class="group-title">Core Plan &amp; Spending</span>
+                    <span class="group-meta" id="metaCore"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="input-group">
+                        <label for="corpus">Portfolio Today ($)</label>
+                        <input type="number" id="corpus" value="2000000" step="50000">
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="curAge">Current Age</label><input type="number" id="curAge" value="50"></div>
+                        <div class="input-group"><label for="endAge">Plan to Age</label><input type="number" id="endAge" value="95"></div>
+                    </div>
+                    <div class="input-group">
+                        <label for="spendEarly">Early Spending ($/yr, real)</label>
+                        <input type="number" id="spendEarly" value="120000" step="5000">
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="stepAge">Step-Down Age</label><input type="number" id="stepAge" value="67"></div>
+                        <div class="input-group"><label for="spendLate">After Step-Down</label><input type="number" id="spendLate" value="100000" step="5000"></div>
+                    </div>
+                    <div class="input-group">
+                        <label for="targetFail">Acceptable Failure Rate (%)</label>
+                        <input type="number" id="targetFail" value="10" step="1">
+                    </div>
+                </div>
+            </details>
+
+            <details class="group" open>
+                <summary>
+                    <span class="group-title">Social Security &amp; Mortgage</span>
+                    <span class="group-meta" id="metaFlows"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="row2">
+                        <div class="input-group"><label for="ss">Social Security ($/yr)</label><input type="number" id="ss" value="43200" step="1000"></div>
+                        <div class="input-group"><label for="ssAge">SS Start Age</label><input type="number" id="ssAge" value="67"></div>
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="mort">Mortgage ($/yr)</label><input type="number" id="mort" value="0" step="5000"></div>
+                        <div class="input-group"><label for="mortEndAge">Paid Off at Age</label><input type="number" id="mortEndAge" value="65"></div>
+                    </div>
+                    <div class="check-group">
+                        <input type="checkbox" id="mortNominal" checked>
+                        <label for="mortNominal">Fixed-nominal mortgage (real cost decays)</label>
+                    </div>
+                </div>
+            </details>
+
+            <details class="group">
+                <summary>
+                    <span class="group-title">Buckets</span>
+                    <span class="group-meta" id="metaBuckets"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="row2">
+                        <div class="input-group"><label for="b1Years">Bucket 1 Years (cash/TIPS)</label><input type="number" id="b1Years" value="5"></div>
+                        <div class="input-group"><label for="b1Ret">Bucket 1 Real Return (%)</label><input type="number" id="b1Ret" value="2" step="0.25"></div>
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="b2Eq">Bucket 2 Equity (%)</label><input type="number" id="b2Eq" value="60" step="5"></div>
+                        <div class="input-group"><label for="b2Disc">Bucket 2 Sizing Rate (%)</label><input type="number" id="b2Disc" value="4" step="0.25"></div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="group">
+                <summary>
+                    <span class="group-title">Spending Guardrails</span>
+                    <span class="group-meta" id="metaGuardrails"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="row2">
+                        <div class="input-group"><label for="gr1Thresh">Cut 1: Below % Corpus</label><input type="number" id="gr1Thresh" value="70" step="5"></div>
+                        <div class="input-group"><label for="gr1Cut">Cut 1: Reduce Spend %</label><input type="number" id="gr1Cut" value="12.5" step="2.5"></div>
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="gr2Thresh">Cut 2: Below % Corpus</label><input type="number" id="gr2Thresh" value="50" step="5"></div>
+                        <div class="input-group"><label for="gr2Cut">Cut 2: Reduce Spend %</label><input type="number" id="gr2Cut" value="25" step="5"></div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="group">
+                <summary>
+                    <span class="group-title">Return Model</span>
+                    <span class="group-meta" id="metaModel"></span>
+                    <span class="group-chev">&#9656;</span>
+                </summary>
+                <div class="group-body">
+                    <div class="input-group">
+                        <label for="retModel">Equity Return Source</label>
+                        <select id="retModel">
+                            <option value="bootstrap" selected>Monte Carlo: block bootstrap of history</option>
+                            <option value="hist">Historical windows (1928-2023, deterministic)</option>
+                            <option value="normal">Monte Carlo: normal + autocorrelation</option>
+                        </select>
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="mcPaths">MC Paths</label><input type="number" id="mcPaths" value="1000" step="100"></div>
+                        <div class="input-group"><label for="seed">Seed (blank = random)</label><input type="number" id="seed" value="42"></div>
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="expRet">Expected Real Return %</label><input type="number" id="expRet" value="6.5" step="0.5"></div>
+                        <div class="input-group"><label for="vol">Volatility %</label><input type="number" id="vol" value="18" step="1"></div>
+                    </div>
+                    <div class="row2">
+                        <div class="input-group"><label for="autocorr">Autocorrelation</label><input type="number" id="autocorr" value="0" step="0.05"></div>
+                        <div class="input-group"><label for="blockSize">Bootstrap Block (yrs)</label><input type="number" id="blockSize" value="10" step="1"></div>
+                    </div>
+                </div>
+            </details>
+        </aside>
+
+        <main class="main">
             <div id="verdict" class="verdict"></div>
+
             <div class="stats">
-                <div class="stat" id="stFail"><div class="stat-label">Failure rate</div><div class="stat-value" id="failRate">-</div><div class="stat-sub" id="failSub"></div></div>
-                <div class="stat" id="stReq"><div class="stat-label">Corpus needed for target</div><div class="stat-value" id="reqCorpus">-</div><div class="stat-sub" id="reqSub"></div></div>
-                <div class="stat"><div class="stat-label">Initial withdrawal rate</div><div class="stat-value" id="initWr">-</div><div class="stat-sub">year-1 outflow / corpus</div></div>
-                <div class="stat"><div class="stat-label">Bucket split</div><div class="stat-value" id="bSplit">-</div><div class="stat-sub" id="bSplitSub">cash / 60-40 / equity</div></div>
-                <div class="stat"><div class="stat-label">Median estate</div><div class="stat-value" id="medEstate">-</div><div class="stat-sub" id="estateSub"></div></div>
-                <div class="stat"><div class="stat-label">Median lifetime cuts</div><div class="stat-value" id="medCut">-</div><div class="stat-sub">total real $ given up to guardrails</div></div>
+                <div class="stat" id="stFail"><div class="stat-label">Failure Rate</div><div class="stat-value" id="failRate">-</div><div class="stat-sub" id="failSub"></div></div>
+                <div class="stat" id="stReq"><div class="stat-label">Corpus Needed for Target</div><div class="stat-value" id="reqCorpus">-</div><div class="stat-sub" id="reqSub"></div></div>
+                <div class="stat"><div class="stat-label">Initial Withdrawal Rate</div><div class="stat-value" id="initWr">-</div><div class="stat-sub">year-1 net outflow / corpus</div></div>
+                <div class="stat"><div class="stat-label">Bucket Split</div><div class="stat-value" id="bSplit">-</div><div class="stat-sub" id="bSplitSub">cash / 60-40 / equity</div></div>
+                <div class="stat"><div class="stat-label">Median Final Estate</div><div class="stat-value" id="medEstate">-</div><div class="stat-sub" id="estateSub"></div></div>
+                <div class="stat"><div class="stat-label">Median Lifetime Cuts</div><div class="stat-value" id="medCut">-</div><div class="stat-sub">real $ trimmed by guardrails</div></div>
             </div>
-            <div class="chart-container">
-                <div class="chart-title">Failure rate vs. starting corpus</div>
+
+            <section class="chart-container">
+                <div class="chart-head">
+                    <div class="chart-title">Failure Rate vs. Starting Corpus</div>
+                    <div class="chart-sub">Common random paths reused across every corpus point</div>
+                </div>
                 <canvas id="chart" height="320"></canvas>
-            </div>
-            <div class="chart-container">
-                <div class="chart-title" id="failListTitle">Failing start years</div>
+            </section>
+
+            <section class="chart-container">
+                <div class="chart-head">
+                    <div class="chart-title" id="failListTitle">Failing Start Years</div>
+                </div>
                 <div class="chips" id="failChips"></div>
+            </section>
+
+            <div class="method">
+                <strong>Model notes:</strong> Guardrail cuts apply to base spending only (never the mortgage). Bucket 1 is sized as the present value of the first N years of net need; Bucket 2 bridges to Social Security start age; Bucket 3 (100% equities) takes the remainder. Buckets spend in order without refilling (a rising-equity spend-down). Nominal mortgage decays at 2.5% inflation; taxes and fees are intentionally excluded for high-level planning.
             </div>
-        </div>
+        </main>
     </div>
+</div>
 
     <script>
         // S&P 500 real total returns, 1928-2023 (same series as the retirement analyzer)
@@ -383,8 +572,8 @@
                 b2 += Math.max(0, n.base + n.mort - n.inc) / Math.pow(1 + v.b2Disc / 100, t);
             }
             b1 = Math.min(b1, corpus);
-            b2 = Math.min(b2, corpus - b1);
-            return [b1, b2, corpus - b1 - b2];
+            b2 = Math.min(b2, Math.max(0, corpus - b1));
+            return [b1, b2, Math.max(0, corpus - b1 - b2)];
         }
 
         function runPath(v, corpus, rets) {
@@ -394,8 +583,9 @@
             let failYear = null, cumCut = 0;
             for (let t = 0; t < v.horizon; t++) {
                 const total = b[0] + b[1] + b[2];
-                const cut = total < corpus * v.gr2Thresh / 100 ? v.gr2Cut / 100
-                          : total < corpus * v.gr1Thresh / 100 ? v.gr1Cut / 100 : 0;
+                const cut1 = total < corpus * v.gr1Thresh / 100 ? v.gr1Cut : 0;
+                const cut2 = total < corpus * v.gr2Thresh / 100 ? v.gr2Cut : 0;
+                const cut = Math.max(0, Math.min(100, Math.max(cut1, cut2))) / 100;
                 const n = needAt(v, t);
                 cumCut += n.base * cut;
                 let need = n.base * (1 - cut) + n.mort - n.inc;
@@ -414,9 +604,11 @@
         function evaluate(v, corpus, paths) {
             const res = paths.map(p => runPath(v, corpus, p));
             const med = a => a.slice().sort((x, y) => x - y)[Math.floor(a.length / 2)];
+            const failAges = res.map(r => r.failYear).filter(a => a !== null).sort((a, b) => a - b);
             return {
                 nWin: paths.length,
-                fails: res.filter(r => r.failYear !== null).length,
+                fails: failAges.length,
+                failAges,
                 failList: v.retModel === 'hist'
                     ? res.map((r, i) => r.failYear !== null ? { start: DATA_START + i, age: r.failYear } : null).filter(Boolean)
                     : [],
@@ -446,8 +638,11 @@
             return Math.ceil(hi / 10000) * 10000;
         }
 
-        const fmt$ = x => '$' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + 'M'
-                       : Math.round(x / 1000) + 'k');
+        const fmt$ = x => {
+            const sign = x < 0 ? '-' : '';
+            const a = Math.abs(x);
+            return sign + '$' + (a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : Math.round(a / 1000) + 'k');
+        };
 
         function fmtPct(p) {
             if (p === 0) return '0%';
@@ -484,45 +679,56 @@
             ctx.scale(dpr, dpr);
             ctx.clearRect(0, 0, W, H);
 
-            const padL = 46, padR = 14, padT = 12, padB = 34;
+            const padL = 48, padR = 30, padT = 16, padB = 34;
             const x = c => padL + (c - cMin) / (cMax - cMin) * (W - padL - padR);
             const y = f => padT + (1 - f / 100) * (H - padT - padB);
 
-            ctx.strokeStyle = '#2a2a2a'; ctx.fillStyle = '#777';
-            ctx.font = '10px Monaco, Menlo, monospace';
+            ctx.font = '11px "IBM Plex Mono", monospace';
             for (let f = 0; f <= 100; f += 20) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
                 ctx.beginPath(); ctx.moveTo(padL, y(f)); ctx.lineTo(W - padR, y(f)); ctx.stroke();
-                ctx.fillText(f + '%', 8, y(f) + 3);
+                ctx.fillStyle = '#6c7889';
+                ctx.fillText(f + '%', 6, y(f) + 4);
             }
             const ticks = 6;
             for (let i = 0; i <= ticks; i++) {
                 const c = cMin + (cMax - cMin) * i / ticks;
-                ctx.fillText(fmt$(c), x(c) - 18, H - 14);
+                ctx.fillStyle = '#6c7889';
+                const tx = i === ticks ? Math.min(W - 44, x(c) - 18) : x(c) - 18;
+                ctx.fillText(fmt$(c), tx, H - 12);
             }
 
-            ctx.strokeStyle = '#ffd166'; ctx.setLineDash([4, 4]);
+            // Soft area fill under failure curve
+            ctx.fillStyle = 'rgba(88, 166, 255, 0.10)';
+            ctx.beginPath();
+            pts.forEach((p, i) => i ? ctx.lineTo(x(p.c), y(p.f)) : ctx.moveTo(x(p.c), y(p.f)));
+            ctx.lineTo(x(pts[pts.length - 1].c), y(0));
+            ctx.lineTo(x(pts[0].c), y(0));
+            ctx.fill();
+
+            ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([4, 4]);
             ctx.beginPath(); ctx.moveTo(padL, y(targetPct)); ctx.lineTo(W - padR, y(targetPct)); ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = '#ffd166';
-            ctx.fillText('target ' + targetPct + '%', W - padR - 80, y(targetPct) - 5);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText('target ' + targetPct + '%', W - padR - 86, y(targetPct) - 6);
 
-            ctx.strokeStyle = '#4a9eff'; ctx.lineWidth = 2;
+            ctx.strokeStyle = '#58a6ff'; ctx.lineWidth = 2.5;
             ctx.beginPath();
             pts.forEach((p, i) => i ? ctx.lineTo(x(p.c), y(p.f)) : ctx.moveTo(x(p.c), y(p.f)));
             ctx.stroke();
             ctx.lineWidth = 1;
 
             if (corpus >= cMin && corpus <= cMax) {
-                ctx.fillStyle = '#ff6b6b';
-                ctx.beginPath(); ctx.arc(x(corpus), y(failPct), 5, 0, 7); ctx.fill();
-                ctx.fillText('you', x(corpus) + 8, y(failPct) - 6);
+                ctx.fillStyle = '#f87171';
+                ctx.beginPath(); ctx.arc(x(corpus), y(failPct), 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillText('you', x(corpus) + 9, y(failPct) - 6);
             }
             if (required !== null && required >= cMin && required <= cMax) {
-                ctx.strokeStyle = '#51cf66'; ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#4ade80'; ctx.setLineDash([4, 4]);
                 ctx.beginPath(); ctx.moveTo(x(required), padT); ctx.lineTo(x(required), H - padB); ctx.stroke();
                 ctx.setLineDash([]);
-                ctx.fillStyle = '#51cf66';
-                ctx.fillText(fmt$(required), x(required) + 4, padT + 10);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillText(fmt$(required), x(required) + 6, padT + 10);
             }
         }
 
@@ -540,9 +746,19 @@
             }
         }
 
+        function updateSummaries(v) {
+            const set = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
+            set('metaCore', fmt$(v.corpus) + ' · ' + fmt$(v.spendEarly) + '/yr');
+            set('metaFlows', 'SS ' + fmt$(v.ss) + ' @ ' + v.ssAge + (v.mort > 0 ? ' · Mort ' + fmt$(v.mort) : ''));
+            set('metaBuckets', v.b1Years + 'y cash · ' + Math.round(v.b2Eq) + '/' + (100 - Math.round(v.b2Eq)));
+            set('metaGuardrails', '-' + v.gr1Cut + '% @ ' + v.gr1Thresh + '% · -' + v.gr2Cut + '% @ ' + v.gr2Thresh + '%');
+            set('metaModel', v.retModel === 'hist' ? 'History 1928-2023' : v.retModel === 'bootstrap' ? 'Bootstrap ' + v.blockSize + 'y' : 'AR(1) ' + v.expRet + '%/' + v.vol + '%');
+        }
+
         function update() {
             const v = getInputs();
             syncReturnModelControls(v.retModel);
+            updateSummaries(v);
             const corpus = v.corpus;
             const paths = buildPaths(v);
             const e = evaluate(v, corpus, paths);
@@ -551,7 +767,7 @@
             const required = solveCorpus(v, v.targetFail, paths);
             const [b1, b2, b3] = sizeBuckets(v, corpus);
             const n0 = needAt(v, 0);
-            const outflow0 = n0.base + n0.mort - n0.inc;
+            const outflow0 = Math.max(0, n0.base + n0.mort - n0.inc);
 
             $('failRate').textContent = failLabel;
             $('failSub').textContent = v.retModel === 'hist'
@@ -589,12 +805,25 @@
 
             if (v.retModel === 'hist') {
                 $('failListTitle').textContent = e.failList.length
-                    ? 'Failing start years (' + e.failList.length + ')' : 'Failing start years: none';
-                $('failChips').innerHTML = e.failList
-                    .map(f => '<span class="chip">' + f.start + ' @ age ' + f.age + '</span>').join('');
+                    ? 'Failing Historical Start Years (' + e.failList.length + ')' : 'Failing Historical Start Years';
+                $('failChips').innerHTML = e.failList.length
+                    ? e.failList.map(f => '<span class="chip">' + f.start + ' &rarr; age ' + f.age + '</span>').join('')
+                    : '<span class="chip ok">None — survived all ' + e.nWin + ' historical windows</span>';
             } else {
-                $('failListTitle').textContent = 'Failing start years (historical mode only)';
-                $('failChips').innerHTML = '';
+                $('failListTitle').textContent = 'Failure Timing Across Simulated Paths';
+                if (e.failAges.length === 0) {
+                    $('failChips').innerHTML = '<span class="chip ok">0 failing paths across ' + e.nWin + ' simulations</span>';
+                } else {
+                    const p10 = e.failAges[Math.floor(e.failAges.length * 0.1)];
+                    const p50 = e.failAges[Math.floor(e.failAges.length * 0.5)];
+                    const earliest = e.failAges[0];
+                    const latest = e.failAges[e.failAges.length - 1];
+                    $('failChips').innerHTML =
+                        '<span class="chip">Earliest failure: age ' + earliest + '</span>' +
+                        '<span class="chip">10th pctl: age ' + p10 + '</span>' +
+                        '<span class="chip">Median failure: age ' + p50 + '</span>' +
+                        '<span class="chip">Latest failure: age ' + latest + '</span>';
+                }
             }
 
             lastRender = computeChartData(v, corpus, failPct, required, v.targetFail, paths);
