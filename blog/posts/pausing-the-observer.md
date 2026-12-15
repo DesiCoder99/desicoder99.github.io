@@ -1,79 +1,37 @@
-At about 10:47:02 a.m. on June 18, 2023, someone aboard the submersible *Titan* sent a text to the support ship *Polar Prince*.
+The closest I’ve come to describing my experience with general anesthesia is that it felt as though someone had hit pause on the observer. The more I think about it, the less sure I am of what I mean by either *pause* or *observer*.
 
-> dropped two wts
+It was very unlike going to sleep. When I wake up in the morning, I generally have some sense of time having passed. With anesthesia, my last recollection before going under and my first on waking seem to follow one another with no time in between. I could have been told it had been a few minutes or several hours and, going by my own experience, I’d have had no reason to question either.
 
-The [U.S. Coast Guard’s investigation](https://www.dco.uscg.mil/Portals/9/DCO%20Documents/5p/CG-5PC/INV/MBOIs/TITAN_7724663_MBIR_Redacted.pdf#page=35) puts the implosion at about 10:47:09.
+I found myself thinking about this again during a discussion on X about the [loss of the *Titan* submersible](https://www.dco.uscg.mil/Portals/9/DCO%20Documents/5p/CG-5PC/INV/MBOIs/TITAN_7724663_MBIR_Redacted.pdf#page=35). I have no way of knowing what any of the five people aboard experienced in their final moments. In retrospect, what I was trying to articulate in my comment was a difficulty I have in thinking about my own death.
 
-The text arrived at 10:47:26.
+Had I died during the operation without ever regaining consciousness, the last thing I remember before going under might well have been the last experience of my life. What unsettles me is that I already know what that moment felt like. There was nothing about it, as I remember it, to suggest that it could have been my last.
 
-As a programmer, I’m quite used to the idea that a message can outlive the process that sent it. I have a hard time reading those three timestamps.
+I can imagine becoming aware that I’m dying. When I try to imagine my own absence, though, I invariably find myself there, observing it.
 
-In a thread on X about how quickly the five people aboard died, I tried to put my finger on what bothered me about it. Here’s the bit of my reply that probably needs some explaining.
+In a conversation about this, ChatGPT pointed out that I could call what happened under anesthesia a pause only because I woke up. I hadn’t quite appreciated how much of my description depended on looking back.
 
-> from their subjective experiences they are NOT dead!
+Even then, my lack of recall [doesn’t establish that I was unconscious the entire time](https://pubmed.ncbi.nlm.nih.gov/27984262/). But suppose for a moment that conscious experience did cease completely. In what sense did the observer persist?
 
-I meant that **the last conscious moment of your life could feel exactly like the middle of it.**
+I was alive throughout the operation. The same brain that had formed my memories was there when I woke up. Perhaps that continuity is sufficient. After all, if I’d woken up unable to recall the previous day, I doubt I’d have concluded that somebody else had woken up.
 
-Dropping a couple of weights was a way to slow the descent as they approached the seafloor. I have no idea what anyone aboard saw or heard in those last few seconds. Suppose, for the sake of argument, there was no warning. You send a routine update. Maybe you’re already thinking about what you’ll do when you get to the bottom.
+And yet, when I try to establish *from my own experience* that I’m the same observer who went under, the first thing I reach for is my memory of having gone under.
 
-As far as you can tell, you have a whole afternoon ahead of you. You can be wrong about that and never find out.
+There’s a circularity here that I find hard to get around. I appeal to my memory as evidence that I was there. But the sense that it happened to *me* is already part of what I remember.
 
-## OFF. ON.
+What if the sense of being the same observer is an inference I make from one moment to the next, based in part on what I remember? It could be a perfectly sound inference. My difficulty is that, if this is how the sense of continuity arises, I don’t see how I could use that very feeling as independent evidence for it.
 
-The reason my mind went there had a lot to do with my own experience under general anesthesia.
+I put a lot of weight on that *if*. I find it quite plausible that much of what I think of as myself is constructed out of memory. I have considerably more difficulty understanding how that accounts for there being a subjective experience in the first place. I could be mistaken about almost everything I remember and there would still be something it feels like to have those memories.
 
-When I wake up from an ordinary night’s sleep, I have some sense of having been away for a while. With anesthesia I went OFF and came right back ON. I could just as easily have been out for a millisecond. There wasn’t even enough time to be in the dark.
+This is what draws me to the [debate in Indian philosophy about dreamless sleep](https://open-mind.net/DOI?isbn=9783958570351). On the [Nyāya view](https://iep.utm.edu/nyaya/), the individual self persists even when consciousness lapses. One of the arguments for an enduring self is precisely my ability to remember a past experience. How could I remember it if I hadn’t been there? I find that argument intuitively persuasive even as I question it.
 
-It felt as if somebody had hit pause on the observer.
+I can also see the force of a [Buddhist argument](https://plato.stanford.edu/entries/abhidharma/) that one experience can give rise to the next without there being a permanent self to whom they all belong.
 
-One line from a conversation I had with ChatGPT about this has stuck with me.
+The idea I’m particularly interested in is *sākṣī* (साक्षी), the witness, in [Advaita Vedānta](https://plato.stanford.edu/entries/shankara/). Śaṅkara holds that awareness persists even in dreamless sleep, in the absence of any particular object of awareness. I can see the appeal of distinguishing awareness from everything I happen to be aware of, including my sense of who I am. Once I make that distinction, though, in what sense is the awareness that remains *mine*? What would distinguish it from yours?
 
-> The only reason you can describe that experience as a pause is because you woke up.
+I also wonder how far I could get by understanding, in every detail, what my neurons compute. Would I then understand why I experience anything at all? That’s part of my interest in Roger Penrose and Stuart Hameroff’s [Orchestrated Objective Reduction](https://pubmed.ncbi.nlm.nih.gov/24070914/) hypothesis. They propose that moments of awareness arise through a gravity-related collapse of quantum states in microtubules within neurons. I’m drawn to the possibility that experience might have roots in the fundamental physics of the universe, although the particular mechanism they propose remains speculative.
 
-Suppose I’d gone under exactly as I did, lost consciousness completely and died during the operation without ever regaining it. Up to the point where I went under, what would have been different for me?
+I may be asking too much of these ideas. Even if consciousness were fundamental, why would that guarantee the continuity of any particular observer? I could be certain of being conscious *now* and still be left with my original question about the operation.
 
-I may already have experienced everything I would ever have experienced in that version of my life.
+Looking back, I can understand why the person who woke up would be quite certain he was the one who went in. Had I been told beforehand that someone would wake up in my body, with all my memories and that same certainty, I doubt I would have found it reassuring. I would still have wanted to know whether *I* would wake up.
 
-There’s a catch here. All I can vouch for is what I remember. In [one study](https://pubmed.ncbi.nlm.nih.gov/27984262/), 12 of 260 patients responded to a command to move a hand after intubation under general anesthesia. Of the 253 questioned afterward, nobody explicitly recalled events during the procedure. So let’s grant a complete interruption of experience for the sake of the thought experiment. Even then, I have a problem with the word *pause*.
-
-## Where would I look for the difference?
-
-I can suspend a running program and resume it tomorrow. I can also save its state, terminate it, start a fresh instance tomorrow and restore that state. If I’m sufficiently thorough about what I save and restore, the program can pick up in the middle of the same calculation either way.
-
-To tell the two cases apart, I’d look outside the program, say, at the OS logs. Suppose the surgical team had recorded every last thing that happened in my brain. Which entry in that log would tell me that the same *observer* came back?
-
-**What if my sense of having been here all along is an inference I keep making from one moment to the next?**
-
-If that’s how the sense of being me comes about, asking the fellow who woke up whether he’s the same guy who went under is a fairly useless test. Of course he thinks he is. He remembers going in for the operation.
-
-I put a lot of weight on that *if*. What if the part of me that knows it’s conscious is more fundamental than the part that remembers going in for surgery?
-
-The pushback I got was a good one. Even if I have direct access to the fact that I’m conscious *now*, how far back does that access extend?
-
-## An old argument about sleep
-
-Long before general anesthesia, [Indian philosophers were arguing over what happens in dreamless sleep](https://open-mind.net/DOI?isbn=9783958570351).
-
-What do I mean when I say, “I slept well. I didn’t know a thing”?
-
-On the [Nyāya account](https://iep.utm.edu/nyaya/), I was there and consciousness could lapse. One argument for an enduring self is that I can now remember something I experienced yesterday. How could I remember somebody else’s experience?
-
-That’s almost exactly my argument running in reverse. Does my memory establish that I’m the same person, or does inheriting that memory explain why I’m so sure I am? Some [Buddhist accounts](https://plato.stanford.edu/entries/abhidharma/) take the causal connection between successive moments seriously while dispensing with a permanent owner of the whole sequence.
-
-What interests me about [Śaṅkara’s Advaita Vedānta](https://plato.stanford.edu/entries/shankara/) is the distinction between the workings of the mind and *sākṣī* (साक्षी), the witness. On this view, awareness persists even in dreamless sleep, when there’s nothing in particular to be aware of.
-
-That opens up a question I hadn’t bargained for. Strip away my memories, my body, my point of view, everything that makes this experience specifically mine. In what sense is the awareness that remains *mine*? What would distinguish it from yours?
-
-## An out, courtesy of Penrose?
-
-Part of the appeal of Roger Penrose and Stuart Hameroff’s [Orchestrated Objective Reduction](https://pubmed.ncbi.nlm.nih.gov/24070914/) (Orch OR) is that it offers a possible way out of having to account for experience entirely in terms of the computations neurons perform. They propose that quantum processes in microtubules inside neurons culminate in a gravity-related collapse of the quantum state, giving rise to individual moments of awareness.
-
-It’s a speculative proposal. Curiously, one way of investigating the role of microtubules takes us right back to anesthesia. In a [2026 experiment](https://pubmed.ncbi.nlm.nih.gov/41519196/), mice treated with a drug that stabilizes microtubules took longer under the anesthetic isoflurane to lose the reflex that lets them turn themselves upright. That tells us something about how the drug affects a mouse’s response to anesthesia. The experiment didn’t measure a quantum collapse or tell us what, if anything, the mouse experienced.
-
-But say Penrose and Hameroff are right. Say tomorrow somebody can point to the precise physical event that gave rise to my first conscious moment after surgery.
-
-I’d still want to know what made it *my next* conscious moment.
-
-And now I wonder why I needed anesthesia to ask that question in the first place.
-
-By the time you get to the end of this sentence, what makes you the same observer who started reading it?
+What I have difficulty explaining, even to myself, is what more I would have been asking for.
