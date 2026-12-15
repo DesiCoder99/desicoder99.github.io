@@ -1,5 +1,13 @@
 [
   {
+    "id": "pausing-the-observer",
+    "title": "What Exactly Was Paused?",
+    "date": "2026-12-14T00:00:00",
+    "category": "Philosophy",
+    "excerpt": "General anesthesia felt like someone hit pause on the observer. A thread about the Titan implosion got me wondering how I knew it was a pause.",
+    "file": "posts/pausing-the-observer.md"
+  },
+  {
     "id": "bitcoin-value-debate",
     "title": "Bitcoin Value Debate: Proof-of-Work and Network Effects",
     "date": "2024-11-04",
