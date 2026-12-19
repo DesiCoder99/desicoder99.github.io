@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090c12" />
+  <meta name="description" content="Interactive animated walkthrough of CUDA SGEMM matrix multiplication optimizations: Naive, Coalescing, Shared Memory Tiling, 1D/2D Blocktiling, Vectorized float4, and Warptiling." />
+  <title>CUDA MatMul Optimizer — DesiCoder's Devpit</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7dc12387e402485a95b9d4806838764c"}'></script><!-- End Cloudflare Web Analytics -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b11;
+      --card: #101521;
+      --surface: #0b0f18;
+      --border: #232c3d;
+      --border-hover: #476082;
+      --fg: #e8edf5;
+      --muted: #93a0b4;
+      --code-fg: #d7e2f2;
+      --primary: #60a5fa;
+      --primary-fg: #071120;
+      --secondary: #172033;
+      --secondary-fg: #dce5f2;
+      --accent: #a9dfff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+      --chart-4: #c084fc;
+      --chart-5: #f472b6;
+      --chart-6: #22d3ee;
+    }
+
+    html.light {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --surface: #f0f3f8;
+      --border: #d5dde9;
+      --border-hover: #7c97ba;
+      --fg: #111827;
+      --muted: #526074;
+      --code-fg: #1e293b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #e8eef7;
+      --secondary-fg: #1e293b;
+      --accent: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --chart-5: #db2777;
+      --chart-6: #0891b2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(ellipse 75% 45% at 75% 0%, rgba(96, 165, 250, 0.08), transparent 60%),
+        radial-gradient(ellipse 65% 40% at 15% 90%, rgba(192, 132, 252, 0.06), transparent 60%),
+        var(--bg);
+      color: var(--fg);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    .site-nav {
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .site-nav-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .wordmark {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+    .wordmark span { color: var(--accent); margin-right: 6px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--fg); }
+    .theme-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { color: var(--fg); border-color: var(--border-hover); }
+
+    .page {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .hero h1 {
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 720px;
+    }
+    .hero p strong { color: var(--fg); font-weight: 600; }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      white-space: nowrap;
+    }
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .tab-btn:hover { border-color: var(--border-hover); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .controls {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--border-hover); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      min-width: 68px;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .ctrl-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+    }
+    .speed-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+    .speed-wrap input[type="range"] {
+      width: 96px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .kbd-hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .kbd-hint kbd {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 11px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .viz-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .phase-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .phase-badge {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .step-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.55;
+      max-width: 680px;
+    }
+    .focus-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .focus-btn {
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .focus-btn:hover { color: var(--fg); border-color: var(--border-hover); }
+    .focus-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .insight-card {
+      padding: 14px 16px;
+    }
+    .insight-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .insight-label.good { color: var(--success); }
+    .insight-label.warn { color: var(--warning); }
+    .insight-body {
+      font-size: 13px;
+      color: var(--fg);
+      margin-top: 6px;
+      line-height: 1.55;
+    }
+
+    .panel {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .perf-pill {
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .metric-box {
+      padding: 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .metric-label { font-size: 12px; color: var(--muted); }
+    .metric-val {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--fg);
+    }
+    .metric-val.primary { color: var(--primary); }
+    .metric-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .formula-box {
+      padding: 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .formula-box strong { color: var(--fg); display: block; margin-bottom: 4px; }
+    .formula-box div {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .code-pre {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 8px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--code-fg);
+    }
+    .code-line {
+      display: flex;
+      gap: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border-left: 3px solid transparent;
+      transition: background-color 140ms ease, border-color 140ms ease;
+      white-space: pre;
+    }
+    .code-line.active {
+      background: color-mix(in srgb, var(--primary) 18%, transparent);
+      border-left-color: var(--primary);
+    }
+    .line-no {
+      color: var(--muted);
+      width: 18px;
+      text-align: right;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ladder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ladder-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .ladder-row:hover { background: var(--surface); }
+    .ladder-row.active {
+      background: var(--surface);
+      border-color: var(--primary);
+    }
+    .ladder-name {
+      width: 128px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ladder-row.active .ladder-name { color: var(--fg); font-weight: 600; }
+    .ladder-track {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .ladder-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 260ms ease;
+    }
+    .ladder-pct {
+      width: 40px;
+      text-align: right;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--fg);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page { padding: 14px 12px 32px; }
+      .insight-grid { grid-template-columns: 1fr; }
+      .kbd-hint { display: none; }
+      .nav-links { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <a class="wordmark" href="/"><span>[d/]</span>devpit</a>
+      <nav class="nav-links" aria-label="Site navigation">
+        <a href="/">Home</a>
+        <a href="/graphics/vulkan_sync_infographic.html">Vulkan Sync</a>
+        <a href="/blog">Blog</a>
+        <button id="themeToggle" type="button" class="theme-btn" aria-label="Toggle light or dark theme">Light</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">CUDA SGEMM &middot; Visual Walkthrough (C = A &times; B)</div>
+        <h1>Interactive CUDA Matrix Multiplication Optimizer</h1>
+        <p>
+          Step through the 6-stage GPU SGEMM optimization ladder and watch memory traffic shift from
+          <strong>Global DRAM &rarr; Shared Memory &rarr; Registers &rarr; FMAs</strong>.
+        </p>
+      </div>
+      <div class="badges">
+        <span class="badge">Visual grid: 8&times;8</span>
+        <span class="badge">Scale ref: 4096&sup3; FP32</span>
+      </div>
+    </section>
+
+    <!-- Stage Tabs -->
+    <nav id="stageTabs" class="tabs" aria-label="Optimization stages"></nav>
+
+    <!-- Playback Controls -->
+    <section class="card controls">
+      <div class="btn-row">
+        <button id="btnPlay" type="button" class="btn btn-primary">Pause</button>
+        <button id="btnPrev" type="button" class="btn">&larr; Step</button>
+        <button id="btnNext" type="button" class="btn">Step &rarr;</button>
+        <button id="btnReset" type="button" class="btn">Reset</button>
+        <span class="kbd-hint">
+          <kbd>Space</kbd> play &middot; <kbd>&larr;</kbd><kbd>&rarr;</kbd> step &middot; <kbd>1</kbd>&ndash;<kbd>6</kbd> stage
+        </span>
+      </div>
+
+      <div class="ctrl-right">
+        <label class="speed-wrap">
+          <span>Speed</span>
+          <input id="speedSlider" type="range" min="0.4" max="2.8" step="0.2" value="1.0" />
+          <span id="speedLabel" class="mono">1.0&times;</span>
+        </label>
+        <div class="mono">
+          Step <strong id="stepNum">1</strong>/<span id="stepTotal">1</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace">
+
+      <!-- Left: Animated Canvas + Insights -->
+      <div class="col-stack">
+        <section class="card viz-card">
+          <div class="step-header">
+            <div>
+              <div class="phase-row">
+                <span id="phaseBadge" class="phase-badge"></span>
+                <span id="stepTitle" class="step-title"></span>
+              </div>
+              <p id="stepDesc" class="step-desc"></p>
+            </div>
+            <div class="focus-wrap">
+              <span>Focus:</span>
+              <div id="threadButtons" class="btn-row"></div>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="vizCanvas" title="Click canvas to cycle focused warp or thread"></canvas>
+          </div>
+
+          <div id="legendBar" class="legend"></div>
+        </section>
+
+        <div class="insight-grid">
+          <section class="card insight-card">
+            <div class="insight-label good">What This Stage Fixes</div>
+            <p id="fixText" class="insight-body"></p>
+          </section>
+          <section class="card insight-card">
+            <div class="insight-label warn">What Still Bottlenecks It</div>
+            <p id="bottleneckText" class="insight-body"></p>
+          </section>
+        </div>
+      </div>
+
+      <!-- Right: Live Metrics + Synchronized Kernel Code + Perf Ladder -->
+      <div class="col-stack">
+        <section class="card panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Live Traffic &amp; Intensity</h2>
+            <span id="perfPill" class="perf-pill"></span>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">GMEM Loads</div>
+              <div id="metricGmem" class="metric-val">0</div>
+              <div id="metricGmemSub" class="metric-sub"></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">SMEM Loads</div>
+              <div id="metricSmem" class="metric-val">0</div>
+              <div id="metricSmemSub" class="metric-sub"></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">FMAs Done</div>
+              <div id="metricFma" class="metric-val">0</div>
+              <div id="metricFmaSub" class="metric-sub"></div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Key Ratio</div>
+              <div id="metricRatio" class="metric-val primary">&mdash;</div>
+              <div id="metricRatioSub" class="metric-sub"></div>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <strong>At real scale (4096&sup3;, BM=BN=128, BK=8, TM=TN=8):</strong>
+            <div id="scaleFormula"></div>
+          </div>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Synchronized CUDA Kernel</h2>
+            <span class="mono" style="font-size:12px;color:var(--muted)">active line highlighted</span>
+          </div>
+          <pre id="codeView" class="code-pre"></pre>
+        </section>
+
+        <section class="card panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Typical % of cuBLAS (4096&sup3;)</h2>
+            <span style="font-size:12px;color:var(--muted)">click bar to jump</span>
+          </div>
+          <div id="ladderBars" class="ladder-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+<script>
+(() => {
+  // =========================================================================
+  // Stage Definitions (6-Stage CUDA SGEMM Optimization Ladder)
+  // =========================================================================
+  const STAGES = [
+    {
+      id: 0,
+      short: "1. Naive",
+      title: "Naive: 1 Thread = 1 Output (Uncoalesced)",
+      cublasPct: 2,
+      perfTag: "~2% cuBLAS",
+      fix: "Direct textbook mapping of C[row, col] = sum_k A[row, k] * B[k, col]. Every thread computes one element of C independently.",
+      bottleneck: "CRITICAL BUG: threadIdx.x maps to ROW! In row-major memory, consecutive warp lanes (tx=0,1,2,3) jump vertically by stride N on A and C -> 4 separate DRAM transactions instead of 1 coalesced burst, plus every float is re-fetched from DRAM N times.",
+      scaleFormula: "GMEM loads: 2*4096 = 8,192 / output (uncoalesced stride-N on A & C). Arithmetic intensity ~0.125 FLOP/B.",
+      focusOptions: [
+        { label: "Warp col 0", col: 0 },
+        { label: "Warp col 1", col: 1 },
+        { label: "Warp col 2", col: 2 },
+        { label: "Warp col 3", col: 3 },
+      ],
+      code: [
+        "// row moves with threadIdx.x (BAD for row-major!)",
+        "int row = blockIdx.x * blockDim.x + threadIdx.x;",
+        "int col = blockIdx.y * blockDim.y + threadIdx.y;",
+        "float sum = 0.0f;",
+        "for (int k = 0; k < K; ++k) {",
+        "  sum += A[row * K + k] * B[k * N + col]; // A strided!",
+        "}",
+        "C[row * N + col] = sum; // strided write!",
+      ],
+      buildSteps(focus) {
+        const steps = [];
+        const col = focus.col;
+        for (let k = 0; k < 8; k++) {
+          steps.push({
+            phase: "GMEM -> FMA",
+            title: `k = ${k}: Warp lanes tx=0..3 read A[0..3, ${k}] (strided!) and B[${k}, ${col}]`,
+            desc: `Watch the 4 RED separate vertical fetches in A: because row-major memory runs horizontally, lanes tx=0..3 hit 4 different cache lines (4 transactions instead of 1). Meanwhile all 4 lanes broadcast B[${k},${col}].`,
+            activeLines: [4, 5],
+            k, col,
+            mode: "naive_fma",
+            gmem: (k + 1) * 5,
+            gmemSub: `${(k + 1) * 4} strided A tx + ${k + 1} B`,
+            smem: 0,
+            smemSub: "unused",
+            fma: (k + 1) * 4,
+            fmaSub: "4 lanes x 1 FMA",
+            ratio: "0.80",
+            ratioSub: "FMAs / GMEM tx (bad!)",
+          });
+        }
+        steps.push({
+          phase: "STORE C",
+          title: `Write C[0..3, ${col}] (4 separate uncoalesced DRAM writes)`,
+          desc: "Even the final store is vertical (stride N in row-major memory), triggering 4 separate write transactions for our 4 warp lanes.",
+          activeLines: [7],
+          k: 7, col,
+          mode: "naive_store",
+          gmem: 44,
+          gmemSub: "40 loads + 4 strided stores",
+          smem: 0,
+          smemSub: "unused",
+          fma: 32,
+          fmaSub: "4 outputs finished",
+          ratio: "0.73",
+          ratioSub: "FMAs / GMEM tx",
+        });
+        return steps;
+      }
+    },
+    {
+      id: 1,
+      short: "2. Coalesced",
+      title: "Global Memory Coalescing (Swap x / y)",
+      cublasPct: 12,
+      perfTag: "~12% cuBLAS",
+      fix: "Simply assign threadIdx.x to COL and threadIdx.y to ROW. Consecutive warp lanes now sit horizontally side-by-side: A[row, k] broadcasts in 1 read, B[k, 0..3] coalesces into 1 contiguous cache line, and C[row, 0..3] writes in 1 burst!",
+      bottleneck: "Memory transactions are now clean, but we still have ZERO data reuse across rows/columns: every element of A and B is re-fetched from slow global DRAM N times (still heavily DRAM bandwidth bound).",
+      scaleFormula: "Transactions drop ~4-8x on B & C, yet total GMEM volume is still 2*N^3 floats -> ~0.25 FLOP/B (DRAM bound).",
+      focusOptions: [
+        { label: "Warp row 0", row: 0 },
+        { label: "Warp row 1", row: 1 },
+        { label: "Warp row 2", row: 2 },
+        { label: "Warp row 3", row: 3 },
+      ],
+      code: [
+        "// Swap: col moves with threadIdx.x (COALESCED!)",
+        "int row = blockIdx.y * blockDim.y + threadIdx.y;",
+        "int col = blockIdx.x * blockDim.x + threadIdx.x;",
+        "float sum = 0.0f;",
+        "for (int k = 0; k < K; ++k) {",
+        "  sum += A[row * K + k] * B[k * N + col]; // coalesced!",
+        "}",
+        "C[row * N + col] = sum; // 1 coalesced burst!",
+      ],
+      buildSteps(focus) {
+        const steps = [];
+        const row = focus.row;
+        for (let k = 0; k < 8; k++) {
+          steps.push({
+            phase: "COALESCED GMEM",
+            title: `k = ${k}: 1 broadcast A[${row}, ${k}] + 1 coalesced burst B[${k}, 0..3]`,
+            desc: `All 4 warp lanes share A[${row},${k}] (1 broadcast) and read contiguous horizontal floats B[${k},0..3] in a SINGLE cache-line transaction (green bar). Compare 2 transactions/step here vs 5 in Naive!`,
+            activeLines: [4, 5],
+            k, row,
+            mode: "coal_fma",
+            gmem: (k + 1) * 2,
+            gmemSub: `${k + 1} A bcast + ${k + 1} B bursts`,
+            smem: 0,
+            smemSub: "unused",
+            fma: (k + 1) * 4,
+            fmaSub: "4 lanes x 1 FMA",
+            ratio: "2.00",
+            ratioSub: "FMAs / GMEM tx (2.5x up)",
+          });
+        }
+        steps.push({
+          phase: "COALESCED STORE",
+          title: `Write C[${row}, 0..3] in 1 single contiguous burst`,
+          desc: "Consecutive warp lanes write adjacent floats C[row, 0..3] -> 1 coalesced DRAM write. Still, row 1's warp will re-read the exact same B matrix from DRAM!",
+          activeLines: [7],
+          k: 7, row,
+          mode: "coal_store",
+          gmem: 17,
+          gmemSub: "16 load bursts + 1 store",
+          smem: 0,
+          smemSub: "unused",
+          fma: 32,
+          fmaSub: "4 outputs finished",
+          ratio: "1.88",
+          ratioSub: "FMAs / GMEM tx",
+        });
+        return steps;
+      }
+    },
+    {
+      id: 2,
+      short: "3. SMEM Tiling",
+      title: "Shared Memory Tiling (4x4 Block Tile, BK=4)",
+      cublasPct: 24,
+      perfTag: "~24% cuBLAS",
+      fix: "All 16 threads in a 4x4 block cooperatively load a 4x4 tile of A into As and a 4x4 tile of B into Bs ONCE per K-tile, sync, then compute all 4 inner-loop FMAs purely from on-chip Shared Memory -> global DRAM reads drop by factor BK (32x on a 32x32 tile!).",
+      bottleneck: "Global DRAM is no longer the main wall—Shared Memory (LDS) instructions are! Inside the dot loop, every SINGLE FMA still executes 2 SMEM loads (As[ty][i] and Bs[i][tx]), stalling the warp schedulers on MIO/LDS throughput.",
+      scaleFormula: "32x32 tile cuts GMEM reads by 32x (AI -> ~8 FLOP/B), but SMEM ratio is only 0.50 FMA per SMEM load (2 LDS : 1 FMA).",
+      focusOptions: [
+        { label: "Thread (0,0)", ty: 0, tx: 0 },
+        { label: "Thread (1,2)", ty: 1, tx: 2 },
+        { label: "Thread (2,1)", ty: 2, tx: 1 },
+        { label: "Thread (3,3)", ty: 3, tx: 3 },
+      ],
+      code: [
+        "__shared__ float As[BK][BK], Bs[BK][BK];",
+        "for (int bk = 0; bk < K; bk += BK) {",
+        "  As[ty][tx] = A[row * K + (bk + tx)];   // coop load",
+        "  Bs[ty][tx] = B[(bk + ty) * N + col];   // coop load",
+        "  __syncthreads();",
+        "  for (int i = 0; i < BK; ++i)",
+        "    sum += As[ty][i] * Bs[i][tx];        // 2 LDS : 1 FMA!",
+        "  __syncthreads();",
+        "}",
+        "C[row * N + col] = sum;",
+      ],
+      buildSteps(focus) {
+        const steps = [];
+        let gmem = 0, smem = 0, fma = 0;
+        for (let tile = 0; tile < 2; tile++) {
+          const bk = tile * 4;
+          gmem += 32;
+          steps.push({
+            phase: `K-TILE ${tile}: GMEM -> SMEM`,
+            title: `bk = ${bk}: 16 threads cooperatively stage A[0..3, ${bk}..${bk+3}] & B[${bk}..${bk+3}, 0..3]`,
+            desc: `Each of the 16 threads loads 1 float of A into As[ty][tx] and 1 float of B into Bs[ty][tx] (coalesced!). Every element loaded into SMEM will be reused 4x by the block.`,
+            activeLines: [1, 2, 3],
+            bk, dot: -1, tile,
+            ty: focus.ty, tx: focus.tx,
+            mode: "smem_load",
+            gmem, gmemSub: "32 floats/tile (4x reuse!)",
+            smem, smemSub: "0 during stage",
+            fma, fmaSub: `${fma} block FMAs`,
+            ratio: "4.0x", ratioSub: "GMEM reuse factor (BK)",
+          });
+          steps.push({
+            phase: `K-TILE ${tile}: BARRIER`,
+            title: `__syncthreads(): wait until all 16 threads finish filling As & Bs`,
+            desc: "No thread may read As or Bs until every thread in the block has finished writing its element into shared memory.",
+            activeLines: [4],
+            bk, dot: -1, tile,
+            ty: focus.ty, tx: focus.tx,
+            mode: "smem_sync",
+            gmem, gmemSub: "0 new GMEM reads",
+            smem, smemSub: "SMEM tiles ready",
+            fma, fmaSub: `${fma} block FMAs`,
+            ratio: "4.0x", ratioSub: "GMEM reuse factor",
+          });
+          for (let dot = 0; dot < 4; dot++) {
+            smem += 32;
+            fma += 16;
+            steps.push({
+              phase: `K-TILE ${tile}: SMEM DOT`,
+              title: `dotIdx = ${dot}: Thread (${focus.ty},${focus.tx}) reads As[${focus.ty}][${dot}] * Bs[${dot}][${focus.tx}]`,
+              desc: "ZERO global memory traffic! Every thread reads 1 float from As and 1 float from Bs -> 1 FMA. Notice the hidden cost: 2 SMEM loads for every 1 FMA (ratio = 0.50 FMA/LDS).",
+              activeLines: [5, 6],
+              bk, dot, tile,
+              ty: focus.ty, tx: focus.tx,
+              mode: "smem_dot",
+              gmem, gmemSub: "0 GMEM in inner loop!",
+              smem, smemSub: "2 LDS per 1 FMA",
+              fma, fmaSub: "16 block FMAs/step",
+              ratio: "0.50", ratioSub: "FMAs / SMEM load (wall!)",
+            });
+          }
+        }
+        return steps;
+      }
+    },
+    {
+      id: 3,
+      short: "4. 1D Blocktiling",
+      title: "1D Blocktiling (1 Thread Computes TM=4 Outputs)",
+      cublasPct: 42,
+      perfTag: "~42% cuBLAS",
+      fix: "Give each thread a vertical column of TM=4 outputs in registers (regC[0..3]). For each dotIdx, load ONE Bs[dotIdx][tx] into a register (tmpB) and reuse it across all TM=4 FMAs! Cuts Bs SMEM loads by TMx (e.g. 8x).",
+      bottleneck: "We eliminated redundant Bs SMEM loads, cutting LDS/FMA from 2.0 down to 1 + 1/TM (= 1.25 here). But we STILL read As[r][dotIdx] from SMEM for every single FMA—can we cache As in registers too? Yes -> 2D Blocktiling!",
+      scaleFormula: "With TM=8: 1 Bs load + 8 As loads = 9 LDS for 8 FMAs -> 0.89 FMA/LDS (1.78x fewer SMEM loads than Stage 3!).",
+      focusOptions: [
+        { label: "Thread col 0", tx: 0 },
+        { label: "Thread col 1", tx: 1 },
+        { label: "Thread col 2", tx: 2 },
+        { label: "Thread col 3", tx: 3 },
+      ],
+      code: [
+        "float regC[TM] = {0.0f}; // 4 accumulators in registers!",
+        "for (int bk = 0; bk < K; bk += BK) {",
+        "  load_tiles_to_smem(As, Bs, A, B, bk); __syncthreads();",
+        "  for (int dot = 0; dot < BK; ++dot) {",
+        "    float tmpB = Bs[dot][tx];            // 1 LDS -> REG!",
+        "    for (int r = 0; r < TM; ++r)         // reuse tmpB 4x!",
+        "      regC[r] += As[r][dot] * tmpB;      // 1 LDS + 1 FMA",
+        "  }",
+        "  __syncthreads();",
+        "}",
+      ],
+      buildSteps(focus) {
+        const steps = [];
+        const tx = focus.tx;
+        let gmem = 0, smem = 0, fma = 0;
+        for (let tile = 0; tile < 2; tile++) {
+          const bk = tile * 4;
+          gmem += 32;
+          steps.push({
+            phase: `K-TILE ${tile}: STAGE SMEM`,
+            title: `bk = ${bk}: Load As[4][4] & Bs[4][4] into Shared Memory + sync`,
+            desc: "Same shared-memory tile footprint as Stage 3, but now only 4 threads cover the 4x4 C tile—each thread owns a 4-tall column regC[0..3] in its private register file.",
+            activeLines: [1, 2],
+            bk, dot: -1, r: -1, tx, tile,
+            mode: "b1d_load",
+            gmem, gmemSub: "32 floats staged/tile",
+            smem, smemSub: "ready for register reuse",
+            fma, fmaSub: `${fma} FMAs (focused thread)`,
+            ratio: "0.80", ratioSub: "target FMA/LDS (vs 0.50)",
+          });
+          for (let dot = 0; dot < 4; dot++) {
+            smem += 1;
+            steps.push({
+              phase: `K-TILE ${tile}: CACHE tmpB`,
+              title: `dot = ${dot}: Load Bs[${dot}][${tx}] ONCE into register tmpB`,
+              desc: `Thread ${tx} fetches Bs[${dot}][${tx}] into a register (amber). Instead of re-reading Bs 4 times like Stage 3 did, this single register feeds all 4 row FMAs next!`,
+              activeLines: [3, 4],
+              bk, dot, r: -1, tx, tile,
+              mode: "b1d_cache_b",
+              gmem, gmemSub: "0 GMEM in dot loop",
+              smem, smemSub: "1 Bs load (focused thread)",
+              fma, fmaSub: "ready to fan out 4x",
+              ratio: fma > 0 ? (fma / smem).toFixed(2) : "—",
+              ratioSub: "FMAs / SMEM load",
+            });
+            smem += 4;
+            fma += 4;
+            steps.push({
+              phase: `K-TILE ${tile}: FAN-OUT 4x`,
+              title: `dot = ${dot}: Multiply As[0..3][${dot}] * tmpB -> update regC[0..3]`,
+              desc: "ONE cached tmpB register fans out across 4 FMAs into regC[0..3]! Total SMEM loads for these 4 FMAs = 1 (Bs) + 4 (As) = 5 LDS instead of 8 LDS.",
+              activeLines: [5, 6],
+              bk, dot, r: 3, tx, tile,
+              mode: "b1d_fma",
+              gmem, gmemSub: "0 GMEM in dot loop",
+              smem, smemSub: "5 LDS per 4 FMAs",
+              fma, fmaSub: "4 FMAs from 1 tmpB!",
+              ratio: (fma / smem).toFixed(2),
+              ratioSub: "FMAs / SMEM load (+60%)",
+            });
+          }
+        }
+        return steps;
+      }
+    },
+    {
+      id: 4,
+      short: "5. 2D Blocktiling",
+      title: "2D Blocktiling: Outer-Product Register Tile (TM x TN)",
+      cublasPct: 68,
+      perfTag: "~68% cuBLAS",
+      fix: "THE BIG BREAKTHROUGH: Each thread owns a 2D TM x TN register tile (shown as 2x2 here; 8x8 = 64 regs in practice). For each dotIdx, load a strip regM[TM] from As and regN[TN] from Bs ONCE, then execute the full TM x TN outer product in registers!",
+      bottleneck: "Math is finally register-bound (4 FMAs per SMEM load at 8x8!). Remaining overhead: loading As[row+m][dot] down a column is strided in SMEM (blocks 128-bit LDS.128 and risks bank conflicts), and warps aren't explicitly tiled -> Stage 6.",
+      scaleFormula: "At TM=TN=8: (8 + 8) = 16 SMEM loads fuel 8*8 = 64 FMAs -> 4.00 FMAs/LDS (8x improvement over Stage 3!).",
+      focusOptions: [
+        { label: "T(0,0) top-left", ty: 0, tx: 0 },
+        { label: "T(0,1) top-right", ty: 0, tx: 1 },
+        { label: "T(1,0) bot-left", ty: 1, tx: 0 },
+        { label: "T(1,1) bot-right", ty: 1, tx: 1 },
+      ],
+      code: [
+        "float regC[TM][TN] = {0}, regM[TM], regN[TN];",
+        "for (int bk = 0; bk < K; bk += BK) {",
+        "  load_tiles_to_smem(As, Bs, A, B, bk); __syncthreads();",
+        "  for (int dot = 0; dot < BK; ++dot) {",
+        "    for (int m = 0; m < TM; ++m) regM[m] = As[row+m][dot];",
+        "    for (int n = 0; n < TN; ++n) regN[n] = Bs[dot][col+n];",
+        "    for (int m = 0; m < TM; ++m) // RANK-1 OUTER PRODUCT!",
+        "      for (int n = 0; n < TN; ++n)",
+        "        regC[m][n] += regM[m] * regN[n]; // 0 SMEM loads!",
+        "  }",
+        "}",
+      ],
+      buildSteps(focus) {
+        const steps = [];
+        const { ty, tx } = focus;
+        let gmem = 0, smem = 0, fma = 0;
+        for (let tile = 0; tile < 2; tile++) {
+          const bk = tile * 4;
+          gmem += 32;
+          steps.push({
+            phase: `K-TILE ${tile}: STAGE SMEM`,
+            title: `bk = ${bk}: Load As[4][4] & Bs[4][4] into SMEM`,
+            desc: `4 threads partition the 4x4 C tile into four 2x2 thread sub-tiles (TM=2, TN=2). Focus thread T(${ty},${tx}) holds 4 accumulators regC[2][2] in registers.`,
+            activeLines: [1, 2],
+            bk, dot: -1, ty, tx, tile,
+            mode: "b2d_load",
+            gmem, gmemSub: "32 floats staged/tile",
+            smem, smemSub: "SMEM tiles loaded",
+            fma, fmaSub: `${fma} thread FMAs`,
+            ratio: "1.00*", ratioSub: "2x2->1.0 | 8x8->4.0 FMA/LDS",
+          });
+          for (let dot = 0; dot < 4; dot++) {
+            smem += 4;
+            steps.push({
+              phase: `K-TILE ${tile}: SMEM -> REGS`,
+              title: `dot = ${dot}: Load regM[2] from As & regN[2] from Bs into registers`,
+              desc: `Thread T(${ty},${tx}) pulls 2 elements from As (rows ${ty*2}..${ty*2+1}, col ${dot}) into regM and 2 elements from Bs (row ${dot}, cols ${tx*2}..${tx*2+1}) into regN. Total: TM + TN = 4 SMEM loads.`,
+              activeLines: [3, 4, 5],
+              bk, dot, ty, tx, tile,
+              mode: "b2d_regload",
+              gmem, gmemSub: "0 GMEM in dot loop",
+              smem, smemSub: "TM+TN = 4 LDS (8+8=16 real)",
+              fma, fmaSub: "regs armed for outer prod",
+              ratio: fma > 0 ? (fma / smem).toFixed(2) : "—",
+              ratioSub: "visual (8x8 = 4.00!)",
+            });
+            fma += 4;
+            steps.push({
+              phase: `K-TILE ${tile}: OUTER PRODUCT`,
+              title: `dot = ${dot}: Rank-1 outer product regM[2] x regN[2] -> 4 FMAs (0 SMEM!)`,
+              desc: "Pure register-file math! Every regM[m] multiplies every regN[n] -> TM*TN FMAs with ZERO memory traffic. For TM=TN=8, 16 loads fuel 64 FMAs (4 FMAs per SMEM load — saturating the FMA pipe!).",
+              activeLines: [6, 7, 8],
+              bk, dot, ty, tx, tile,
+              mode: "b2d_outer",
+              gmem, gmemSub: "0 GMEM in dot loop",
+              smem, smemSub: "0 SMEM during outer prod!",
+              fma, fmaSub: "TM*TN = 4 (8x8 = 64 real!)",
+              ratio: (fma / smem).toFixed(2),
+              ratioSub: "visual (8x8 = 4.00 FMA/LDS)",
+            });
+          }
+        }
+        return steps;
+      }
+    },
+    {
+      id: 5,
+      short: "6. Vec4 + Warptiling",
+      title: "Vectorized float4 (LDG/LDS.128) + Transposed As + Warptiling",
+      cublasPct: 93,
+      perfTag: "~85–95% cuBLAS",
+      fix: "Two final hardware-level wins: (1) Transpose As as it lands in SMEM (As_T[dot][row]) so both GMEM->SMEM (LDG.E.128) and SMEM->Reg (LDS.128) use wide 128-bit float4 loads with zero bank conflicts. (2) Insert a Warp Tile layer between Block and Thread tiles so 32 warp lanes share contiguous sub-tiles and maximize register + instruction-level parallelism.",
+      bottleneck: "Near the FP32 FMA hardware roofline! Going further means switching from FP32 CUDA Cores to Tensor Cores (mma.sync / wgmma / tcgen05) + multi-stage cp.async / TMA software pipelining.",
+      scaleFormula: "4x fewer load instructions (LDG.E.128 / LDS.128) + 0 smem bank conflicts + 3-level hierarchy (Block -> Warp -> Thread).",
+      focusOptions: [
+        { label: "Warp 0 (top-L)", wid: 0 },
+        { label: "Warp 1 (top-R)", wid: 1 },
+        { label: "Warp 2 (bot-L)", wid: 2 },
+        { label: "Warp 3 (bot-R)", wid: 3 },
+      ],
+      code: [
+        "// 1. Vectorized GMEM -> SMEM (128-bit LDG.E.128) + transpose As",
+        "float4 tmp = reinterpret_cast<const float4*>(&A[...])[0];",
+        "As_T[col+0][row] = tmp.x; As_T[col+1][row] = tmp.y; // transpose!",
+        "As_T[col+2][row] = tmp.z; As_T[col+3][row] = tmp.w;",
+        "reinterpret_cast<float4*>(&Bs[...])[0] = load_float4(B);",
+        "__syncthreads();",
+        "// 2. Warptile: contiguous LDS.128 from As_T[dot][..] & Bs[dot][..]",
+        "float4 a4 = load_float4(&As_T[dot][warpRow + ...]); // 0 bank confl!",
+        "float4 b4 = load_float4(&Bs[dot][warpCol + ...]);   // 128-bit LDS!",
+        "outer_product_fma(regC, a4, b4); // FMA pipe > 80% active!",
+      ],
+      buildSteps(focus) {
+        const wid = focus.wid;
+        return [
+          {
+            phase: "LDG.E.128 + TRANSPOSE",
+            title: "Vectorized float4 GMEM load + transpose As -> As_T in SMEM",
+            desc: "Instead of four 32-bit LDG instructions, ONE 128-bit float4 instruction (LDG.E.128) pulls 4 adjacent floats from A and scatters them vertically into As_T[dot][row]. B loads straight into Bs via 128-bit float4 too.",
+            activeLines: [0, 1, 2, 3, 4, 5],
+            wid, dot: 0,
+            mode: "vec_transpose",
+            gmem: 8,
+            gmemSub: "8 LDG.E.128 (4x fewer inst!)",
+            smem: 0,
+            smemSub: "As stored TRANSPOSED",
+            fma: 0,
+            fmaSub: "ready for LDS.128",
+            ratio: "4x",
+            ratioSub: "fewer GMEM/SMEM insts",
+          },
+          {
+            phase: "LDS.128 (0 CONFLICTS)",
+            title: "Why transpose As? Now As_T[dot][row..row+3] is HORIZONTAL!",
+            desc: "Because As_T is transposed, reading regM[0..3] for a fixed dotIdx reads 4 contiguous floats in a single 128-bit LDS.128 instruction—just like Bs[dot][col..col+3]—with ZERO shared-memory bank conflicts!",
+            activeLines: [6, 7, 8],
+            wid, dot: 1,
+            mode: "vec_lds128",
+            gmem: 8,
+            gmemSub: "0 GMEM in compute loop",
+            smem: 2,
+            smemSub: "2 LDS.128 = 8 floats!",
+            fma: 0,
+            fmaSub: "regM[4], regN[4] loaded",
+            ratio: "0",
+            ratioSub: "SMEM bank conflicts",
+          },
+          {
+            phase: "WARPTILE HIERARCHY",
+            title: `3-Level Hierarchy: Block (8x8) -> Warp ${wid} (4x4) -> Thread (2x2)`,
+            desc: `Warptiling maps the Block Tile cleanly into 4 independent Warp Tiles (one per 32-lane warp). Inside Warp ${wid}, threads tile sub-matrices in registers with maximum ILP and conflict-free broadcast/vector loads from SMEM.`,
+            activeLines: [6, 7, 8, 9],
+            wid, dot: 2,
+            mode: "vec_warptile",
+            gmem: 8,
+            gmemSub: "amortized over 128x128",
+            smem: 2,
+            smemSub: "128-bit vectorized",
+            fma: 16,
+            fmaSub: "4x4 outer product/thread",
+            ratio: "4.0+",
+            ratioSub: "FMAs/LDS + LDG/LDS.128",
+          },
+          {
+            phase: "FULL FMA SATURATION",
+            title: "Result: FMA pipe saturated (~85-95% of cuBLAS SGEMM!)",
+            desc: "Global memory coalesced + SMEM tiled + 2D register outer product + 128-bit vectorized loads + transposed As + warptiling = compute-bound execution near the GPU's FP32 roofline!",
+            activeLines: [9],
+            wid, dot: 3,
+            mode: "vec_done",
+            gmem: 8,
+            gmemSub: "DRAM BW no longer wall",
+            smem: 8,
+            smemSub: "SMEM BW no longer wall",
+            fma: 64,
+            fmaSub: "FMA pipe saturated!",
+            ratio: "~93%",
+            ratioSub: "of cuBLAS SGEMM peak",
+          },
+        ];
+      }
+    }
+  ];
+
+  // =========================================================================
+  // State & DOM Refs
+  // =========================================================================
+  let stageIdx = 0;
+  let focusIdx = 0;
+  let stepIdx = 0;
+  let steps = [];
+  let playing = true;
+  let speed = 1.0;
+  let animT = 0;
+  let lastTs = 0;
+
+  const stageTabs = document.getElementById("stageTabs");
+  const btnPlay = document.getElementById("btnPlay");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnReset = document.getElementById("btnReset");
+  const speedSlider = document.getElementById("speedSlider");
+  const speedLabel = document.getElementById("speedLabel");
+  const stepNum = document.getElementById("stepNum");
+  const stepTotal = document.getElementById("stepTotal");
+  const phaseBadge = document.getElementById("phaseBadge");
+  const stepTitle = document.getElementById("stepTitle");
+  const stepDesc = document.getElementById("stepDesc");
+  const threadButtons = document.getElementById("threadButtons");
+  const legendBar = document.getElementById("legendBar");
+  const fixText = document.getElementById("fixText");
+  const bottleneckText = document.getElementById("bottleneckText");
+  const perfPill = document.getElementById("perfPill");
+  const metricGmem = document.getElementById("metricGmem");
+  const metricGmemSub = document.getElementById("metricGmemSub");
+  const metricSmem = document.getElementById("metricSmem");
+  const metricSmemSub = document.getElementById("metricSmemSub");
+  const metricFma = document.getElementById("metricFma");
+  const metricFmaSub = document.getElementById("metricFmaSub");
+  const metricRatio = document.getElementById("metricRatio");
+  const metricRatioSub = document.getElementById("metricRatioSub");
+  const scaleFormula = document.getElementById("scaleFormula");
+  const codeView = document.getElementById("codeView");
+  const ladderBars = document.getElementById("ladderBars");
+  const themeToggle = document.getElementById("themeToggle");
+  const canvas = document.getElementById("vizCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // =========================================================================
+  // Theme Helper
+  // =========================================================================
+  function getTheme() {
+    const cs = getComputedStyle(document.documentElement);
+    const get = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+    const isLight = document.documentElement.classList.contains("light");
+    return {
+      isLight,
+      bg: get("--surface", isLight ? "#f0f3f8" : "#0b0f18"),
+      card: get("--card", isLight ? "#ffffff" : "#101521"),
+      border: get("--border", isLight ? "#d5dde9" : "#232c3d"),
+      fg: get("--fg", isLight ? "#111827" : "#e8edf5"),
+      muted: get("--muted", isLight ? "#526074" : "#93a0b4"),
+      primary: get("--primary", "#60a5fa"),
+      success: get("--success", "#34d399"),
+      warning: get("--warning", "#fbbf24"),
+      error: get("--error", "#f87171"),
+      c1: get("--chart-1", "#60a5fa"),
+      c2: get("--chart-2", "#34d399"),
+      c3: get("--chart-3", "#fbbf24"),
+      c4: get("--chart-4", "#c084fc"),
+    };
+  }
+
+  function withAlpha(color, alpha) {
+    ctx.save();
+    ctx.fillStyle = color;
+    const parsed = ctx.fillStyle;
+    ctx.restore();
+    if (parsed.startsWith("#") && parsed.length === 7) {
+      const r = parseInt(parsed.slice(1, 3), 16);
+      const g = parseInt(parsed.slice(3, 5), 16);
+      const b = parseInt(parsed.slice(5, 7), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+    if (parsed.startsWith("rgb(")) {
+      return parsed.replace("rgb(", "rgba(").replace(")", `,${alpha})`);
+    }
+    if (parsed.startsWith("rgba(")) {
+      return parsed.replace(/,[^,]+\)$/, `,${alpha})`);
+    }
+    return color;
+  }
+
+  // =========================================================================
+  // UI Builders
+  // =========================================================================
+  function buildTabs() {
+    stageTabs.innerHTML = "";
+    STAGES.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab-btn" + (idx === stageIdx ? " active" : "");
+      btn.textContent = s.short;
+      btn.addEventListener("click", () => selectStage(idx));
+      stageTabs.appendChild(btn);
+    });
+  }
+
+  function buildFocusButtons() {
+    const s = STAGES[stageIdx];
+    threadButtons.innerHTML = "";
+    s.focusOptions.forEach((opt, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "focus-btn" + (idx === focusIdx ? " active" : "");
+      b.textContent = opt.label;
+      b.addEventListener("click", () => {
+        focusIdx = idx;
+        rebuildSteps(false);
+      });
+      threadButtons.appendChild(b);
+    });
+  }
+
+  function buildCodeView() {
+    const s = STAGES[stageIdx];
+    const st = steps[stepIdx];
+    codeView.innerHTML = "";
+    s.code.forEach((line, idx) => {
+      const div = document.createElement("div");
+      div.className = "code-line" + (st.activeLines.includes(idx) ? " active" : "");
+      const num = document.createElement("span");
+      num.className = "line-no";
+      num.textContent = String(idx + 1);
+      const txt = document.createElement("span");
+      txt.textContent = line;
+      div.appendChild(num);
+      div.appendChild(txt);
+      codeView.appendChild(div);
+    });
+  }
+
+  function buildLadder() {
+    ladderBars.innerHTML = "";
+    STAGES.forEach((s, idx) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      const active = idx === stageIdx;
+      row.className = "ladder-row" + (active ? " active" : "");
+      row.addEventListener("click", () => selectStage(idx));
+
+      const lbl = document.createElement("span");
+      lbl.className = "ladder-name";
+      lbl.textContent = s.short;
+
+      const track = document.createElement("div");
+      track.className = "ladder-track";
+      const fill = document.createElement("div");
+      fill.className = "ladder-fill";
+      fill.style.width = `${Math.max(s.cublasPct, 3)}%`;
+      fill.style.backgroundColor = active ? "var(--primary)" : "var(--muted)";
+      track.appendChild(fill);
+
+      const pct = document.createElement("span");
+      pct.className = "ladder-pct";
+      pct.textContent = `${s.cublasPct}%`;
+
+      row.appendChild(lbl);
+      row.appendChild(track);
+      row.appendChild(pct);
+      ladderBars.appendChild(row);
+    });
+  }
+
+  function buildLegend() {
+    const items = [
+      { color: "var(--chart-1)", label: "Matrix A / As (row reads)" },
+      { color: "var(--chart-2)", label: "Matrix B / Bs (col reads)" },
+      { color: "var(--chart-3)", label: "Cached Register / Accumulator" },
+      { color: "var(--chart-4)", label: "Output C (active target)" },
+      { color: "var(--error)", label: "Uncoalesced / Strided penalty" },
+      { color: "var(--success)", label: "Coalesced / Vectorized burst" },
+    ];
+    legendBar.innerHTML = "";
+    items.forEach(it => {
+      const span = document.createElement("span");
+      span.className = "legend-item";
+      const dot = document.createElement("span");
+      dot.className = "legend-swatch";
+      dot.style.backgroundColor = it.color;
+      const txt = document.createElement("span");
+      txt.textContent = it.label;
+      span.appendChild(dot);
+      span.appendChild(txt);
+      legendBar.appendChild(span);
+    });
+  }
+
+  function updateStepUI() {
+    const s = STAGES[stageIdx];
+    const st = steps[stepIdx];
+    stepNum.textContent = String(stepIdx + 1);
+    stepTotal.textContent = String(steps.length);
+    phaseBadge.textContent = st.phase;
+    stepTitle.textContent = st.title;
+    stepDesc.textContent = st.desc;
+
+    fixText.textContent = s.fix;
+    bottleneckText.textContent = s.bottleneck;
+    perfPill.textContent = s.perfTag;
+    scaleFormula.textContent = s.scaleFormula;
+
+    metricGmem.textContent = String(st.gmem);
+    metricGmemSub.textContent = st.gmemSub;
+    metricSmem.textContent = String(st.smem);
+    metricSmemSub.textContent = st.smemSub;
+    metricFma.textContent = String(st.fma);
+    metricFmaSub.textContent = st.fmaSub;
+    metricRatio.textContent = String(st.ratio);
+    metricRatioSub.textContent = st.ratioSub;
+
+    buildCodeView();
+  }
+
+  function rebuildSteps(resetStep = true) {
+    const s = STAGES[stageIdx];
+    steps = s.buildSteps(s.focusOptions[focusIdx]);
+    if (resetStep || stepIdx >= steps.length) stepIdx = 0;
+    animT = 0;
+    buildFocusButtons();
+    updateStepUI();
+    draw();
+  }
+
+  function selectStage(idx) {
+    stageIdx = idx;
+    focusIdx = 0;
+    stepIdx = 0;
+    animT = 0;
+    buildTabs();
+    buildLadder();
+    rebuildSteps(true);
+  }
+
+  // =========================================================================
+  // Canvas Drawing
+  // =========================================================================
+  const BASE_W = 780;
+  const BASE_H = 440;
+
+  function setupCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const wrapW = Math.max(canvas.parentElement.clientWidth, 620);
+    const scale = wrapW / BASE_W;
+    const cssH = Math.round(BASE_H * Math.min(scale, 1.15));
+    canvas.style.width = `${wrapW}px`;
+    canvas.style.height = `${cssH}px`;
+    canvas.width = Math.round(wrapW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    ctx.setTransform(canvas.width / BASE_W, 0, 0, canvas.height / BASE_H, 0, 0);
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPanel(x, y, w, h, title, subtitle, T, accentColor) {
+    roundRect(x, y, w, h, 8);
+    ctx.fillStyle = withAlpha(T.bg, 0.85);
+    ctx.fill();
+    ctx.strokeStyle = accentColor ? withAlpha(accentColor, 0.55) : T.border;
+    ctx.lineWidth = accentColor ? 1.5 : 1;
+    ctx.stroke();
+
+    ctx.fillStyle = accentColor || T.fg;
+    ctx.font = "600 12px 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(title, x + 10, y + 8);
+
+    if (subtitle) {
+      ctx.fillStyle = T.muted;
+      ctx.font = "12px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(subtitle, x + w - 10, y + 8);
+    }
+  }
+
+  function drawGrid(ox, oy, rows, cols, cell, T, cellFn, label) {
+    if (label) {
+      ctx.fillStyle = T.fg;
+      ctx.font = "600 12px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(label, ox, oy - 5);
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = ox + c * cell;
+        const y = oy + r * cell;
+        const style = cellFn(r, c) || {};
+        ctx.fillStyle = style.fill || withAlpha(T.card, 0.92);
+        ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        ctx.strokeStyle = style.stroke || withAlpha(T.border, 0.95);
+        ctx.lineWidth = style.lw || 1;
+        ctx.strokeRect(x + 1, y + 1, cell - 2, cell - 2);
+
+        if (style.text) {
+          ctx.fillStyle = style.textColor || T.fg;
+          ctx.font = `${style.bold ? "700" : "500"} 12px 'JetBrains Mono', ui-monospace, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(style.text, x + cell / 2, y + cell / 2 + 0.5);
+        }
+      }
+    }
+  }
+
+  function drawFlowArrow(x1, y1, x2, y2, color, progress, dashed = false, width = 2.2) {
+    ctx.save();
+    ctx.strokeStyle = withAlpha(color, 0.48);
+    ctx.lineWidth = width;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const hl = 8;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(ang - 0.4), y2 - hl * Math.sin(ang - 0.4));
+    ctx.lineTo(x2 - hl * Math.cos(ang + 0.4), y2 - hl * Math.sin(ang + 0.4));
+    ctx.closePath();
+    ctx.fill();
+
+    const p = Math.min(Math.max(progress, 0), 1);
+    const px = x1 + (x2 - x1) * p;
+    const py = y1 + (y2 - y1) * p;
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = withAlpha(color, 0.25);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBracket(x, y, w, h, color, label) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    roundRect(x - 1, y - 1, w + 2, h + 2, 4);
+    ctx.stroke();
+    if (label) {
+      ctx.font = "700 12px 'JetBrains Mono', ui-monospace, monospace";
+      const tw = ctx.measureText(label).width + 10;
+      roundRect(x, y - 22, tw, 18, 4);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x + 5, y - 13);
+    }
+    ctx.restore();
+  }
+
+  function drawNaiveOrCoalesced(st, T, p) {
+    const isNaive = st.mode.startsWith("naive");
+    const cell = 23;
+    const gSize = cell * 8;
+
+    drawPanel(12, 12, 756, 416,
+      isNaive ? "GLOBAL MEMORY (DRAM) — Row-Major Layout Runs Horizontally →" : "GLOBAL MEMORY (DRAM) — Consecutive Warp Lanes Now Match Row-Major →",
+      isNaive ? "BAD: tx=0..3 jumps stride N" : "GOOD: tx=0..3 reads contiguous cache line",
+      T, isNaive ? T.error : T.success);
+
+    const ax = 36, ay = 80;
+    const bx = 290, by = 80;
+    const cx = 548, cy = 80;
+
+    drawGrid(ax, ay, 8, 8, cell, T, (r, c) => {
+      if (isNaive) {
+        if (r < 4 && c === st.k && st.mode === "naive_fma") {
+          return { fill: withAlpha(T.error, 0.42), stroke: T.error, lw: 2, text: `t${r}`, bold: true };
+        }
+        if (r < 4 && c < st.k) return { fill: withAlpha(T.c1, 0.16), stroke: withAlpha(T.c1, 0.4) };
+      } else {
+        if (r === st.row && c === st.k && st.mode === "coal_fma") {
+          return { fill: withAlpha(T.success, 0.45), stroke: T.success, lw: 2.2, text: "bcast", bold: true };
+        }
+        if (r === st.row && c < st.k) return { fill: withAlpha(T.c1, 0.18), stroke: withAlpha(T.c1, 0.45) };
+      }
+      return {};
+    }, "Matrix A (8x8)");
+
+    drawGrid(bx, by, 8, 8, cell, T, (r, c) => {
+      if (isNaive) {
+        if (r === st.k && c === st.col && st.mode === "naive_fma") {
+          return { fill: withAlpha(T.c2, 0.5), stroke: T.c2, lw: 2.2, text: "B", bold: true };
+        }
+        if (r < st.k && c === st.col) return { fill: withAlpha(T.c2, 0.18), stroke: withAlpha(T.c2, 0.45) };
+      } else {
+        if (r === st.k && c < 4 && st.mode === "coal_fma") {
+          return { fill: withAlpha(T.success, 0.42), stroke: T.success, lw: 2, text: `t${c}`, bold: true };
+        }
+        if (r < st.k && c < 4) return { fill: withAlpha(T.c2, 0.16), stroke: withAlpha(T.c2, 0.4) };
+      }
+      return {};
+    }, "Matrix B (8x8)");
+
+    drawGrid(cx, cy, 8, 8, cell, T, (r, c) => {
+      if (isNaive) {
+        if (r < 4 && c === st.col) {
+          const isStore = st.mode === "naive_store";
+          return { fill: withAlpha(isStore ? T.error : T.c4, isStore ? 0.48 : 0.34), stroke: isStore ? T.error : T.c4, lw: 2, text: `t${r}`, bold: true };
+        }
+      } else {
+        if (r === st.row && c < 4) {
+          const isStore = st.mode === "coal_store";
+          return { fill: withAlpha(isStore ? T.success : T.c4, isStore ? 0.48 : 0.34), stroke: isStore ? T.success : T.c4, lw: 2, text: `t${c}`, bold: true };
+        }
+      }
+      return {};
+    }, "Matrix C (8x8)");
+
+    if (isNaive) {
+      if (st.mode === "naive_fma") {
+        for (let r = 0; r < 4; r++) {
+          ctx.strokeStyle = withAlpha(T.error, 0.55);
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(ax, ay + r * cell, gSize, cell);
+          ctx.setLineDash([]);
+          drawFlowArrow(ax + st.k * cell + cell, ay + r * cell + cell / 2, cx + st.col * cell, cy + r * cell + cell / 2, T.error, p, false, 1.8);
+        }
+        drawFlowArrow(bx + st.col * cell + cell / 2, by + st.k * cell + cell / 2, cx + st.col * cell + cell / 2, cy + 2 * cell, T.c2, p, false, 2.2);
+      } else {
+        drawBracket(cx + st.col * cell, cy, cell, 4 * cell, T.error, "4 STRIDED WRITES!");
+      }
+    } else {
+      if (st.mode === "coal_fma") {
+        drawBracket(bx, by + st.k * cell, 4 * cell, cell, T.success, "1 COALESCED BURST");
+        drawFlowArrow(ax + st.k * cell + cell / 2, ay + st.row * cell + cell / 2, cx + 2 * cell, cy + st.row * cell + cell / 2, T.c1, p, false, 2.4);
+        drawFlowArrow(bx + 2 * cell, by + st.k * cell + cell / 2, cx + 2 * cell, cy + st.row * cell + cell / 2, T.success, p, false, 2.6);
+      } else {
+        drawBracket(cx, cy + st.row * cell, 4 * cell, cell, T.success, "1 COALESCED STORE");
+      }
+    }
+
+    const stripY = 308;
+    drawPanel(28, stripY, 724, 104,
+      "Linear DRAM Address Space (How Row-Major Actually Sits in Memory)",
+      isNaive ? "A reads jump by +N floats -> 4 separate 32B sectors!" : "B reads sit side-by-side -> 1 single 32B/128B transaction!",
+      T, isNaive ? T.error : T.success);
+
+    const segW = 20, segH = 26, sx = 46, sy = stripY + 46;
+    for (let i = 0; i < 32; i++) {
+      const x = sx + i * (segW + 1.5);
+      let fill = withAlpha(T.card, 0.9);
+      let stroke = T.border;
+      let txt = "";
+      if (isNaive) {
+        if (i % 8 === 0) {
+          fill = withAlpha(T.error, 0.45);
+          stroke = T.error;
+          txt = `t${i / 8}`;
+        }
+      } else if (i >= 4 && i < 8) {
+        fill = withAlpha(T.success, 0.45);
+        stroke = T.success;
+        txt = `t${i - 4}`;
+      }
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, sy, segW, segH);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = txt ? 2 : 1;
+      ctx.strokeRect(x, sy, segW, segH);
+      if (txt) {
+        ctx.fillStyle = T.fg;
+        ctx.font = "700 12px 'JetBrains Mono', ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, x + segW / 2, sy + segH / 2);
+      }
+    }
+    ctx.fillStyle = isNaive ? T.error : T.success;
+    ctx.font = "600 12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(
+      isNaive
+        ? "↑ 4 threads touch addresses 0, N, 2N, 3N -> 4 separate DRAM sector fetches (wasted bandwidth!)"
+        : "↑ 4 threads touch addresses [k*N + 0 .. k*N + 3] -> packed into ONE contiguous coalesced burst!",
+      sx, sy + 32
+    );
+  }
+
+  function drawSmemTiling(st, T, p) {
+    const gCell = 17, sCell = 30;
+    drawPanel(12, 12, 200, 416, "GLOBAL DRAM (Slow)", "Read ONCE / K-tile", T, T.muted);
+    const ax = 36, ay = 64, bx = 36, by = 258;
+
+    drawGrid(ax, ay, 8, 8, gCell, T, (r, c) => {
+      if (r < 4 && c >= st.bk && c < st.bk + 4) return { fill: withAlpha(T.c1, st.mode === "smem_load" ? 0.5 : 0.28), stroke: T.c1, lw: 1.5 };
+      if (r < 4 && c < st.bk) return { fill: withAlpha(T.c1, 0.1), stroke: withAlpha(T.c1, 0.3) };
+      return {};
+    }, `A (K-tile bk=${st.bk})`);
+
+    drawGrid(bx, by, 8, 8, gCell, T, (r, c) => {
+      if (c < 4 && r >= st.bk && r < st.bk + 4) return { fill: withAlpha(T.c2, st.mode === "smem_load" ? 0.5 : 0.28), stroke: T.c2, lw: 1.5 };
+      if (c < 4 && r < st.bk) return { fill: withAlpha(T.c2, 0.1), stroke: withAlpha(T.c2, 0.3) };
+      return {};
+    }, `B (K-tile bk=${st.bk})`);
+
+    drawPanel(248, 12, 232, 416, "SHARED MEM (__shared__)", "On-Chip ~20 TB/s", T, T.primary);
+    const asx = 304, asy = 72, bsx = 304, bsy = 256;
+
+    drawGrid(asx, asy, 4, 4, sCell, T, (r, c) => {
+      if (st.mode === "smem_dot" && r === st.ty && c === st.dot) return { fill: withAlpha(T.c1, 0.6), stroke: T.c1, lw: 2.5, text: "A", bold: true };
+      if (st.mode === "smem_dot" && r === st.ty) return { fill: withAlpha(T.c1, 0.18), stroke: withAlpha(T.c1, 0.5) };
+      return { fill: withAlpha(T.c1, st.mode === "smem_load" ? 0.25 * p + 0.1 : 0.16), stroke: withAlpha(T.c1, 0.45) };
+    }, "As[4][4] (in SMEM)");
+
+    drawGrid(bsx, bsy, 4, 4, sCell, T, (r, c) => {
+      if (st.mode === "smem_dot" && r === st.dot && c === st.tx) return { fill: withAlpha(T.c2, 0.6), stroke: T.c2, lw: 2.5, text: "B", bold: true };
+      if (st.mode === "smem_dot" && c === st.tx) return { fill: withAlpha(T.c2, 0.18), stroke: withAlpha(T.c2, 0.5) };
+      return { fill: withAlpha(T.c2, st.mode === "smem_load" ? 0.25 * p + 0.1 : 0.16), stroke: withAlpha(T.c2, 0.45) };
+    }, "Bs[4][4] (in SMEM)");
+
+    if (st.mode === "smem_sync") {
+      ctx.save();
+      ctx.strokeStyle = T.warning;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(260, 214);
+      ctx.lineTo(468, 214);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      roundRect(298, 200, 136, 26, 6);
+      ctx.fillStyle = T.warning;
+      ctx.fill();
+      ctx.fillStyle = "#111";
+      ctx.font = "700 12px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("__syncthreads()", 366, 213);
+      ctx.restore();
+    }
+
+    drawPanel(516, 12, 252, 416, "BLOCK TILE C[4][4]", "1 thread = 1 cell", T, T.c4);
+    const cx = 562, cy = 84, cCell = 40;
+    drawGrid(cx, cy, 4, 4, cCell, T, (r, c) => {
+      if (r === st.ty && c === st.tx) {
+        return { fill: withAlpha(T.c4, st.mode === "smem_dot" ? 0.52 : 0.32), stroke: T.c4, lw: 2.5, text: `(${r},${c})`, bold: true };
+      }
+      return { fill: withAlpha(T.c4, 0.12), stroke: withAlpha(T.c4, 0.35) };
+    }, `Focus Thread (${st.ty},${st.tx})`);
+
+    drawPanel(532, 286, 220, 124, "Inner Loop Cost / Thread", "0.50 FMA/LDS", T, T.warning);
+    ctx.fillStyle = T.fg;
+    ctx.font = "12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("1. LDS  As[ty][dot]", 544, 318);
+    ctx.fillText("2. LDS  Bs[dot][tx]", 544, 338);
+    ctx.fillText("3. FFMA sum += a*b", 544, 358);
+    ctx.fillStyle = T.warning;
+    ctx.font = "600 12px 'IBM Plex Sans', ui-sans-serif, sans-serif";
+    ctx.fillText("2 SMEM loads per 1 FMA!", 544, 384);
+
+    if (st.mode === "smem_load") {
+      drawFlowArrow(ax + (st.bk + 4) * gCell, ay + 2 * gCell, asx - 4, asy + 2 * sCell, T.c1, p, false, 2.6);
+      drawFlowArrow(bx + 4 * gCell, by + (st.bk + 2) * gCell, bsx - 4, bsy + 2 * sCell, T.c2, p, false, 2.6);
+    } else if (st.mode === "smem_dot") {
+      const targetX = cx + st.tx * cCell;
+      const targetY = cy + st.ty * cCell + cCell / 2;
+      drawFlowArrow(asx + st.dot * sCell + sCell, asy + st.ty * sCell + sCell / 2, targetX, targetY - 6, T.c1, p, false, 2.4);
+      drawFlowArrow(bsx + st.tx * sCell + sCell, bsy + st.dot * sCell + sCell / 2, targetX, targetY + 6, T.c2, p, false, 2.4);
+    }
+  }
+
+  function drawBlocktile1D(st, T, p) {
+    const sCell = 32;
+    drawPanel(12, 12, 232, 416, "SHARED MEMORY", `K-tile bk=${st.bk}`, T, T.primary);
+    const asx = 64, asy = 70, bsx = 64, bsy = 258;
+
+    drawGrid(asx, asy, 4, 4, sCell, T, (r, c) => {
+      if (st.mode === "b1d_fma" && c === st.dot) return { fill: withAlpha(T.c1, 0.55), stroke: T.c1, lw: 2.2, text: `a${r}`, bold: true };
+      return { fill: withAlpha(T.c1, 0.15), stroke: withAlpha(T.c1, 0.4) };
+    }, "As[4][4]");
+
+    drawGrid(bsx, bsy, 4, 4, sCell, T, (r, c) => {
+      if ((st.mode === "b1d_cache_b" || st.mode === "b1d_fma") && r === st.dot && c === st.tx) {
+        return { fill: withAlpha(T.c3, 0.65), stroke: T.c3, lw: 2.6, text: "tmpB", bold: true };
+      }
+      return { fill: withAlpha(T.c2, 0.15), stroke: withAlpha(T.c2, 0.4) };
+    }, "Bs[4][4]");
+
+    drawPanel(280, 12, 204, 416, "THREAD REGISTERS", `Thread tx=${st.tx}`, T, T.c3);
+    const bx = 320, by = 290, bw = 124, bh = 44;
+    roundRect(bx, by, bw, bh, 6);
+    const bHot = st.mode === "b1d_cache_b" || st.mode === "b1d_fma";
+    ctx.fillStyle = withAlpha(T.c3, bHot ? 0.42 : 0.12);
+    ctx.fill();
+    ctx.strokeStyle = bHot ? T.c3 : T.border;
+    ctx.lineWidth = bHot ? 2.5 : 1.2;
+    ctx.stroke();
+    ctx.fillStyle = T.fg;
+    ctx.font = "700 12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(bHot ? `tmpB = B[${st.dot},${st.tx}]` : "tmpB (reg)", bx + bw / 2, by + bh / 2);
+
+    ctx.fillStyle = T.muted;
+    ctx.font = "12px 'IBM Plex Sans', ui-sans-serif, sans-serif";
+    ctx.fillText("Loaded ONCE per dotIdx,", 382, 354);
+    ctx.fillText("reused 4x across rows!", 382, 372);
+
+    const rx = 350, ry = 70, rCell = 36;
+    drawGrid(rx, ry, 4, 1, rCell, T, (r) => {
+      const hot = st.mode === "b1d_fma";
+      return { fill: withAlpha(T.c4, hot ? 0.5 : 0.2), stroke: hot ? T.c4 : withAlpha(T.c4, 0.5), lw: hot ? 2.2 : 1.2, text: `c${r}`, bold: true };
+    }, "regC[TM=4]");
+
+    drawPanel(520, 12, 248, 416, "BLOCK TILE C[4][4]", "4 threads x 4-tall col", T, T.c4);
+    const cx = 564, cy = 84, cCell = 40;
+    drawGrid(cx, cy, 4, 4, cCell, T, (r, c) => {
+      if (c === st.tx) return { fill: withAlpha(T.c4, st.mode === "b1d_fma" ? 0.52 : 0.3), stroke: T.c4, lw: 2.2, text: `c${r}`, bold: true };
+      return { fill: withAlpha(T.card, 0.9), stroke: T.border, text: `t${c}`, textColor: T.muted };
+    }, `Thread ${st.tx} owns col ${st.tx}`);
+    drawBracket(cx + st.tx * cCell, cy, cCell, 4 * cCell, T.c3, "TM = 4 outputs");
+
+    ctx.fillStyle = T.success;
+    ctx.font = "600 12px 'IBM Plex Sans', ui-sans-serif, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Bs SMEM loads cut by 4x!", 542, 286);
+    ctx.fillStyle = T.muted;
+    ctx.font = "12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillText("4 FMAs = 1 Bs + 4 As = 5 LDS", 542, 310);
+    ctx.fillText("(Stage 3 needed 8 LDS!)", 542, 330);
+    ctx.fillStyle = T.warning;
+    ctx.fillText("Next: cache As too -> 2D!", 542, 362);
+
+    if (st.mode === "b1d_cache_b") {
+      drawFlowArrow(bsx + st.tx * sCell + sCell, bsy + st.dot * sCell + sCell / 2, bx - 4, by + bh / 2, T.c3, p, false, 2.8);
+    } else if (st.mode === "b1d_fma") {
+      for (let r = 0; r < 4; r++) {
+        drawFlowArrow(asx + st.dot * sCell + sCell, asy + r * sCell + sCell / 2, rx - 4, ry + r * rCell + rCell / 2, T.c1, p, false, 1.8);
+        drawFlowArrow(bx + bw / 2, by - 2, rx + rCell / 2 + 12, ry + r * rCell + rCell / 2, T.c3, p, false, 2.0);
+      }
+    }
+  }
+
+  function drawBlocktile2D(st, T, p) {
+    const sCell = 30;
+    const row0 = st.ty * 2, col0 = st.tx * 2;
+
+    drawPanel(12, 12, 210, 416, "SHARED MEMORY", `bk=${st.bk}`, T, T.primary);
+    const asx = 56, asy = 70, bsx = 56, bsy = 258;
+
+    drawGrid(asx, asy, 4, 4, sCell, T, (r, c) => {
+      const inStrip = (st.mode === "b2d_regload" || st.mode === "b2d_outer") && c === st.dot && r >= row0 && r < row0 + 2;
+      if (inStrip) return { fill: withAlpha(T.c1, 0.62), stroke: T.c1, lw: 2.5, text: `m${r - row0}`, bold: true };
+      return { fill: withAlpha(T.c1, 0.14), stroke: withAlpha(T.c1, 0.4) };
+    }, "As[4][4]");
+
+    drawGrid(bsx, bsy, 4, 4, sCell, T, (r, c) => {
+      const inStrip = (st.mode === "b2d_regload" || st.mode === "b2d_outer") && r === st.dot && c >= col0 && c < col0 + 2;
+      if (inStrip) return { fill: withAlpha(T.c2, 0.62), stroke: T.c2, lw: 2.5, text: `n${c - col0}`, bold: true };
+      return { fill: withAlpha(T.c2, 0.14), stroke: withAlpha(T.c2, 0.4) };
+    }, "Bs[4][4]");
+
+    drawPanel(254, 12, 272, 416, "REGISTER OUTER PRODUCT", `Thread T(${st.ty},${st.tx})`, T, T.c3);
+    const rCell = 46;
+    const regMX = 286, regMY = 152;
+    const regNX = 368, regNY = 76;
+    const regCX = 368, regCY = 152;
+    const regHot = st.mode === "b2d_regload" || st.mode === "b2d_outer";
+    const outerHot = st.mode === "b2d_outer";
+
+    drawGrid(regMX, regMY, 2, 1, rCell, T, (m) => ({
+      fill: withAlpha(T.c1, regHot ? 0.52 : 0.15), stroke: regHot ? T.c1 : T.border, lw: regHot ? 2.4 : 1.2, text: `m${m}`, bold: true,
+    }), "regM");
+
+    drawGrid(regNX, regNY, 1, 2, rCell, T, (_, n) => ({
+      fill: withAlpha(T.c2, regHot ? 0.52 : 0.15), stroke: regHot ? T.c2 : T.border, lw: regHot ? 2.4 : 1.2, text: `n${n}`, bold: true,
+    }), "regN");
+
+    drawGrid(regCX, regCY, 2, 2, rCell, T, (m, n) => ({
+      fill: withAlpha(T.c4, outerHot ? 0.55 : 0.2), stroke: outerHot ? T.c3 : withAlpha(T.c4, 0.55), lw: outerHot ? 2.6 : 1.4, text: outerHot ? `m${m}·n${n}` : `c${m}${n}`, bold: true,
+    }), "");
+
+    if (outerHot) {
+      for (let m = 0; m < 2; m++) drawFlowArrow(regMX + rCell + 2, regMY + m * rCell + rCell / 2, regCX + 2 * rCell - 6, regCY + m * rCell + rCell / 2, T.c1, p, false, 2.2);
+      for (let n = 0; n < 2; n++) drawFlowArrow(regNX + n * rCell + rCell / 2, regNY + rCell + 2, regCX + n * rCell + rCell / 2, regCY + 2 * rCell - 6, T.c2, p, false, 2.2);
+    } else if (st.mode === "b2d_regload") {
+      drawFlowArrow(asx + st.dot * sCell + sCell, asy + (row0 + 1) * sCell, regMX - 4, regMY + rCell, T.c1, p, false, 2.6);
+      drawFlowArrow(bsx + (col0 + 1) * sCell, bsy + st.dot * sCell + sCell / 2, regNX + rCell, regNY + rCell + 2, T.c2, p, false, 2.6);
+    }
+
+    drawPanel(270, 278, 240, 132, "Why 2D Scales Quadratically", "TM*TN / (TM+TN)", T, T.success);
+    ctx.font = "12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = T.muted;
+    ctx.fillText("1x1:  2 LDS ->  1 FMA (0.5x)", 280, 308);
+    ctx.fillText("2x2:  4 LDS ->  4 FMA (1.0x)", 280, 328);
+    ctx.fillStyle = T.fg;
+    ctx.fillText("4x4:  8 LDS -> 16 FMA (2.0x)", 280, 348);
+    ctx.fillStyle = T.success;
+    ctx.font = "700 12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillText("8x8: 16 LDS -> 64 FMA (4.0x)!", 280, 372);
+
+    drawPanel(556, 12, 212, 416, "BLOCK TILE C[4][4]", "Four 2x2 thread tiles", T, T.c4);
+    const cx = 582, cy = 84, cCell = 40;
+    drawGrid(cx, cy, 4, 4, cCell, T, (r, c) => {
+      const own = r >= row0 && r < row0 + 2 && c >= col0 && c < col0 + 2;
+      const tidR = Math.floor(r / 2), tidC = Math.floor(c / 2);
+      return {
+        fill: withAlpha(T.c4, own ? (outerHot ? 0.55 : 0.34) : 0.1),
+        stroke: own ? T.c4 : T.border, lw: own ? 2.2 : 1,
+        text: `T${tidR}${tidC}`, textColor: own ? T.fg : T.muted, bold: own,
+      };
+    }, `Focus: T(${st.ty},${st.tx})`);
+    drawBracket(cx + col0 * cCell, cy + row0 * cCell, 2 * cCell, 2 * cCell, T.c3, "TM x TN");
+
+    ctx.fillStyle = T.muted;
+    ctx.font = "12px 'IBM Plex Sans', ui-sans-serif, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Each thread holds its own", 574, 280);
+    ctx.fillText("TM x TN register tile of C", 574, 298);
+    ctx.fillText("for the ENTIRE K loop,", 574, 316);
+    ctx.fillText("writing DRAM only once", 574, 334);
+    ctx.fillText("at the very end.", 574, 352);
+  }
+
+  function drawVecAndWarptile(st, T, p) {
+    drawPanel(12, 12, 368, 416, "1. Vectorized float4 + Transposed As_T", "LDG.E.128 & LDS.128", T, T.success);
+    const cell = 28;
+    const ax = 36, ay = 78;
+    drawGrid(ax, ay, 4, 4, cell, T, (r, c) => {
+      const hot = st.mode === "vec_transpose" && r === 1;
+      return { fill: withAlpha(T.c1, hot ? 0.55 : 0.16), stroke: hot ? T.success : withAlpha(T.c1, 0.45), lw: hot ? 2.2 : 1, text: hot ? ["x","y","z","w"][c] : "", bold: hot };
+    }, "A in GMEM (row-major)");
+    if (st.mode === "vec_transpose") drawBracket(ax, ay + cell, 4 * cell, cell, T.success, "1x float4 (128b)");
+
+    const tx = 228, ty = 78;
+    drawGrid(tx, ty, 4, 4, cell, T, (r, c) => {
+      if (st.mode === "vec_transpose" && c === 1) return { fill: withAlpha(T.c1, 0.55), stroke: T.success, lw: 2.2, text: ["x","y","z","w"][r], bold: true };
+      if ((st.mode === "vec_lds128" || st.mode === "vec_warptile" || st.mode === "vec_done") && r === st.dot) {
+        return { fill: withAlpha(T.success, 0.52), stroke: T.success, lw: 2.2, text: `m${c}`, bold: true };
+      }
+      return { fill: withAlpha(T.c1, 0.16), stroke: withAlpha(T.c1, 0.45) };
+    }, "As_T in SMEM (transposed!)");
+
+    if (st.mode === "vec_transpose") {
+      drawFlowArrow(ax + 4 * cell + 4, ay + 1.5 * cell, tx + cell + cell / 2, ty + 2 * cell, T.success, p, false, 2.8);
+    } else {
+      drawBracket(tx, ty + st.dot * cell, 4 * cell, cell, T.success, "1x LDS.128 (0 conf)");
+    }
+
+    const bx = 228, by = 256;
+    drawGrid(bx, by, 4, 4, cell, T, (r, c) => {
+      if ((st.mode === "vec_lds128" || st.mode === "vec_warptile" || st.mode === "vec_done") && r === st.dot) {
+        return { fill: withAlpha(T.c2, 0.55), stroke: T.success, lw: 2.2, text: `n${c}`, bold: true };
+      }
+      return { fill: withAlpha(T.c2, 0.16), stroke: withAlpha(T.c2, 0.45) };
+    }, "Bs in SMEM (already horiz)");
+    if (st.mode !== "vec_transpose") drawBracket(bx, by + st.dot * cell, 4 * cell, cell, T.success, "1x LDS.128");
+
+    drawPanel(28, 250, 178, 160, "Why Transpose As?", "LDS.128", T, T.c3);
+    ctx.font = "12px 'IBM Plex Sans', ui-sans-serif, sans-serif";
+    ctx.fillStyle = T.fg;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("Without transpose:", 38, 280);
+    ctx.fillStyle = T.error;
+    ctx.fillText("As[row+0..3][dot] is", 38, 298);
+    ctx.fillText("vertical -> 4x LDS.32", 38, 314);
+    ctx.fillStyle = T.fg;
+    ctx.fillText("With As_T[dot][row]:", 38, 340);
+    ctx.fillStyle = T.success;
+    ctx.fillText("4 floats sit adjacent ->", 38, 358);
+    ctx.fillText("1x LDS.128 + 0 bank", 38, 374);
+    ctx.fillText("conflicts!", 38, 390);
+
+    drawPanel(400, 12, 368, 416, "2. Warptiling: 3-Level Hierarchy on C", `Focus: Warp ${st.wid}`, T, T.c4);
+    const cCell = 30, cx = 464, cy = 84;
+    const wRow = Math.floor(st.wid / 2) * 4;
+    const wCol = (st.wid % 2) * 4;
+    const warpColors = [T.c1, T.c2, T.c3, T.c4];
+
+    drawGrid(cx, cy, 8, 8, cCell, T, (r, c) => {
+      const wid = Math.floor(r / 4) * 2 + Math.floor(c / 4);
+      const isWarp = wid === st.wid;
+      const isFocusThread = isWarp && r >= wRow && r < wRow + 2 && c >= wCol && c < wCol + 2;
+      const col = warpColors[wid];
+      if (isFocusThread) return { fill: withAlpha(T.c3, 0.62), stroke: T.c3, lw: 2.2, text: "T0", bold: true };
+      if (isWarp) return { fill: withAlpha(col, 0.32), stroke: col, lw: 1.5, text: `W${wid}`, textColor: T.fg };
+      return { fill: withAlpha(col, 0.1), stroke: withAlpha(col, 0.3), text: `W${wid}`, textColor: T.muted };
+    }, "Block Tile (BM x BN)");
+
+    drawBracket(cx, cy, 8 * cCell, 8 * cCell, T.muted, "");
+    drawBracket(cx + wCol * cCell, cy + wRow * cCell, 4 * cCell, 4 * cCell, warpColors[st.wid], `Warp ${st.wid} Tile (WMxWN)`);
+    ctx.strokeStyle = T.c3;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(cx + wCol * cCell + 2, cy + wRow * cCell + 2, 2 * cCell - 4, 2 * cCell - 4);
+
+    if (st.mode === "vec_warptile" || st.mode === "vec_done") {
+      drawFlowArrow(tx + 4 * cell + 6, ty + st.dot * cell + cell / 2, cx + wCol * cCell, cy + (wRow + 1) * cCell, T.success, p, false, 2.5);
+      drawFlowArrow(bx + 4 * cell + 6, by + st.dot * cell + cell / 2, cx + wCol * cCell, cy + (wRow + 2.5) * cCell, T.c2, p, false, 2.5);
+    }
+
+    const ly = 342;
+    ctx.font = "600 12px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = T.fg;
+    ctx.fillText("L1 Block (128x128): shares SMEM (As_T, Bs)", 416, ly);
+    ctx.fillStyle = warpColors[st.wid];
+    ctx.fillText("L2 Warp   (64x32):  32 lanes, bank-free LDS", 416, ly + 22);
+    ctx.fillStyle = T.c3;
+    ctx.fillText("L3 Thread  (8x4):   register outer product", 416, ly + 44);
+  }
+
+  function draw() {
+    setupCanvas();
+    const T = getTheme();
+    ctx.clearRect(0, 0, BASE_W, BASE_H);
+    const st = steps[stepIdx];
+    const p = animT;
+    if (stageIdx === 0 || stageIdx === 1) drawNaiveOrCoalesced(st, T, p);
+    else if (stageIdx === 2) drawSmemTiling(st, T, p);
+    else if (stageIdx === 3) drawBlocktile1D(st, T, p);
+    else if (stageIdx === 4) drawBlocktile2D(st, T, p);
+    else drawVecAndWarptile(st, T, p);
+  }
+
+  // =========================================================================
+  // Playback, Theme & Keyboard Shortcuts
+  // =========================================================================
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    if (playing) {
+      animT += (dt * speed) / 1.6;
+      if (animT >= 1.0) {
+        animT = 0;
+        stepIdx = (stepIdx + 1) % steps.length;
+        updateStepUI();
+      }
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  btnPlay.addEventListener("click", () => {
+    playing = !playing;
+    btnPlay.textContent = playing ? "Pause" : "Play";
+  });
+  btnPrev.addEventListener("click", () => {
+    playing = false;
+    btnPlay.textContent = "Play";
+    stepIdx = (stepIdx - 1 + steps.length) % steps.length;
+    animT = 0.65;
+    updateStepUI();
+    draw();
+  });
+  btnNext.addEventListener("click", () => {
+    playing = false;
+    btnPlay.textContent = "Play";
+    stepIdx = (stepIdx + 1) % steps.length;
+    animT = 0.65;
+    updateStepUI();
+    draw();
+  });
+  btnReset.addEventListener("click", () => {
+    stepIdx = 0;
+    animT = 0;
+    updateStepUI();
+    draw();
+  });
+  speedSlider.addEventListener("input", () => {
+    speed = parseFloat(speedSlider.value);
+    speedLabel.textContent = `${speed.toFixed(1)}×`;
+  });
+  canvas.addEventListener("click", () => {
+    const s = STAGES[stageIdx];
+    focusIdx = (focusIdx + 1) % s.focusOptions.length;
+    rebuildSteps(false);
+  });
+
+  themeToggle.addEventListener("click", () => {
+    const isLight = document.documentElement.classList.toggle("light");
+    themeToggle.textContent = isLight ? "Dark" : "Light";
+    draw();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      btnPlay.click();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      btnNext.click();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      btnPrev.click();
+    } else if (e.key >= "1" && e.key <= "6") {
+      selectStage(parseInt(e.key, 10) - 1);
+    }
+  });
+
+  new ResizeObserver(draw).observe(canvas.parentElement);
+
+  buildLegend();
+  selectStage(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
